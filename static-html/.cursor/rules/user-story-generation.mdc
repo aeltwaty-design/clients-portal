@@ -1,0 +1,86 @@
+---
+description: Rules for breaking finalized PRDs into implementation-ready user stories
+globs: docs/User-stories/**/*.md
+---
+
+# User Story Generation
+
+Use this workflow when asked to break a PRD into user stories.
+
+## Pre-Requisites
+
+Before generating stories:
+1. Read the **source PRD** completely
+2. Read the **story template** at `docs/templates/TEMPLATE-Story.md`
+3. Read the **HTML prototypes** referenced in the PRD's Screen/Page Inventory
+4. Read **existing stories** for this epic (if any) to avoid duplication or gaps
+
+## Step 1: Determine Story Boundaries
+
+Each story should be ONE of:
+- **One screen/page** (most common — e.g., Login page, Companies list page)
+- **One multi-step flow** (e.g., a 4-step wizard is one story, not four)
+- **One tightly-coupled set of interactions** (e.g., Login + 2FA if they're inseparable)
+
+### Scoping Principles
+- A story should be completable by one developer in 1-2 sprints max
+- If a screen has 8+ tabs, each complex tab MAY be its own story
+- Bulk operations are typically one story each
+- Modals/drawers that are simple CRUD belong to the parent screen's story
+- Complex modals (multi-step wizards) may warrant their own story
+
+## Step 2: Present the Breakdown Plan
+
+Before writing stories, present a table:
+
+| Story # | Title | Screens | Use Cases Covered | Estimated Complexity |
+|---------|-------|---------|-------------------|---------------------|
+| 1 | {Title} | {screens} | UC-XX, UC-YY | {Low/Medium/High} |
+
+Wait for user confirmation before proceeding.
+
+## Step 3: Generate Each Story
+
+Follow `docs/templates/TEMPLATE-Story.md` EXACTLY.
+
+### Critical Rules
+
+**Include all details — stories must be self-contained:**
+- Every detail from the PRD that applies to this story's scope MUST be included inline
+- Do NOT reference the PRD with "See PRD-XX, Section N" — include the actual content
+- A developer should be able to implement the story WITHOUT needing to read the PRD
+- Acceptance criteria: write the full criteria inline (not "Applies: AC-XX.X from PRD-XX")
+- Validation rules: include the full field validation table (not "See PRD-XX, Section 10.N")
+- Business rules: list all applicable rules inline
+- Error messages: list every message with exact Arabic/English text
+- Edge cases: include all scenarios with expected behavior
+
+**Story metadata:**
+- Story ID format: Use the epic prefix (e.g., AUTH-01, B2B-01, USERS-01, POINTS-01)
+- Epic field: "Epic N — {Epic Name}"
+- PRD Source: "PRD-XX, UC-XX ({Use Case Name})"
+
+**Definition of Done:**
+- Always include the full DoD checklist from the template
+- Remove items that don't apply (e.g., no email templates → remove that item)
+- Add story-specific items if needed
+
+## Step 4: File Naming
+
+```
+docs/User-stories/EPIC-{NNN}-{Epic-Name}/Story-{N}-{Story-Title}.md
+```
+
+Examples:
+- `docs/User-stories/EPIC-001-Authentication/Story-1-Login-Flow.md`
+- `docs/User-stories/EPIC-002-B2B-Corporate-Clients/Story-3-Add-New-Company.md`
+
+## Step 5: Post-Generation Check
+
+After generating all stories for an epic:
+- [ ] Every use case in the PRD is covered by at least one story
+- [ ] Every screen in the PRD's inventory is covered by at least one story
+- [ ] No two stories overlap in scope (no duplicate coverage)
+- [ ] Story IDs are sequential and consistent
+- [ ] All PRD cross-references are valid
+- [ ] Every story has a complete Definition of Done checklist

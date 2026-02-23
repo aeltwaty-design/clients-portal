@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Theme Loader -->
+  <script>(function(){if(localStorage.getItem("walaplus-theme")==="aramco"){document.documentElement.classList.add("aramco-theme");}})();</script>
+  <title>Recipients - Bravo Plus - WalaPlus Client Portal</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Shared Styles -->
+  <link rel="stylesheet" href="../styles.css">
+  
+  <style>
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+
+    .page-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--color-neutral-900);
+    }
+
+    .page-subtitle {
+      color: var(--color-neutral-500);
+      margin-top: 0.25rem;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+      background: white;
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--color-neutral-900);
+    }
+
+    .stat-label {
+      font-size: 0.875rem;
+      color: var(--color-neutral-500);
+      margin-top: 0.25rem;
+    }
+
+    .table-card {
+      background: white;
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--color-neutral-200);
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border: 1px solid var(--color-neutral-300);
+      border-radius: var(--radius-lg);
+      background: white;
+      min-width: 280px;
+    }
+
+    .search-box input {
+      border: none;
+      outline: none;
+      flex: 1;
+      font-size: 0.875rem;
+      font-family: inherit;
+    }
+
+    .search-box input::placeholder {
+      color: var(--color-neutral-400);
+    }
+
+    .filter-buttons {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .filter-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border: 1px solid var(--color-neutral-300);
+      border-radius: var(--radius-lg);
+      background: white;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--color-primary-400);
+      background-color: var(--color-primary-50);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .data-table th {
+      padding: 0.75rem 1rem;
+      text-align: left;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--color-neutral-500);
+      text-transform: uppercase;
+      background-color: var(--color-neutral-50);
+      border-bottom: 1px solid var(--color-neutral-200);
+    }
+
+    .data-table td {
+      padding: 0.75rem 1rem;
+      font-size: 0.875rem;
+      color: var(--color-neutral-700);
+      border-bottom: 1px solid var(--color-neutral-100);
+    }
+
+    .data-table tr:hover {
+      background-color: var(--color-neutral-50);
+    }
+
+    .recipient-cell {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .recipient-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-full);
+      background-color: var(--color-primary-100);
+      color: var(--color-primary-600);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .recipient-name {
+      font-weight: 500;
+      color: var(--color-neutral-900);
+    }
+
+    .recipient-email {
+      font-size: 0.75rem;
+      color: var(--color-neutral-500);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.5rem;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .badge-success {
+      background-color: #D1FAE5;
+      color: #059669;
+    }
+
+    .badge-warning {
+      background-color: #FEF3C7;
+      color: #92400E;
+    }
+
+    .badge-info {
+      background-color: #DBEAFE;
+      color: #2563EB;
+    }
+
+    .table-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .action-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: transparent;
+      color: var(--color-neutral-400);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .action-btn:hover {
+      background-color: var(--color-neutral-100);
+      color: var(--color-neutral-600);
+    }
+
+    .table-pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.25rem;
+      border-top: 1px solid var(--color-neutral-200);
+    }
+
+    .pagination-info {
+      font-size: 0.875rem;
+      color: var(--color-neutral-500);
+    }
+
+    .pagination-buttons {
+      display: flex;
+      gap: 0.25rem;
+    }
+
+    .pagination-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-neutral-300);
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .pagination-btn:hover {
+      border-color: var(--color-primary-400);
+      background-color: var(--color-primary-50);
+    }
+
+    .pagination-btn.active {
+      border-color: var(--color-primary-500);
+      background-color: var(--color-primary-500);
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="../homepage.html">
+          <img src="https://cdn.prod.website-files.com/66316e2cfd2846d153e9c240/66586522e35f85e6bb5dbd8d_logow12.png" alt="WalaPlus" class="sidebar-logo">
+        </a>
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+          <i data-lucide="chevron-left" style="width: 20px; height: 20px;"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <!-- Home -->
+        <a href="../homepage.html" class="nav-item">
+          <i data-lucide="home" class="nav-item-icon"></i>
+          <span class="nav-item-label">Dashboard</span>
+        </a>
+
+        <!-- Users -->
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="users" class="nav-item-icon"></i>
+            <span class="nav-item-label">Users</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="../users/employees.html" class="nav-submenu-item">Employees</a>
+            <a href="../users/family-accounts.html" class="nav-submenu-item">Family Accounts</a>
+            <a href="../users/invitations.html" class="nav-submenu-item">Invitations</a>
+          </div>
+        </div>
+
+        <!-- Departments -->
+        <a href="../departments.html" class="nav-item">
+          <i data-lucide="building-2" class="nav-item-icon"></i>
+          <span class="nav-item-label">Departments</span>
+        </a>
+
+
+        <!-- Company Offers -->
+        <a href="../Company Special Offers/offers.html" class="nav-item">
+          <i data-lucide="tag" class="nav-item-icon"></i>
+          <span class="nav-item-label">Company Offers</span>
+        </a>
+
+        <!-- Points & Rewards -->
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="coins" class="nav-item-icon"></i>
+            <span class="nav-item-label">Points & Rewards</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="../grant-points.html" class="nav-submenu-item">Grant Points</a>
+            <a href="../charge-points.html" class="nav-submenu-item">Charge Points</a>
+            <a href="../wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="../rewards.html" class="nav-submenu-item">Rewards</a>
+            <a href="../reward-requests.html" class="nav-submenu-item">Reward Requests</a>
+            <a href="../points-history.html" class="nav-submenu-item">Points History</a>
+          </div>
+        </div>
+
+        <!-- Reports -->
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="bar-chart-3" class="nav-item-icon"></i>
+            <span class="nav-item-label">Reports</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="../reports.html" class="nav-submenu-item">All Reports</a>
+            <a href="../reports/users.html" class="nav-submenu-item">Users</a>
+            <a href="../reports/engagement.html" class="nav-submenu-item">Engagement</a>
+            <a href="../reports/transactions.html" class="nav-submenu-item">Transactions</a>
+            <a href="../reports/points.html" class="nav-submenu-item">Points</a>
+            <a href="../reports/departments.html" class="nav-submenu-item">Departments</a>
+            <a href="../reports/offers.html" class="nav-submenu-item">Offers</a>
+          </div>
+        </div>
+
+        <!-- API Integration -->
+        <a href="../api-integration.html" class="nav-item">
+          <i data-lucide="plug" class="nav-item-icon"></i>
+          <span class="nav-item-label">API Integration</span>
+        </a>
+
+        <!-- Bravo Plus -->
+        <div class="nav-group open">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="gift" class="nav-item-icon"></i>
+            <span class="nav-item-label">Bravo Plus</span>
+            <span class="nav-item-badge">New</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron open"></i>
+          </button>
+          <div class="nav-submenu show">
+            <a href="dashboard.html" class="nav-submenu-item">Dashboard</a>
+            <a href="send-rewards.html" class="nav-submenu-item">Send Rewards</a>
+            <a href="recipients.html" class="nav-submenu-item active">Recipients</a>
+            <a href="wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="reports.html" class="nav-submenu-item">Reports</a>
+            <a href="integrations.html" class="nav-submenu-item">Integrations</a>
+            <a href="settings.html" class="nav-submenu-item">Settings</a>
+          </div>
+        </div>
+
+        <!-- Settings -->
+        <a href="../settings.html" class="nav-item">
+          <i data-lucide="settings" class="nav-item-icon"></i>
+          <span class="nav-item-label">Settings</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Header -->
+      <header class="header">
+        <div class="header-user">
+          <img src="https://companieslogo.com/img/orig/2222.SR-99009d53.png?t=1720244490" alt="Saudi Aramco" class="header-company-logo">
+          <div class="header-user-info">
+            <p class="header-user-greeting">Good evening, Mohammed Ahmed</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button class="header-lang-btn">
+            <span>English</span>
+            <i data-lucide="chevron-down" style="width: 16px; height: 16px;"></i>
+          </button>
+
+          <a href="../settings.html" class="header-icon-btn" title="Settings">
+            <i data-lucide="settings" style="width: 20px; height: 20px;"></i>
+          </a>
+
+          <a href="../notifications.html" class="header-icon-btn">
+            <i data-lucide="bell" style="width: 20px; height: 20px;"></i>
+            <span class="notification-badge">2</span>
+          </a>
+
+          <a href="../profile.html" class="header-avatar">
+            <div class="avatar-circle">
+              <i data-lucide="user" style="width: 16px; height: 16px;"></i>
+            </div>
+          </a>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <div class="page-container">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Recipients</h1>
+            <p class="page-subtitle">Manage your reward recipients and their information</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn-secondary">
+              <i data-lucide="upload" style="width: 18px; height: 18px;"></i>
+              Import CSV
+            </button>
+            <button class="btn-primary" onclick="addRecipient()">
+              <i data-lucide="user-plus" style="width: 18px; height: 18px;"></i>
+              Add Recipient
+            </button>
+          </div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-value">1,248</div>
+            <div class="stat-label">Total Recipients</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">892</div>
+            <div class="stat-label">Active Recipients</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">356</div>
+            <div class="stat-label">Pending Rewards</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">78.4%</div>
+            <div class="stat-label">Redemption Rate</div>
+          </div>
+        </div>
+
+        <!-- Table Card -->
+        <div class="table-card">
+          <div class="table-toolbar">
+            <div class="search-box">
+              <i data-lucide="search" style="width: 18px; height: 18px; color: var(--color-neutral-400);"></i>
+              <input type="text" placeholder="Search recipients...">
+            </div>
+            <div class="filter-buttons">
+              <button class="filter-btn">
+                <i data-lucide="filter" style="width: 16px; height: 16px;"></i>
+                Filter
+              </button>
+              <button class="filter-btn">
+                <i data-lucide="download" style="width: 16px; height: 16px;"></i>
+                Export
+              </button>
+            </div>
+          </div>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Recipient</th>
+                <th>Department</th>
+                <th>Total Rewards</th>
+                <th>Last Reward</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="recipient-cell">
+                    <div class="recipient-avatar">SA</div>
+                    <div>
+                      <div class="recipient-name">Sara Ahmed</div>
+                      <div class="recipient-email">sara.ahmed@company.com</div>
+                    </div>
+                  </div>
+                </td>
+                <td>Sales</td>
+                <td style="font-weight: 500;">SAR 2,500</td>
+                <td style="color: var(--color-neutral-500);">Dec 15, 2024</td>
+                <td><span class="badge badge-success">Active</span></td>
+                <td>
+                  <div class="table-actions">
+                    <button class="action-btn" title="Send Reward">
+                      <i data-lucide="send" style="width: 14px; height: 14px;"></i>
+                    </button>
+                    <button class="action-btn" title="Edit">
+                      <i data-lucide="edit" style="width: 14px; height: 14px;"></i>
+                    </button>
+                    <button class="action-btn" title="More">
+                      <i data-lucide="more-horizontal" style="width: 14px; height: 14px;"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="recipient-cell">
+                    <div class="recipient-avatar">MA</div>
+                    <div>
+                      <div class="recipient-name">Mohammed Ali</div>
+                      <div class="recipient-email">m.ali@company.com</div>
+                    </div>
+                  </div>
+                </td>
+                <td>Marketing</td>
+                <td style="font-weight: 500;">SAR 1,800</td>
+                <td style="color: var(--color-neutral-500);">Dec 12, 2024</td>
+                <td><span class="badge badge-success">Active</span></td>
+                <td>
+                  <div class="table-actions">
+                    <button class="action-btn" title="Send Reward">
+                      <i data-lucide="send" style="width: 14px; height: 14px;"></i>
+                    </button>
+                    <button class="action-btn" title="Edit">
+                      <i data-lucide="edit" style="width: 14px; height: 14px;"></i>
+                    </button>
+                    <button class="action-btn" title="More">
+                      <i data-lucide="more-horizontal" style="width: 14px; height: 14px;"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="recipient-cell">
+                    <div class="recipient-avatar">FK</div>
+                    <div>
+                      <div class="recipient-name">Fatima Khalid</div>
+                      <div class="recipient-email">f.khalid@company.com</div>
+                    </div>
+                  </div>
+                </td>
+                <td>HR</td>
+                <td style="font-weight: 500;">SAR 950</td>
+                <td style="color: var(--color-neutral-500);">Dec 10, 2024</td>
+                <td><span class="badge badge-warning">Pending</span></td>
+                <td>
+                  <div class="table-actions">
+                    <button class="action-btn" title="Send Reward">
+                      <i data-lucide="send" style="width: 14px; height: 14px;"></i>
+                    </button>
+                    <button class="action-btn" title="Edit">
+                      <i data-lucide="edit" style="width: 14px; height: 14px;"></i>
+                    </button>
+                    <button class="action-btn" title="More">
+                      <i data-lucide="more-horizontal" style="width: 14px; height: 14px;"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="recipient-cell">
+                    <div class="recipient-avatar">AO</div>
+                    <div>
+                      <div class="recipient-name">Ahmed Omar</div>
+                      <div class="recipient-email">a.omar@company.com</div>
+                    </div>
+                  </div>
+                </td>
+                <td>IT</td>
+                <td style="font-weight: 500;">SAR 3,200</td>
+                <td style="color: var(--color-neutral-500);">Dec 8, 2024</td>
+                <td><span class="badge badge-success">Active</span></td>
+                <td>
+                  <div class="table-actions">
+                    <button class="action-btn" title="Send Reward">
+                      <i data-lucide="send" style="width: 14px; height: 14px;"></i>
+                    </button>
+                    <button class="action-btn" title="Edit">
+                      <i data-lucide="edit" style="width: 14px; height: 14px;"></i>
+                    </button>
+                    <button class="action-btn" title="More">
+                      <i data-lucide="more-horizontal" style="width: 14px; height: 14px;"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="recipient-cell">
+                    <div class="recipient-avatar">NR</div>
+                    <div>
+                      <div class="recipient-name">Noura Rahman</div>
+                      <div class="recipient-email">n.rahman@company.com</div>
+                    </div>
+                  </div>
+                </td>
+                <td>Finance</td>
+                <td style="font-weight: 500;">SAR 1,500</td>
+                <td style="color: var(--color-neutral-500);">Dec 5, 2024</td>
+                <td><span class="badge badge-info">New</span></td>
+                <td>
+                  <div class="table-actions">
+                    <button class="action-btn" title="Send Reward">
+                      <i data-lucide="send" style="width: 14px; height: 14px;"></i>
+                    </button>
+                    <button class="action-btn" title="Edit">
+                      <i data-lucide="edit" style="width: 14px; height: 14px;"></i>
+                    </button>
+                    <button class="action-btn" title="More">
+                      <i data-lucide="more-horizontal" style="width: 14px; height: 14px;"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="table-pagination">
+            <div class="pagination-info">
+              Showing 1-5 of 1,248 recipients
+            </div>
+            <div class="pagination-buttons">
+              <button class="pagination-btn">
+                <i data-lucide="chevron-left" style="width: 16px; height: 16px;"></i>
+              </button>
+              <button class="pagination-btn active">1</button>
+              <button class="pagination-btn">2</button>
+              <button class="pagination-btn">3</button>
+              <button class="pagination-btn">...</button>
+              <button class="pagination-btn">250</button>
+              <button class="pagination-btn">
+                <i data-lucide="chevron-right" style="width: 16px; height: 16px;"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Initialize Lucide Icons -->
+  <script>
+    lucide.createIcons();
+
+    function toggleSubmenu(button) {
+      const submenu = button.nextElementSibling;
+      const chevron = button.querySelector('.nav-item-chevron');
+      
+      if (submenu && submenu.classList.contains('nav-submenu')) {
+        submenu.classList.toggle('show');
+        chevron.classList.toggle('open');
+      }
+    }
+    function toggleSidebar() {
+      const sidebar = document.querySelector('.sidebar');
+      sidebar.classList.toggle('collapsed');
+      localStorage.setItem('sidebar-collapsed', sidebar.classList.contains('collapsed'));
+    }
+
+    // Restore sidebar state
+    if (localStorage.getItem('sidebar-collapsed') === 'true') {
+      document.querySelector('.sidebar').classList.add('collapsed');
+    }
+    
+    function addRecipient() {
+      alert('Add Recipient\n\nEnter recipient details:\n• Email address\n• Full name\n• Phone number (optional)\n• Group/Department');
+    }
+    
+    function viewRecipient(name) {
+      alert('Recipient: ' + name + '\n\nView recipient details, reward history, and send new rewards.');
+    }
+  </script>
+</body>
+</html>

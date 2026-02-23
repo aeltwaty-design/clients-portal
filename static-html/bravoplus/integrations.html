@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Theme Loader -->
+  <script>(function(){if(localStorage.getItem("walaplus-theme")==="aramco"){document.documentElement.classList.add("aramco-theme");}})();</script>
+  <title>Integrations - Bravo Plus - WalaPlus Client Portal</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Shared Styles -->
+  <link rel="stylesheet" href="../styles.css">
+  
+  <style>
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+
+    .page-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--color-neutral-900);
+    }
+
+    .page-subtitle {
+      color: var(--color-neutral-500);
+      margin-top: 0.25rem;
+    }
+
+    .api-card {
+      background: white;
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .api-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .api-card-title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--color-neutral-900);
+    }
+
+    .api-key-container {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      background: var(--color-neutral-50);
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-lg);
+    }
+
+    .api-key-value {
+      flex: 1;
+      font-family: monospace;
+      font-size: 0.875rem;
+      color: var(--color-neutral-700);
+    }
+
+    .api-key-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-neutral-300);
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--color-primary-400);
+      background-color: var(--color-primary-50);
+    }
+
+    .integrations-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .integration-card {
+      background: white;
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      transition: all 0.2s;
+    }
+
+    .integration-card:hover {
+      border-color: var(--color-primary-300);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .integration-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .integration-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-lg);
+      background: var(--color-neutral-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .integration-info {
+      flex: 1;
+    }
+
+    .integration-name {
+      font-weight: 600;
+      color: var(--color-neutral-900);
+    }
+
+    .integration-status {
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .integration-status.connected {
+      color: #059669;
+    }
+
+    .integration-status.disconnected {
+      color: var(--color-neutral-500);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: var(--radius-full);
+    }
+
+    .status-dot.connected {
+      background-color: #22C55E;
+    }
+
+    .status-dot.disconnected {
+      background-color: var(--color-neutral-400);
+    }
+
+    .integration-desc {
+      font-size: 0.875rem;
+      color: var(--color-neutral-500);
+      margin-bottom: 1rem;
+      line-height: 1.5;
+    }
+
+    .integration-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--color-neutral-900);
+    }
+
+    .webhooks-card {
+      background: white;
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .webhooks-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--color-neutral-200);
+    }
+
+    .webhooks-title {
+      font-weight: 600;
+      color: var(--color-neutral-900);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .data-table th {
+      padding: 0.75rem 1rem;
+      text-align: left;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--color-neutral-500);
+      text-transform: uppercase;
+      background-color: var(--color-neutral-50);
+      border-bottom: 1px solid var(--color-neutral-200);
+    }
+
+    .data-table td {
+      padding: 0.75rem 1rem;
+      font-size: 0.875rem;
+      color: var(--color-neutral-700);
+      border-bottom: 1px solid var(--color-neutral-100);
+    }
+
+    .webhook-url {
+      font-family: monospace;
+      font-size: 0.8125rem;
+      color: var(--color-neutral-600);
+      max-width: 300px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.5rem;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .badge-success {
+      background-color: #D1FAE5;
+      color: #059669;
+    }
+
+    .badge-warning {
+      background-color: #FEF3C7;
+      color: #92400E;
+    }
+
+    .table-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .action-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: transparent;
+      color: var(--color-neutral-400);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .action-btn:hover {
+      background-color: var(--color-neutral-100);
+      color: var(--color-neutral-600);
+    }
+
+    .docs-card {
+      background: linear-gradient(135deg, var(--color-primary-50) 0%, #F3E8FF 100%);
+      border: 1px solid var(--color-primary-200);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-top: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .docs-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-lg);
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-primary-600);
+    }
+
+    .docs-content {
+      flex: 1;
+    }
+
+    .docs-title {
+      font-weight: 600;
+      color: var(--color-neutral-900);
+      margin-bottom: 0.25rem;
+    }
+
+    .docs-desc {
+      font-size: 0.875rem;
+      color: var(--color-neutral-600);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="../homepage.html">
+          <img src="https://cdn.prod.website-files.com/66316e2cfd2846d153e9c240/66586522e35f85e6bb5dbd8d_logow12.png" alt="WalaPlus" class="sidebar-logo">
+        </a>
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+          <i data-lucide="chevron-left" style="width: 20px; height: 20px;"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <!-- Home -->
+        <a href="../homepage.html" class="nav-item">
+          <i data-lucide="home" class="nav-item-icon"></i>
+          <span class="nav-item-label">Dashboard</span>
+        </a>
+
+        <!-- Users -->
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="users" class="nav-item-icon"></i>
+            <span class="nav-item-label">Users</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="../users/employees.html" class="nav-submenu-item">Employees</a>
+            <a href="../users/family-accounts.html" class="nav-submenu-item">Family Accounts</a>
+            <a href="../users/invitations.html" class="nav-submenu-item">Invitations</a>
+          </div>
+        </div>
+
+        <!-- Departments -->
+        <a href="../departments.html" class="nav-item">
+          <i data-lucide="building-2" class="nav-item-icon"></i>
+          <span class="nav-item-label">Departments</span>
+        </a>
+
+
+        <!-- Company Offers -->
+        <a href="../Company Special Offers/offers.html" class="nav-item">
+          <i data-lucide="tag" class="nav-item-icon"></i>
+          <span class="nav-item-label">Company Offers</span>
+        </a>
+
+        <!-- Points & Rewards -->
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="coins" class="nav-item-icon"></i>
+            <span class="nav-item-label">Points & Rewards</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="../grant-points.html" class="nav-submenu-item">Grant Points</a>
+            <a href="../charge-points.html" class="nav-submenu-item">Charge Points</a>
+            <a href="../wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="../rewards.html" class="nav-submenu-item">Rewards</a>
+            <a href="../reward-requests.html" class="nav-submenu-item">Reward Requests</a>
+            <a href="../points-history.html" class="nav-submenu-item">Points History</a>
+          </div>
+        </div>
+
+        <!-- Reports -->
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="bar-chart-3" class="nav-item-icon"></i>
+            <span class="nav-item-label">Reports</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="../reports.html" class="nav-submenu-item">All Reports</a>
+            <a href="../reports/users.html" class="nav-submenu-item">Users</a>
+            <a href="../reports/engagement.html" class="nav-submenu-item">Engagement</a>
+            <a href="../reports/transactions.html" class="nav-submenu-item">Transactions</a>
+            <a href="../reports/points.html" class="nav-submenu-item">Points</a>
+            <a href="../reports/departments.html" class="nav-submenu-item">Departments</a>
+            <a href="../reports/offers.html" class="nav-submenu-item">Offers</a>
+          </div>
+        </div>
+
+        <!-- API Integration -->
+        <a href="../api-integration.html" class="nav-item">
+          <i data-lucide="plug" class="nav-item-icon"></i>
+          <span class="nav-item-label">API Integration</span>
+        </a>
+
+        <!-- Bravo Plus -->
+        <div class="nav-group open">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="gift" class="nav-item-icon"></i>
+            <span class="nav-item-label">Bravo Plus</span>
+            <span class="nav-item-badge">New</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron open"></i>
+          </button>
+          <div class="nav-submenu show">
+            <a href="dashboard.html" class="nav-submenu-item">Dashboard</a>
+            <a href="send-rewards.html" class="nav-submenu-item">Send Rewards</a>
+            <a href="recipients.html" class="nav-submenu-item">Recipients</a>
+            <a href="wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="reports.html" class="nav-submenu-item">Reports</a>
+            <a href="integrations.html" class="nav-submenu-item active">Integrations</a>
+            <a href="settings.html" class="nav-submenu-item">Settings</a>
+          </div>
+        </div>
+
+        <!-- Settings -->
+        <a href="../settings.html" class="nav-item">
+          <i data-lucide="settings" class="nav-item-icon"></i>
+          <span class="nav-item-label">Settings</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Header -->
+      <header class="header">
+        <div class="header-user">
+          <img src="https://companieslogo.com/img/orig/2222.SR-99009d53.png?t=1720244490" alt="Saudi Aramco" class="header-company-logo">
+          <div class="header-user-info">
+            <p class="header-user-greeting">Good evening, Mohammed Ahmed</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button class="header-lang-btn">
+            <span>English</span>
+            <i data-lucide="chevron-down" style="width: 16px; height: 16px;"></i>
+          </button>
+
+          <a href="../settings.html" class="header-icon-btn" title="Settings">
+            <i data-lucide="settings" style="width: 20px; height: 20px;"></i>
+          </a>
+
+          <a href="../notifications.html" class="header-icon-btn">
+            <i data-lucide="bell" style="width: 20px; height: 20px;"></i>
+            <span class="notification-badge">2</span>
+          </a>
+
+          <a href="../profile.html" class="header-avatar">
+            <div class="avatar-circle">
+              <i data-lucide="user" style="width: 16px; height: 16px;"></i>
+            </div>
+          </a>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <div class="page-container">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Integrations</h1>
+            <p class="page-subtitle">Connect your systems and automate rewards</p>
+          </div>
+        </div>
+
+        <!-- API Keys Card -->
+        <div class="api-card">
+          <div class="api-card-header">
+            <h3 class="api-card-title">API Keys</h3>
+            <button class="btn-secondary" style="padding: 0.375rem 0.75rem;">
+              <i data-lucide="plus" style="width: 16px; height: 16px;"></i>
+              Generate New Key
+            </button>
+          </div>
+          <div class="api-key-container">
+            <span class="api-key-value">pk_live_••••••••••••••••••••••••XYZ123</span>
+            <div class="api-key-actions">
+              <button class="icon-btn" title="Copy">
+                <i data-lucide="copy" style="width: 16px; height: 16px;"></i>
+              </button>
+              <button class="icon-btn" title="Show">
+                <i data-lucide="eye" style="width: 16px; height: 16px;"></i>
+              </button>
+              <button class="icon-btn" title="Regenerate">
+                <i data-lucide="refresh-cw" style="width: 16px; height: 16px;"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Available Integrations -->
+        <div class="section-header">
+          <h3 class="section-title">Available Integrations</h3>
+        </div>
+        <div class="integrations-grid">
+          <div class="integration-card">
+            <div class="integration-header">
+              <div class="integration-icon">
+                <i data-lucide="slack" style="width: 24px; height: 24px; color: #4A154B;"></i>
+              </div>
+              <div class="integration-info">
+                <div class="integration-name">Slack</div>
+                <div class="integration-status connected">
+                  <span class="status-dot connected"></span>
+                  Connected
+                </div>
+              </div>
+            </div>
+            <p class="integration-desc">Send reward notifications and allow employees to send rewards via Slack.</p>
+            <div class="integration-actions">
+              <button class="btn-secondary" style="padding: 0.375rem 0.75rem; flex: 1;">Configure</button>
+            </div>
+          </div>
+
+          <div class="integration-card">
+            <div class="integration-header">
+              <div class="integration-icon">
+                <i data-lucide="microsoft" style="width: 24px; height: 24px; color: #00A4EF;"></i>
+              </div>
+              <div class="integration-info">
+                <div class="integration-name">Microsoft Teams</div>
+                <div class="integration-status connected">
+                  <span class="status-dot connected"></span>
+                  Connected
+                </div>
+              </div>
+            </div>
+            <p class="integration-desc">Integrate rewards with Microsoft Teams for seamless communication.</p>
+            <div class="integration-actions">
+              <button class="btn-secondary" style="padding: 0.375rem 0.75rem; flex: 1;">Configure</button>
+            </div>
+          </div>
+
+          <div class="integration-card">
+            <div class="integration-header">
+              <div class="integration-icon">
+                <i data-lucide="database" style="width: 24px; height: 24px; color: #FF6C37;"></i>
+              </div>
+              <div class="integration-info">
+                <div class="integration-name">Zapier</div>
+                <div class="integration-status disconnected">
+                  <span class="status-dot disconnected"></span>
+                  Not connected
+                </div>
+              </div>
+            </div>
+            <p class="integration-desc">Connect with 5,000+ apps and automate your rewards workflow.</p>
+            <div class="integration-actions">
+              <button class="btn-primary" style="padding: 0.375rem 0.75rem; flex: 1;" onclick="connectIntegration(this)">Connect</button>
+            </div>
+          </div>
+
+          <div class="integration-card">
+            <div class="integration-header">
+              <div class="integration-icon">
+                <i data-lucide="users" style="width: 24px; height: 24px; color: #2563EB;"></i>
+              </div>
+              <div class="integration-info">
+                <div class="integration-name">Workday</div>
+                <div class="integration-status disconnected">
+                  <span class="status-dot disconnected"></span>
+                  Not connected
+                </div>
+              </div>
+            </div>
+            <p class="integration-desc">Sync employee data and automate milestone rewards.</p>
+            <div class="integration-actions">
+              <button class="btn-primary" style="padding: 0.375rem 0.75rem; flex: 1;" onclick="connectIntegration(this)">Connect</button>
+            </div>
+          </div>
+
+          <div class="integration-card">
+            <div class="integration-header">
+              <div class="integration-icon">
+                <i data-lucide="briefcase" style="width: 24px; height: 24px; color: #059669;"></i>
+              </div>
+              <div class="integration-info">
+                <div class="integration-name">BambooHR</div>
+                <div class="integration-status disconnected">
+                  <span class="status-dot disconnected"></span>
+                  Not connected
+                </div>
+              </div>
+            </div>
+            <p class="integration-desc">Import employees and trigger birthday/anniversary rewards.</p>
+            <div class="integration-actions">
+              <button class="btn-primary" style="padding: 0.375rem 0.75rem; flex: 1;" onclick="connectIntegration(this)">Connect</button>
+            </div>
+          </div>
+
+          <div class="integration-card">
+            <div class="integration-header">
+              <div class="integration-icon">
+                <i data-lucide="bar-chart" style="width: 24px; height: 24px; color: #7C3AED;"></i>
+              </div>
+              <div class="integration-info">
+                <div class="integration-name">Salesforce</div>
+                <div class="integration-status disconnected">
+                  <span class="status-dot disconnected"></span>
+                  Not connected
+                </div>
+              </div>
+            </div>
+            <p class="integration-desc">Reward sales teams based on deals and performance metrics.</p>
+            <div class="integration-actions">
+              <button class="btn-primary" style="padding: 0.375rem 0.75rem; flex: 1;" onclick="connectIntegration(this)">Connect</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Webhooks -->
+        <div class="webhooks-card">
+          <div class="webhooks-header">
+            <h3 class="webhooks-title">Webhooks</h3>
+            <button class="btn-secondary" style="padding: 0.375rem 0.75rem;">
+              <i data-lucide="plus" style="width: 16px; height: 16px;"></i>
+              Add Webhook
+            </button>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Event</th>
+                <th>URL</th>
+                <th>Status</th>
+                <th>Last Triggered</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="font-weight: 500;">reward.sent</td>
+                <td><span class="webhook-url">https://api.company.com/webhooks/rewards</span></td>
+                <td><span class="badge badge-success">Active</span></td>
+                <td style="color: var(--color-neutral-500);">2 min ago</td>
+                <td>
+                  <div class="table-actions">
+                    <button class="action-btn" title="Test">
+                      <i data-lucide="play" style="width: 14px; height: 14px;"></i>
+                    </button>
+                    <button class="action-btn" title="Edit">
+                      <i data-lucide="edit" style="width: 14px; height: 14px;"></i>
+                    </button>
+                    <button class="action-btn" title="Delete">
+                      <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td style="font-weight: 500;">reward.redeemed</td>
+                <td><span class="webhook-url">https://api.company.com/webhooks/redemptions</span></td>
+                <td><span class="badge badge-success">Active</span></td>
+                <td style="color: var(--color-neutral-500);">15 min ago</td>
+                <td>
+                  <div class="table-actions">
+                    <button class="action-btn" title="Test">
+                      <i data-lucide="play" style="width: 14px; height: 14px;"></i>
+                    </button>
+                    <button class="action-btn" title="Edit">
+                      <i data-lucide="edit" style="width: 14px; height: 14px;"></i>
+                    </button>
+                    <button class="action-btn" title="Delete">
+                      <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td style="font-weight: 500;">wallet.low_balance</td>
+                <td><span class="webhook-url">https://api.company.com/webhooks/alerts</span></td>
+                <td><span class="badge badge-warning">Paused</span></td>
+                <td style="color: var(--color-neutral-500);">3 days ago</td>
+                <td>
+                  <div class="table-actions">
+                    <button class="action-btn" title="Test">
+                      <i data-lucide="play" style="width: 14px; height: 14px;"></i>
+                    </button>
+                    <button class="action-btn" title="Edit">
+                      <i data-lucide="edit" style="width: 14px; height: 14px;"></i>
+                    </button>
+                    <button class="action-btn" title="Delete">
+                      <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Documentation Card -->
+        <div class="docs-card">
+          <div class="docs-icon">
+            <i data-lucide="book-open" style="width: 24px; height: 24px;"></i>
+          </div>
+          <div class="docs-content">
+            <div class="docs-title">API Documentation</div>
+            <p class="docs-desc">Learn how to integrate the Bravo Plus API into your applications with our comprehensive documentation.</p>
+          </div>
+          <button class="btn-primary">
+            <i data-lucide="external-link" style="width: 18px; height: 18px;"></i>
+            View Docs
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Initialize Lucide Icons -->
+  <script>
+    lucide.createIcons();
+
+    function toggleSubmenu(button) {
+      const submenu = button.nextElementSibling;
+      const chevron = button.querySelector('.nav-item-chevron');
+      
+      if (submenu && submenu.classList.contains('nav-submenu')) {
+        submenu.classList.toggle('show');
+        chevron.classList.toggle('open');
+      }
+    }
+    function toggleSidebar() {
+      const sidebar = document.querySelector('.sidebar');
+      sidebar.classList.toggle('collapsed');
+      localStorage.setItem('sidebar-collapsed', sidebar.classList.contains('collapsed'));
+    }
+
+    // Restore sidebar state
+    if (localStorage.getItem('sidebar-collapsed') === 'true') {
+      document.querySelector('.sidebar').classList.add('collapsed');
+    }
+    
+    function connectIntegration(btn) {
+      const card = btn.closest('.integration-card');
+      const name = card.querySelector('h3').textContent;
+      alert('Connecting to ' + name + '...\n\nYou will be redirected to authorize the connection.');
+    }
+  </script>
+</body>
+</html>

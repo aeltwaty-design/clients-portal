@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Theme Loader -->
+  <script>(function(){if(localStorage.getItem("walaplus-theme")==="aramco"){document.documentElement.classList.add("aramco-theme");}})();</script>
+  <title>WalaPlus - Departments</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .department-card {
+      background: var(--color-base-white);
+      border: 1px solid var(--color-neutral-300);
+      border-radius: var(--radius-xl);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      transition: all 0.2s ease;
+    }
+    .department-card:hover {
+      border-color: var(--color-primary-300);
+      box-shadow: var(--shadow-md);
+    }
+    .department-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .department-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .department-icon.blue { background: var(--color-blue-50); color: var(--color-blue-500); }
+    .department-icon.green { background: var(--color-green-50); color: var(--color-green-500); }
+    .department-icon.purple { background: var(--color-purple-50); color: var(--color-purple-500); }
+    .department-icon.orange { background: var(--color-orange-50); color: var(--color-orange-500); }
+    .department-info { flex: 1; }
+    .department-name {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--color-text-primary);
+    }
+    .department-manager {
+      font-size: 0.8125rem;
+      color: var(--color-neutral-500);
+      margin-top: 0.25rem;
+    }
+    .department-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--color-neutral-200);
+    }
+    .department-stat {
+      display: flex;
+      flex-direction: column;
+    }
+    .department-stat-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--color-text-primary);
+    }
+    .department-stat-value.primary {
+      color: var(--color-primary-600);
+    }
+    .department-stat-label {
+      font-size: 0.75rem;
+      color: var(--color-neutral-500);
+    }
+    .departments-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+    @media (max-width: 1200px) {
+      .departments-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .departments-grid { grid-template-columns: 1fr; }
+    }
+    
+    /* Modal Styles */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+    .modal {
+      background: var(--color-base-white);
+      border-radius: var(--radius-xl);
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: translateY(-20px);
+      transition: transform 0.3s ease;
+      box-shadow: var(--shadow-xl);
+    }
+    .modal-overlay.active .modal {
+      transform: translateY(0);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--color-neutral-200);
+    }
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .modal-title-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--color-primary-100);
+      color: var(--color-primary-600);
+    }
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-lg);
+      border: none;
+      background: var(--color-neutral-100);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-neutral-600);
+      transition: all 0.2s ease;
+    }
+    .modal-close:hover {
+      background: var(--color-neutral-200);
+    }
+    .modal-body {
+      padding: 1.5rem;
+    }
+    .modal-footer {
+      display: flex;
+      gap: 1rem;
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--color-neutral-200);
+      background: var(--color-neutral-50);
+      border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+    }
+    .modal-footer .btn-secondary,
+    .modal-footer .btn-primary {
+      flex: 1;
+    }
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-text-primary);
+      margin-bottom: 0.5rem;
+    }
+    .form-label .required {
+      color: var(--color-danger-500);
+    }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--color-neutral-300);
+      border-radius: var(--radius-lg);
+      font-size: 1rem;
+      font-family: inherit;
+      transition: all 0.2s ease;
+      background: var(--color-base-white);
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--color-primary-500);
+      box-shadow: 0 0 0 3px var(--color-primary-100);
+    }
+    .form-helper {
+      font-size: 0.8125rem;
+      color: var(--color-neutral-500);
+      margin-top: 0.375rem;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    .icon-option {
+      width: 48px;
+      height: 48px;
+      border: 2px solid var(--color-neutral-200);
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: var(--color-base-white);
+      color: var(--color-neutral-500);
+    }
+    .icon-option:hover {
+      border-color: var(--color-primary-300);
+    }
+    .icon-option.active {
+      border-color: var(--color-primary-500);
+      background: var(--color-primary-50);
+      color: var(--color-primary-600);
+    }
+    .color-options {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    .color-option {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: all 0.2s ease;
+    }
+    .color-option:hover {
+      transform: scale(1.1);
+    }
+    .color-option.active {
+      border-color: var(--color-neutral-900);
+    }
+    .color-option.blue { background: var(--color-blue-500); }
+    .color-option.green { background: var(--color-green-500); }
+    .color-option.purple { background: var(--color-purple-500); }
+    .color-option.orange { background: var(--color-orange-500); }
+    .color-option.red { background: var(--color-danger-500); }
+    .success-animation {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem;
+      text-align: center;
+    }
+    .success-icon {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: var(--color-green-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+    .success-icon i {
+      width: 40px;
+      height: 40px;
+      color: var(--color-green-600);
+    }
+    .success-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      margin-bottom: 0.5rem;
+    }
+    .success-message {
+      color: var(--color-neutral-600);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="homepage.html">
+          <img src="https://cdn.prod.website-files.com/66316e2cfd2846d153e9c240/66586522e35f85e6bb5dbd8d_logow12.png" alt="WalaPlus" class="sidebar-logo">
+        </a>
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+          <i data-lucide="chevron-left" style="width: 20px; height: 20px;"></i>
+        </button>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="homepage.html" class="nav-item" data-tooltip="Dashboard">
+          <i data-lucide="home" class="nav-item-icon"></i>
+          <span class="nav-item-label">Dashboard</span>
+        </a>
+        <div class="nav-group">
+          <button class="nav-item" data-tooltip="Users" onclick="toggleSubmenu(this)">
+            <i data-lucide="users" class="nav-item-icon"></i>
+            <span class="nav-item-label">Users</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="users/employees.html" class="nav-submenu-item">Employees</a>
+            <a href="users/family-accounts.html" class="nav-submenu-item">Family Accounts</a>
+            <a href="users/invitations.html" class="nav-submenu-item">Invitations</a>
+          </div>
+        </div>
+        <a href="departments.html" class="nav-item" data-tooltip="Departments">
+          <i data-lucide="building-2" class="nav-item-icon"></i>
+          <span class="nav-item-label">Departments</span>
+        </a>
+        <a href="Company Special Offers/offers.html" class="nav-item" data-tooltip="Company Offers">
+          <i data-lucide="tag" class="nav-item-icon"></i>
+          <span class="nav-item-label">Company Offers</span>
+        </a>
+        <div class="nav-group">
+          <button class="nav-item" data-tooltip="Points &amp; Rewards" onclick="toggleSubmenu(this)">
+            <i data-lucide="coins" class="nav-item-icon"></i>
+            <span class="nav-item-label">Points &amp; Rewards</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="grant-points.html" class="nav-submenu-item">Grant Points</a>
+            <a href="charge-points.html" class="nav-submenu-item">Charge Points</a>
+            <a href="wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="rewards.html" class="nav-submenu-item">Rewards</a>
+            <a href="reward-requests.html" class="nav-submenu-item">Reward Requests</a>
+            <a href="points-history.html" class="nav-submenu-item">Points History</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button class="nav-item" data-tooltip="Reports" onclick="toggleSubmenu(this)">
+            <i data-lucide="bar-chart-3" class="nav-item-icon"></i>
+            <span class="nav-item-label">Reports</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="reports.html" class="nav-submenu-item">All Reports</a>
+            <a href="reports/users.html" class="nav-submenu-item">Users</a>
+            <a href="reports/engagement.html" class="nav-submenu-item">Engagement</a>
+            <a href="reports/transactions.html" class="nav-submenu-item">Transactions</a>
+            <a href="reports/points.html" class="nav-submenu-item">Points</a>
+            <a href="reports/departments.html" class="nav-submenu-item">Departments</a>
+            <a href="reports/offers.html" class="nav-submenu-item">Offers</a>
+          </div>
+        </div>
+        <a href="api-integration.html" class="nav-item" data-tooltip="API Integration">
+          <i data-lucide="plug" class="nav-item-icon"></i>
+          <span class="nav-item-label">API Integration</span>
+        </a>
+        <div class="nav-group">
+          <button class="nav-item" data-tooltip="Bravo Plus" onclick="toggleSubmenu(this)">
+            <i data-lucide="gift" class="nav-item-icon"></i>
+            <span class="nav-item-label">Bravo Plus</span>
+            <span class="nav-item-badge">New</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="bravoplus/dashboard.html" class="nav-submenu-item">Dashboard</a>
+            <a href="bravoplus/send-rewards.html" class="nav-submenu-item">Send Rewards</a>
+            <a href="bravoplus/recipients.html" class="nav-submenu-item">Recipients</a>
+            <a href="bravoplus/wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="bravoplus/reports.html" class="nav-submenu-item">Reports</a>
+            <a href="bravoplus/integrations.html" class="nav-submenu-item">Integrations</a>
+            <a href="bravoplus/settings.html" class="nav-submenu-item">Settings</a>
+          </div>
+        </div>
+        <a href="settings.html" class="nav-item" data-tooltip="Settings">
+          <i data-lucide="settings" class="nav-item-icon"></i>
+          <span class="nav-item-label">Settings</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <header class="header">
+        <div class="header-user">
+          <img src="https://companieslogo.com/img/orig/2222.SR-99009d53.png?t=1720244490" alt="Saudi Aramco" class="header-company-logo">
+          <div class="header-user-info">
+            <p class="header-user-greeting">Good evening, Mohammed Ahmed</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="header-lang-btn">
+            <span>English</span>
+            <i data-lucide="chevron-down" style="width: 16px; height: 16px;"></i>
+          </button>
+          <a href="settings.html" class="header-icon-btn" title="Settings">
+            <i data-lucide="settings" style="width: 20px; height: 20px;"></i>
+          </a>
+          <a href="notifications.html" class="header-icon-btn">
+            <i data-lucide="bell" style="width: 20px; height: 20px;"></i>
+            <span class="notification-badge">2</span>
+          </a>
+          <a href="profile.html" class="header-avatar">
+            <div class="avatar-circle">
+              <i data-lucide="user" style="width: 16px; height: 16px;"></i>
+            </div>
+          </a>
+        </div>
+      </header>
+
+      <div class="page-container">
+        <div class="breadcrumbs">
+          <a href="homepage.html" class="breadcrumb-item">Dashboard</a>
+          <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+          <span class="breadcrumb-item current">Departments</span>
+        </div>
+
+        <div class="page-header">
+          <div class="page-header-content">
+            <h1 class="page-title">Departments</h1>
+            <p class="page-subtitle">Manage company departments and points distribution</p>
+          </div>
+          <div class="page-header-actions">
+            <button class="btn-primary" onclick="showAddDepartmentModal()">
+              <i data-lucide="plus" style="width: 18px; height: 18px;"></i>
+              Add Department
+            </button>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+          <div class="stat-mini-card">
+            <div class="stat-mini-icon blue">
+              <i data-lucide="building-2" style="width: 20px; height: 20px;"></i>
+            </div>
+            <div class="stat-mini-content">
+              <span class="stat-mini-value">6</span>
+              <span class="stat-mini-label">Total Departments</span>
+            </div>
+          </div>
+          <div class="stat-mini-card">
+            <div class="stat-mini-icon green">
+              <i data-lucide="users" style="width: 20px; height: 20px;"></i>
+            </div>
+            <div class="stat-mini-content">
+              <span class="stat-mini-value">200</span>
+              <span class="stat-mini-label">Total Employees</span>
+            </div>
+          </div>
+          <div class="stat-mini-card">
+            <div class="stat-mini-icon purple">
+              <i data-lucide="coins" style="width: 20px; height: 20px;"></i>
+            </div>
+            <div class="stat-mini-content">
+              <span class="stat-mini-value">250,000</span>
+              <span class="stat-mini-label">Total Points</span>
+            </div>
+          </div>
+          <div class="stat-mini-card">
+            <div class="stat-mini-icon orange">
+              <i data-lucide="trending-up" style="width: 20px; height: 20px;"></i>
+            </div>
+            <div class="stat-mini-content">
+              <span class="stat-mini-value">+15%</span>
+              <span class="stat-mini-label">Monthly Growth</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Departments Grid -->
+        <div class="departments-grid">
+          <div class="department-card">
+            <div class="department-header">
+              <div class="department-icon blue">
+                <i data-lucide="trending-up" style="width: 28px; height: 28px;"></i>
+              </div>
+              <div class="department-info">
+                <h3 class="department-name">Sales</h3>
+                <p class="department-manager">Manager: Mohammed Ahmed</p>
+              </div>
+            </div>
+            <div class="department-stats">
+              <div class="department-stat">
+                <span class="department-stat-value">35</span>
+                <span class="department-stat-label">Employees</span>
+              </div>
+              <div class="department-stat">
+                <span class="department-stat-value primary">45,000</span>
+                <span class="department-stat-label">Points</span>
+              </div>
+            </div>
+            <button class="btn-secondary" style="width: 100%;" onclick="viewDepartment('Sales')">View Details</button>
+          </div>
+
+          <div class="department-card">
+            <div class="department-header">
+              <div class="department-icon purple">
+                <i data-lucide="megaphone" style="width: 28px; height: 28px;"></i>
+              </div>
+              <div class="department-info">
+                <h3 class="department-name">Marketing</h3>
+                <p class="department-manager">Manager: Sara Al-Harbi</p>
+              </div>
+            </div>
+            <div class="department-stats">
+              <div class="department-stat">
+                <span class="department-stat-value">28</span>
+                <span class="department-stat-label">Employees</span>
+              </div>
+              <div class="department-stat">
+                <span class="department-stat-value primary">38,000</span>
+                <span class="department-stat-label">Points</span>
+              </div>
+            </div>
+            <button class="btn-secondary" style="width: 100%;" onclick="viewDepartment(this.closest('.department-card').querySelector('.department-name').textContent)">View Details</button>
+          </div>
+
+          <div class="department-card">
+            <div class="department-header">
+              <div class="department-icon green">
+                <i data-lucide="calculator" style="width: 28px; height: 28px;"></i>
+              </div>
+              <div class="department-info">
+                <h3 class="department-name">Accounting</h3>
+                <p class="department-manager">Manager: Abdulrahman Al-Salem</p>
+              </div>
+            </div>
+            <div class="department-stats">
+              <div class="department-stat">
+                <span class="department-stat-value">15</span>
+                <span class="department-stat-label">Employees</span>
+              </div>
+              <div class="department-stat">
+                <span class="department-stat-value primary">22,000</span>
+                <span class="department-stat-label">Points</span>
+              </div>
+            </div>
+            <button class="btn-secondary" style="width: 100%;" onclick="viewDepartment(this.closest('.department-card').querySelector('.department-name').textContent)">View Details</button>
+          </div>
+
+          <div class="department-card">
+            <div class="department-header">
+              <div class="department-icon orange">
+                <i data-lucide="monitor" style="width: 28px; height: 28px;"></i>
+              </div>
+              <div class="department-info">
+                <h3 class="department-name">Information Technology</h3>
+                <p class="department-manager">Manager: Youssef Al-Qahtani</p>
+              </div>
+            </div>
+            <div class="department-stats">
+              <div class="department-stat">
+                <span class="department-stat-value">42</span>
+                <span class="department-stat-label">Employees</span>
+              </div>
+              <div class="department-stat">
+                <span class="department-stat-value primary">55,000</span>
+                <span class="department-stat-label">Points</span>
+              </div>
+            </div>
+            <button class="btn-secondary" style="width: 100%;" onclick="viewDepartment(this.closest('.department-card').querySelector('.department-name').textContent)">View Details</button>
+          </div>
+
+          <div class="department-card">
+            <div class="department-header">
+              <div class="department-icon blue">
+                <i data-lucide="users" style="width: 28px; height: 28px;"></i>
+              </div>
+              <div class="department-info">
+                <h3 class="department-name">Human Resources</h3>
+                <p class="department-manager">Manager: Not Assigned</p>
+              </div>
+            </div>
+            <div class="department-stats">
+              <div class="department-stat">
+                <span class="department-stat-value">12</span>
+                <span class="department-stat-label">Employees</span>
+              </div>
+              <div class="department-stat">
+                <span class="department-stat-value primary">15,000</span>
+                <span class="department-stat-label">Points</span>
+              </div>
+            </div>
+            <button class="btn-secondary" style="width: 100%;" onclick="viewDepartment(this.closest('.department-card').querySelector('.department-name').textContent)">View Details</button>
+          </div>
+
+          <div class="department-card">
+            <div class="department-header">
+              <div class="department-icon green">
+                <i data-lucide="headphones" style="width: 28px; height: 28px;"></i>
+              </div>
+              <div class="department-info">
+                <h3 class="department-name">Customer Service</h3>
+                <p class="department-manager">Manager: Not Assigned</p>
+              </div>
+            </div>
+            <div class="department-stats">
+              <div class="department-stat">
+                <span class="department-stat-value">68</span>
+                <span class="department-stat-label">Employees</span>
+              </div>
+              <div class="department-stat">
+                <span class="department-stat-value primary">75,000</span>
+                <span class="department-stat-label">Points</span>
+              </div>
+            </div>
+            <button class="btn-secondary" style="width: 100%;" onclick="viewDepartment(this.closest('.department-card').querySelector('.department-name').textContent)">View Details</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Department Modal -->
+  <div class="modal-overlay" id="addDepartmentModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">
+          <div class="modal-title-icon">
+            <i data-lucide="building-2" style="width: 20px; height: 20px;"></i>
+          </div>
+          <span>Add New Department</span>
+        </div>
+        <button class="modal-close" onclick="closeModal('addDepartmentModal')">
+          <i data-lucide="x" style="width: 20px; height: 20px;"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Department Name <span class="required">*</span></label>
+          <input type="text" class="form-input" placeholder="e.g., Sales, Marketing, IT" id="deptName">
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="form-input" rows="3" placeholder="Brief description of the department..." id="deptDescription" style="resize: vertical;"></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Department Manager</label>
+          <select class="form-select" id="deptManager">
+            <option value="">Select manager (optional)</option>
+            <option value="mohammed">Mohammed Ahmed</option>
+            <option value="sara">Sara Al-Harbi</option>
+            <option value="ahmed">Ahmed Saeed</option>
+            <option value="khaled">Khaled Omar</option>
+            <option value="fatima">Fatima Abdullah</option>
+          </select>
+          <p class="form-helper">You can assign a manager later</p>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Initial Points Budget</label>
+            <input type="number" class="form-input" placeholder="0" value="0" id="deptBudget">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Cost Center Code</label>
+            <input type="text" class="form-input" placeholder="CC-XXX" id="deptCostCenter">
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Icon</label>
+          <div class="icon-grid">
+            <div class="icon-option active" onclick="selectIcon(this)" data-icon="trending-up">
+              <i data-lucide="trending-up" style="width: 24px; height: 24px;"></i>
+            </div>
+            <div class="icon-option" onclick="selectIcon(this)" data-icon="megaphone">
+              <i data-lucide="megaphone" style="width: 24px; height: 24px;"></i>
+            </div>
+            <div class="icon-option" onclick="selectIcon(this)" data-icon="calculator">
+              <i data-lucide="calculator" style="width: 24px; height: 24px;"></i>
+            </div>
+            <div class="icon-option" onclick="selectIcon(this)" data-icon="monitor">
+              <i data-lucide="monitor" style="width: 24px; height: 24px;"></i>
+            </div>
+            <div class="icon-option" onclick="selectIcon(this)" data-icon="users">
+              <i data-lucide="users" style="width: 24px; height: 24px;"></i>
+            </div>
+            <div class="icon-option" onclick="selectIcon(this)" data-icon="headphones">
+              <i data-lucide="headphones" style="width: 24px; height: 24px;"></i>
+            </div>
+            <div class="icon-option" onclick="selectIcon(this)" data-icon="briefcase">
+              <i data-lucide="briefcase" style="width: 24px; height: 24px;"></i>
+            </div>
+            <div class="icon-option" onclick="selectIcon(this)" data-icon="shield">
+              <i data-lucide="shield" style="width: 24px; height: 24px;"></i>
+            </div>
+            <div class="icon-option" onclick="selectIcon(this)" data-icon="truck">
+              <i data-lucide="truck" style="width: 24px; height: 24px;"></i>
+            </div>
+            <div class="icon-option" onclick="selectIcon(this)" data-icon="heart">
+              <i data-lucide="heart" style="width: 24px; height: 24px;"></i>
+            </div>
+            <div class="icon-option" onclick="selectIcon(this)" data-icon="wrench">
+              <i data-lucide="wrench" style="width: 24px; height: 24px;"></i>
+            </div>
+            <div class="icon-option" onclick="selectIcon(this)" data-icon="graduation-cap">
+              <i data-lucide="graduation-cap" style="width: 24px; height: 24px;"></i>
+            </div>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Color</label>
+          <div class="color-options">
+            <div class="color-option blue active" onclick="selectColor(this)" data-color="blue"></div>
+            <div class="color-option green" onclick="selectColor(this)" data-color="green"></div>
+            <div class="color-option purple" onclick="selectColor(this)" data-color="purple"></div>
+            <div class="color-option orange" onclick="selectColor(this)" data-color="orange"></div>
+            <div class="color-option red" onclick="selectColor(this)" data-color="red"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('addDepartmentModal')">Cancel</button>
+        <button class="btn-primary" onclick="submitAddDepartment()">
+          <i data-lucide="plus" style="width: 18px; height: 18px;"></i>
+          Add Department
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div class="modal-overlay" id="successModal">
+    <div class="modal" style="max-width: 400px;">
+      <div class="modal-body">
+        <div class="success-animation">
+          <div class="success-icon">
+            <i data-lucide="check"></i>
+          </div>
+          <h3 class="success-title" id="successTitle">Success!</h3>
+          <p class="success-message" id="successMessage">The operation completed successfully.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary" onclick="closeModal('successModal')" style="flex: 1;">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+    
+    function toggleSubmenu(button) {
+      const submenu = button.nextElementSibling;
+      const chevron = button.querySelector('.nav-item-chevron');
+      if (submenu && submenu.classList.contains('nav-submenu')) {
+        submenu.classList.toggle('show');
+        chevron.classList.toggle('open');
+      }
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.querySelector('.sidebar');
+      sidebar.classList.toggle('collapsed');
+      localStorage.setItem('sidebar-collapsed', sidebar.classList.contains('collapsed'));
+    }
+
+    // Restore sidebar state
+    if (localStorage.getItem('sidebar-collapsed') === 'true') {
+      document.querySelector('.sidebar').classList.add('collapsed');
+    }
+    
+    // Modal Functions
+    function openModal(modalId) {
+      document.getElementById(modalId).classList.add('active');
+      document.body.style.overflow = 'hidden';
+      lucide.createIcons();
+    }
+    
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove('active');
+      document.body.style.overflow = '';
+    }
+    
+    function showSuccess(title, message) {
+      document.getElementById('successTitle').textContent = title;
+      document.getElementById('successMessage').textContent = message;
+      openModal('successModal');
+    }
+    
+    // Add Department Flow
+    function showAddDepartmentModal() {
+      openModal('addDepartmentModal');
+    }
+    
+    let selectedIcon = 'trending-up';
+    let selectedColor = 'blue';
+    
+    function selectIcon(element) {
+      document.querySelectorAll('.icon-option').forEach(opt => opt.classList.remove('active'));
+      element.classList.add('active');
+      selectedIcon = element.dataset.icon;
+    }
+    
+    function selectColor(element) {
+      document.querySelectorAll('.color-option').forEach(opt => opt.classList.remove('active'));
+      element.classList.add('active');
+      selectedColor = element.dataset.color;
+    }
+    
+    function submitAddDepartment() {
+      const name = document.getElementById('deptName').value;
+      
+      if (!name) {
+        alert('Please enter a department name.');
+        return;
+      }
+      
+      closeModal('addDepartmentModal');
+      showSuccess('Department Created!', `${name} department has been successfully added to your organization.`);
+      
+      // Reset form
+      document.getElementById('deptName').value = '';
+      document.getElementById('deptDescription').value = '';
+      document.getElementById('deptManager').value = '';
+      document.getElementById('deptBudget').value = '0';
+      document.getElementById('deptCostCenter').value = '';
+    }
+    
+    function viewDepartment(name) {
+      window.location.href = 'department-details.html';
+    }
+    
+    // Close modal when clicking outside
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', function(e) {
+        if (e.target === this) {
+          this.classList.remove('active');
+          document.body.style.overflow = '';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

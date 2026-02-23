@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Theme Loader -->
+  <script>(function(){if(localStorage.getItem("walaplus-theme")==="aramco"){document.documentElement.classList.add("aramco-theme");}})();</script>
+  <title>WalaPlus - API Integration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .api-section {
+      background: var(--color-base-white);
+      border: 1px solid var(--color-neutral-300);
+      border-radius: var(--radius-xl);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .api-section-title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .api-key-card {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: var(--color-neutral-50);
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+    .api-key-label {
+      font-weight: 500;
+      color: var(--color-neutral-600);
+      min-width: 100px;
+    }
+    .api-key-value {
+      flex: 1;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      background: var(--color-base-white);
+      border: 1px solid var(--color-neutral-300);
+      border-radius: var(--radius-md);
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+      color: var(--color-neutral-700);
+    }
+    .code-block {
+      background: var(--color-neutral-900);
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+      overflow-x: auto;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      color: #e5e5e5;
+    }
+    .code-block .keyword { color: #c586c0; }
+    .code-block .string { color: #ce9178; }
+    .code-block .function { color: #dcdcaa; }
+    .code-block .comment { color: #6a9955; }
+    .endpoint-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .endpoint-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem;
+      background: var(--color-neutral-50);
+      border-radius: var(--radius-lg);
+    }
+    .endpoint-method {
+      padding: 0.25rem 0.5rem;
+      border-radius: var(--radius-md);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .endpoint-method.get { background: var(--color-green-100); color: var(--color-green-700); }
+    .endpoint-method.post { background: var(--color-blue-100); color: var(--color-blue-600); }
+    .endpoint-method.put { background: var(--color-orange-100); color: var(--color-orange-600); }
+    .endpoint-method.delete { background: var(--color-red-100); color: var(--color-red-600); }
+    .endpoint-path {
+      flex: 1;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.875rem;
+      color: var(--color-neutral-700);
+    }
+    .endpoint-desc {
+      font-size: 0.8125rem;
+      color: var(--color-neutral-500);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="homepage.html">
+          <img src="https://cdn.prod.website-files.com/66316e2cfd2846d153e9c240/66586522e35f85e6bb5dbd8d_logow12.png" alt="WalaPlus" class="sidebar-logo">
+        </a>
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+          <i data-lucide="chevron-left" style="width: 20px; height: 20px;"></i>
+        </button>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="homepage.html" class="nav-item" data-tooltip="Dashboard">
+          <i data-lucide="home" class="nav-item-icon"></i>
+          <span class="nav-item-label">Dashboard</span>
+        </a>
+        <div class="nav-group">
+          <button class="nav-item" data-tooltip="Users" onclick="toggleSubmenu(this)">
+            <i data-lucide="users" class="nav-item-icon"></i>
+            <span class="nav-item-label">Users</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="users/employees.html" class="nav-submenu-item">Employees</a>
+            <a href="users/family-accounts.html" class="nav-submenu-item">Family Accounts</a>
+            <a href="users/invitations.html" class="nav-submenu-item">Invitations</a>
+          </div>
+        </div>
+        <a href="departments.html" class="nav-item" data-tooltip="Departments">
+          <i data-lucide="building-2" class="nav-item-icon"></i>
+          <span class="nav-item-label">Departments</span>
+        </a>
+        <a href="Company Special Offers/offers.html" class="nav-item" data-tooltip="Company Offers">
+          <i data-lucide="tag" class="nav-item-icon"></i>
+          <span class="nav-item-label">Company Offers</span>
+        </a>
+        <div class="nav-group">
+          <button class="nav-item" data-tooltip="Points &amp; Rewards" onclick="toggleSubmenu(this)">
+            <i data-lucide="coins" class="nav-item-icon"></i>
+            <span class="nav-item-label">Points &amp; Rewards</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="grant-points.html" class="nav-submenu-item">Grant Points</a>
+            <a href="charge-points.html" class="nav-submenu-item">Charge Points</a>
+            <a href="wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="rewards.html" class="nav-submenu-item">Rewards</a>
+            <a href="reward-requests.html" class="nav-submenu-item">Reward Requests</a>
+            <a href="points-history.html" class="nav-submenu-item">Points History</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button class="nav-item" data-tooltip="Reports" onclick="toggleSubmenu(this)">
+            <i data-lucide="bar-chart-3" class="nav-item-icon"></i>
+            <span class="nav-item-label">Reports</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="reports.html" class="nav-submenu-item">All Reports</a>
+            <a href="reports/users.html" class="nav-submenu-item">Users</a>
+            <a href="reports/engagement.html" class="nav-submenu-item">Engagement</a>
+            <a href="reports/transactions.html" class="nav-submenu-item">Transactions</a>
+            <a href="reports/points.html" class="nav-submenu-item">Points</a>
+            <a href="reports/departments.html" class="nav-submenu-item">Departments</a>
+            <a href="reports/offers.html" class="nav-submenu-item">Offers</a>
+          </div>
+        </div>
+        <a href="api-integration.html" class="nav-item" data-tooltip="API Integration">
+          <i data-lucide="plug" class="nav-item-icon"></i>
+          <span class="nav-item-label">API Integration</span>
+        </a>
+        <div class="nav-group">
+          <button class="nav-item" data-tooltip="Bravo Plus" onclick="toggleSubmenu(this)">
+            <i data-lucide="gift" class="nav-item-icon"></i>
+            <span class="nav-item-label">Bravo Plus</span>
+            <span class="nav-item-badge">New</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="bravoplus/dashboard.html" class="nav-submenu-item">Dashboard</a>
+            <a href="bravoplus/send-rewards.html" class="nav-submenu-item">Send Rewards</a>
+            <a href="bravoplus/recipients.html" class="nav-submenu-item">Recipients</a>
+            <a href="bravoplus/wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="bravoplus/reports.html" class="nav-submenu-item">Reports</a>
+            <a href="bravoplus/integrations.html" class="nav-submenu-item">Integrations</a>
+            <a href="bravoplus/settings.html" class="nav-submenu-item">Settings</a>
+          </div>
+        </div>
+        <a href="settings.html" class="nav-item" data-tooltip="Settings">
+          <i data-lucide="settings" class="nav-item-icon"></i>
+          <span class="nav-item-label">Settings</span>
+        </a>
+      </nav>
+    </aside>
+
+    <div class="main-content">
+      <header class="header">
+        <div class="header-user">
+          <img src="https://companieslogo.com/img/orig/2222.SR-99009d53.png?t=1720244490" alt="Saudi Aramco" class="header-company-logo">
+          <div class="header-user-info">
+            <p class="header-user-greeting">Good evening, Mohammed Ahmed</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="header-lang-btn">
+            <span>English</span>
+            <i data-lucide="chevron-down" style="width: 16px; height: 16px;"></i>
+          </button>
+          <a href="settings.html" class="header-icon-btn" title="Settings">
+            <i data-lucide="settings" style="width: 20px; height: 20px;"></i>
+          </a>
+          <a href="notifications.html" class="header-icon-btn">
+            <i data-lucide="bell" style="width: 20px; height: 20px;"></i>
+            <span class="notification-badge">2</span>
+          </a>
+          <a href="profile.html" class="header-avatar">
+            <div class="avatar-circle">
+              <i data-lucide="user" style="width: 16px; height: 16px;"></i>
+            </div>
+          </a>
+        </div>
+      </header>
+
+      <div class="page-container">
+        <div class="breadcrumbs">
+          <a href="homepage.html" class="breadcrumb-item">Dashboard</a>
+          <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+          <span class="breadcrumb-item current">API Integration</span>
+        </div>
+
+        <div class="page-header">
+          <div class="page-header-content">
+            <h1 class="page-title">API Integration</h1>
+            <p class="page-subtitle">Connect your systems with WalaPlus API</p>
+          </div>
+          <div class="page-header-actions">
+            <a href="api/logs.html" class="btn-secondary">
+              <i data-lucide="scroll" style="width: 18px; height: 18px;"></i>
+              View Logs
+            </a>
+            <a href="api/documentation.html" class="btn-secondary">
+              <i data-lucide="book-open" style="width: 18px; height: 18px;"></i>
+              Documentation
+            </a>
+            <button class="btn-primary" onclick="generateKey()">
+              <i data-lucide="key" style="width: 18px; height: 18px;"></i>
+              Generate New Key
+            </button>
+          </div>
+        </div>
+
+        <!-- API Keys Section -->
+        <div class="api-section">
+          <h2 class="api-section-title">
+            <i data-lucide="key" style="width: 20px; height: 20px; color: var(--color-primary-600);"></i>
+            API Keys
+          </h2>
+          <div class="api-key-card">
+            <span class="api-key-label">API Key</span>
+            <div class="api-key-value">pk_live_51N3xXxHj**********************</div>
+            <button class="btn-icon" title="Copy">
+              <i data-lucide="copy" style="width: 18px; height: 18px;"></i>
+            </button>
+            <button class="btn-icon" title="Show">
+              <i data-lucide="eye" style="width: 18px; height: 18px;"></i>
+            </button>
+          </div>
+          <div class="api-key-card">
+            <span class="api-key-label">Secret Key</span>
+            <div class="api-key-value">sk_live_51N3xXxHj**********************</div>
+            <button class="btn-icon" title="Copy">
+              <i data-lucide="copy" style="width: 18px; height: 18px;"></i>
+            </button>
+            <button class="btn-icon" title="Show">
+              <i data-lucide="eye" style="width: 18px; height: 18px;"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Endpoints Section -->
+        <div class="api-section">
+          <h2 class="api-section-title">
+            <i data-lucide="network" style="width: 20px; height: 20px; color: var(--color-primary-600);"></i>
+            Available Endpoints
+          </h2>
+          <div class="endpoint-list">
+            <div class="endpoint-item">
+              <span class="endpoint-method get">GET</span>
+              <span class="endpoint-path">/api/v1/employees</span>
+              <span class="endpoint-desc">Get all employees</span>
+            </div>
+            <div class="endpoint-item">
+              <span class="endpoint-method post">POST</span>
+              <span class="endpoint-path">/api/v1/employees</span>
+              <span class="endpoint-desc">Create new employee</span>
+            </div>
+            <div class="endpoint-item">
+              <span class="endpoint-method get">GET</span>
+              <span class="endpoint-path">/api/v1/points/balance</span>
+              <span class="endpoint-desc">Get company balance</span>
+            </div>
+            <div class="endpoint-item">
+              <span class="endpoint-method post">POST</span>
+              <span class="endpoint-path">/api/v1/points/grant</span>
+              <span class="endpoint-desc">Grant points to employee</span>
+            </div>
+            <div class="endpoint-item">
+              <span class="endpoint-method get">GET</span>
+              <span class="endpoint-path">/api/v1/transactions</span>
+              <span class="endpoint-desc">Get transaction history</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Code Example Section -->
+        <div class="api-section">
+          <h2 class="api-section-title">
+            <i data-lucide="code-2" style="width: 20px; height: 20px; color: var(--color-primary-600);"></i>
+            Quick Start Example
+          </h2>
+          <div class="code-block">
+<span class="comment">// Grant points to an employee</span>
+<span class="keyword">const</span> response = <span class="keyword">await</span> <span class="function">fetch</span>(<span class="string">'https://api.walaplus.com/v1/points/grant'</span>, {
+  method: <span class="string">'POST'</span>,
+  headers: {
+    <span class="string">'Authorization'</span>: <span class="string">'Bearer YOUR_API_KEY'</span>,
+    <span class="string">'Content-Type'</span>: <span class="string">'application/json'</span>
+  },
+  body: <span class="function">JSON.stringify</span>({
+    employee_id: <span class="string">'emp_123'</span>,
+    points: <span class="number">500</span>,
+    reason: <span class="string">'Performance bonus'</span>
+  })
+});
+
+<span class="keyword">const</span> data = <span class="keyword">await</span> response.<span class="function">json</span>();
+console.<span class="function">log</span>(data);
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+    function toggleSubmenu(button) {
+      const submenu = button.nextElementSibling;
+      const chevron = button.querySelector('.nav-item-chevron');
+      if (submenu && submenu.classList.contains('nav-submenu')) {
+        submenu.classList.toggle('show');
+        chevron.classList.toggle('open');
+      }
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.querySelector('.sidebar');
+      sidebar.classList.toggle('collapsed');
+      localStorage.setItem('sidebar-collapsed', sidebar.classList.contains('collapsed'));
+    }
+
+    // Restore sidebar state
+    if (localStorage.getItem('sidebar-collapsed') === 'true') {
+      document.querySelector('.sidebar').classList.add('collapsed');
+    }
+    
+    function generateKey() {
+      if(confirm('Generate New API Key?\n\nThis will create a new API key. Your existing key will continue to work.')) {
+        alert('New API Key Generated!\n\nYour new key: pk_live_newkey_' + Math.random().toString(36).substr(2, 9));
+      }
+    }
+    
+    function copyKey(btn) {
+      const keyValue = btn.parentElement.querySelector('.api-key-value').textContent;
+      navigator.clipboard.writeText(keyValue);
+      alert('API Key copied to clipboard!');
+    }
+  </script>
+</body>
+</html>

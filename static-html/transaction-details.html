@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WalaPlus Client Portal - Transaction Details</title>
+  <script>(function(){if(localStorage.getItem("walaplus-theme")==="aramco"){document.documentElement.classList.add("aramco-theme");}})();</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .detail-card { background: var(--color-base-white); border: 1px solid var(--color-neutral-200); border-radius: var(--radius-2xl); padding: 2rem; max-width: 700px; margin: 0 auto; }
+    .transaction-header { text-align: center; padding-bottom: 1.5rem; border-bottom: 1px solid var(--color-neutral-200); margin-bottom: 1.5rem; }
+    .transaction-icon { width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; }
+    .transaction-icon.earned { background: var(--color-green-100); color: var(--color-green-600); }
+    .transaction-icon.spent { background: var(--color-danger-100); color: var(--color-danger-600); }
+    .transaction-icon.transfer { background: var(--color-primary-100); color: var(--color-primary-600); }
+    .transaction-amount { font-size: 2.5rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .transaction-amount.earned { color: var(--color-green-600); }
+    .transaction-amount.spent { color: var(--color-danger-600); }
+    .transaction-label { font-size: 0.875rem; color: var(--color-neutral-500); }
+    .transaction-status { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.375rem 0.75rem; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 600; margin-top: 1rem; background: var(--color-green-100); color: var(--color-green-700); }
+    .info-section { margin-bottom: 1.5rem; }
+    .info-section-title { font-size: 0.875rem; font-weight: 600; color: var(--color-neutral-500); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+    .info-section-title i { width: 16px; height: 16px; }
+    .info-item { display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid var(--color-neutral-100); }
+    .info-item:last-child { border-bottom: none; }
+    .info-label { font-size: 0.875rem; color: var(--color-neutral-500); }
+    .info-value { font-size: 0.875rem; font-weight: 500; color: var(--color-text-primary); }
+    .user-card { display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--color-neutral-50); border-radius: var(--radius-xl); }
+    .user-avatar { width: 48px; height: 48px; border-radius: 50%; background: var(--color-primary-100); display: flex; align-items: center; justify-content: center; color: var(--color-primary-600); }
+    .user-info { flex: 1; }
+    .user-name { font-weight: 600; color: var(--color-text-primary); }
+    .user-details { font-size: 0.875rem; color: var(--color-neutral-500); }
+    .action-buttons { display: flex; gap: 0.75rem; justify-content: center; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--color-neutral-200); }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="sidebar-header"><a href="homepage.html"><img src="https://cdn.prod.website-files.com/66316e2cfd2846d153e9c240/66586522e35f85e6bb5dbd8d_logow12.png" alt="WalaPlus" class="sidebar-logo"></a><button class="sidebar-toggle" onclick="toggleSidebar()"><i data-lucide="chevron-left" style="width: 20px; height: 20px;"></i></button></div>
+      <nav class="sidebar-nav">
+        <a href="homepage.html" class="nav-item"><i data-lucide="home" class="nav-item-icon"></i><span class="nav-item-label">Dashboard</span></a>
+        <a href="reports.html" class="nav-item active"><i data-lucide="bar-chart-3" class="nav-item-icon"></i><span class="nav-item-label">Reports</span></a>
+        <a href="settings.html" class="nav-item"><i data-lucide="settings" class="nav-item-icon"></i><span class="nav-item-label">Settings</span></a>
+      </nav>
+    </aside>
+
+    <div class="main-content">
+      <header class="header">
+        <div class="header-user">
+          <img src="https://companieslogo.com/img/orig/2222.SR-99009d53.png?t=1720244490" alt="Saudi Aramco" class="header-company-logo">
+          <p class="header-user-greeting">Good evening, Mohammed Ahmed</p>
+        </div>
+        <div class="header-actions">
+          <a href="notifications.html" class="header-icon-btn"><i data-lucide="bell" style="width: 20px; height: 20px;"></i><span class="notification-badge">2</span></a>
+          <a href="profile.html" class="header-avatar"><div class="avatar-circle"><i data-lucide="user" style="width: 16px; height: 16px;"></i></div></a>
+        </div>
+      </header>
+
+      <div class="page-container">
+        <nav class="breadcrumb">
+          <a href="homepage.html" class="breadcrumb-item">Dashboard</a>
+          <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+          <a href="reports.html" class="breadcrumb-item">Reports</a>
+          <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+          <span class="breadcrumb-item active">TXN-2026-00156</span>
+        </nav>
+
+        <div class="detail-card">
+          <div class="transaction-header">
+            <div class="transaction-icon earned">
+              <i data-lucide="arrow-down-left" style="width: 40px; height: 40px;"></i>
+            </div>
+            <div class="transaction-amount earned">+500</div>
+            <div class="transaction-label">Points Earned</div>
+            <span class="transaction-status">
+              <i data-lucide="check-circle" style="width: 12px; height: 12px;"></i>
+              Completed
+            </span>
+          </div>
+
+          <div class="info-section">
+            <div class="info-section-title"><i data-lucide="info"></i>Transaction Details</div>
+            <div class="info-item"><span class="info-label">Transaction ID</span><span class="info-value">TXN-2026-00156</span></div>
+            <div class="info-item"><span class="info-label">Type</span><span class="info-value">Points Earned</span></div>
+            <div class="info-item"><span class="info-label">Category</span><span class="info-value">Offer Redemption</span></div>
+            <div class="info-item"><span class="info-label">Description</span><span class="info-value">Cashback from Noon Electronics Sale</span></div>
+            <div class="info-item"><span class="info-label">Date & Time</span><span class="info-value">Jan 22, 2026 at 3:45 PM</span></div>
+            <div class="info-item"><span class="info-label">Status</span><span class="info-value" style="color: var(--color-green-600);">Completed</span></div>
+          </div>
+
+          <div class="info-section">
+            <div class="info-section-title"><i data-lucide="user"></i>Employee</div>
+            <div class="user-card">
+              <div class="user-avatar"><i data-lucide="user" style="width: 24px; height: 24px;"></i></div>
+              <div class="user-info">
+                <div class="user-name">Ahmed Hassan</div>
+                <div class="user-details">Senior Marketing Specialist • EMP-001</div>
+              </div>
+              <a href="users/employee-details.html" class="btn-secondary" style="padding: 0.375rem 0.75rem;">View Profile</a>
+            </div>
+          </div>
+
+          <div class="info-section">
+            <div class="info-section-title"><i data-lucide="store"></i>Store / Offer</div>
+            <div class="info-item"><span class="info-label">Store</span><span class="info-value">Noon</span></div>
+            <div class="info-item"><span class="info-label">Offer Used</span><span class="info-value">Electronics Sale - 25% Off</span></div>
+            <div class="info-item"><span class="info-label">Original Amount</span><span class="info-value">2,000 SAR</span></div>
+            <div class="info-item"><span class="info-label">Discount Applied</span><span class="info-value">500 SAR (25%)</span></div>
+          </div>
+
+          <div class="info-section">
+            <div class="info-section-title"><i data-lucide="wallet"></i>Balance Impact</div>
+            <div class="info-item"><span class="info-label">Previous Balance</span><span class="info-value">4,750 points</span></div>
+            <div class="info-item"><span class="info-label">Transaction Amount</span><span class="info-value" style="color: var(--color-green-600);">+500 points</span></div>
+            <div class="info-item"><span class="info-label">New Balance</span><span class="info-value">5,250 points</span></div>
+          </div>
+
+          <div class="action-buttons">
+            <button class="btn-secondary" onclick="window.print()">
+              <i data-lucide="printer" style="width: 16px; height: 16px;"></i>
+              Print Receipt
+            </button>
+            <button class="btn-secondary" onclick="downloadReceipt()">
+              <i data-lucide="download" style="width: 16px; height: 16px;"></i>
+              Download PDF
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    function toggleSubmenu(button) {
+      const submenu = button.nextElementSibling;
+      const chevron = button.querySelector('.nav-item-chevron');
+      if (submenu && submenu.classList.contains('nav-submenu')) {
+        submenu.classList.toggle('show');
+        chevron.classList.toggle('open');
+      }
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.querySelector('.sidebar');
+      sidebar.classList.toggle('collapsed');
+      localStorage.setItem('sidebar-collapsed', sidebar.classList.contains('collapsed'));
+    }
+
+    // Restore sidebar state
+    if (localStorage.getItem('sidebar-collapsed') === 'true') {
+      document.querySelector('.sidebar').classList.add('collapsed');
+    }
+
+    function downloadReceipt() { alert('Receipt downloaded successfully!'); }
+  </script>
+</body>
+</html>
+

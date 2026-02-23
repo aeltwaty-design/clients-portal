@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Theme Loader -->
+  <script>(function(){if(localStorage.getItem("walaplus-theme")==="aramco"){document.documentElement.classList.add("aramco-theme");}})();</script>
+  <title>WalaPlus - Bravo Plus Rewards Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .bravoplus-hero {
+      background: linear-gradient(135deg, var(--color-primary-600) 0%, var(--color-primary-800) 100%);
+      border-radius: var(--radius-2xl);
+      padding: 3rem;
+      color: white;
+      margin-bottom: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .bravoplus-hero::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -20%;
+      width: 500px;
+      height: 500px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+    }
+    .bravoplus-hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 600px;
+    }
+    .bravoplus-hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-full);
+      font-size: 0.875rem;
+      margin-bottom: 1rem;
+    }
+    .bravoplus-hero-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+    .bravoplus-hero-desc {
+      font-size: 1.125rem;
+      opacity: 0.9;
+      line-height: 1.7;
+      margin-bottom: 1.5rem;
+    }
+    .bravoplus-hero-actions {
+      display: flex;
+      gap: 1rem;
+    }
+    .btn-white {
+      background: white;
+      color: var(--color-primary-600);
+      padding: 0.75rem 1.5rem;
+      border-radius: var(--radius-lg);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+      text-decoration: none;
+    }
+    .btn-white:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+    .btn-outline-white {
+      background: transparent;
+      color: white;
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      padding: 0.75rem 1.5rem;
+      border-radius: var(--radius-lg);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+    .btn-outline-white:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: white;
+    }
+    
+    /* Bravo Plus Portal Navigation Section */
+    .bravoplus-portal-section {
+      background: var(--color-base-white);
+      border: 1px solid var(--color-neutral-300);
+      border-radius: var(--radius-xl);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .bravoplus-portal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--color-neutral-200);
+    }
+    .bravoplus-portal-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .bravoplus-portal-title-icon {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, #10B981 0%, #047857 100%);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+    .bravoplus-portal-title h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      margin: 0;
+    }
+    .bravoplus-portal-title p {
+      font-size: 0.875rem;
+      color: var(--color-neutral-500);
+      margin: 0;
+    }
+    .bravoplus-nav-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+    @media (max-width: 1200px) {
+      .bravoplus-nav-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 992px) {
+      .bravoplus-nav-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 576px) {
+      .bravoplus-nav-grid { grid-template-columns: 1fr; }
+    }
+    .bravoplus-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem;
+      background: var(--color-neutral-50);
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-lg);
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .bravoplus-nav-item:hover {
+      border-color: #10B981;
+      background: #ECFDF5;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .bravoplus-nav-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .bravoplus-nav-icon.dashboard { background: #ECFDF5; color: #10B981; }
+    .bravoplus-nav-icon.send { background: #F0FDF4; color: #059669; }
+    .bravoplus-nav-icon.recipients { background: #E0F2FE; color: #0EA5E9; }
+    .bravoplus-nav-icon.wallet { background: #FEF3C7; color: #F59E0B; }
+    .bravoplus-nav-icon.reports { background: #EDE9FE; color: #8B5CF6; }
+    .bravoplus-nav-icon.integrations { background: #FCE7F3; color: #EC4899; }
+    .bravoplus-nav-icon.settings { background: #F1F5F9; color: #64748B; }
+    .bravoplus-nav-content h3 {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      margin: 0 0 0.25rem 0;
+    }
+    .bravoplus-nav-content p {
+      font-size: 0.75rem;
+      color: var(--color-neutral-500);
+      margin: 0;
+    }
+    
+    /* Features Section */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    @media (max-width: 992px) {
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .features-grid { grid-template-columns: 1fr; }
+    }
+    .feature-card {
+      background: var(--color-base-white);
+      border: 1px solid var(--color-neutral-300);
+      border-radius: var(--radius-xl);
+      padding: 1.5rem;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+    .feature-card:hover {
+      border-color: var(--color-primary-300);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-4px);
+    }
+    .feature-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: var(--radius-lg);
+      background: var(--color-primary-50);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+      color: var(--color-primary-600);
+    }
+    .feature-title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      margin-bottom: 0.5rem;
+    }
+    .feature-desc {
+      font-size: 0.875rem;
+      color: var(--color-neutral-500);
+      line-height: 1.5;
+    }
+    
+    /* Catalog Preview */
+    .catalog-section {
+      background: var(--color-base-white);
+      border: 1px solid var(--color-neutral-300);
+      border-radius: var(--radius-xl);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .catalog-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+    .catalog-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--color-text-primary);
+    }
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1rem;
+    }
+    @media (max-width: 1200px) {
+      .catalog-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 992px) {
+      .catalog-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .catalog-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .catalog-item {
+      background: var(--color-neutral-50);
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .catalog-item:hover {
+      border-color: var(--color-primary-300);
+      box-shadow: var(--shadow-sm);
+    }
+    .catalog-item-logo {
+      width: 64px;
+      height: 64px;
+      border-radius: var(--radius-md);
+      margin: 0 auto 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: white;
+    }
+    .catalog-item-name {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-text-primary);
+    }
+    .catalog-item-category {
+      font-size: 0.75rem;
+      color: var(--color-neutral-500);
+      margin-top: 0.25rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="homepage.html">
+          <img src="https://cdn.prod.website-files.com/66316e2cfd2846d153e9c240/66586522e35f85e6bb5dbd8d_logow12.png" alt="WalaPlus" class="sidebar-logo">
+        </a>
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+          <i data-lucide="chevron-left" style="width: 20px; height: 20px;"></i>
+        </button>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="homepage.html" class="nav-item">
+          <i data-lucide="home" class="nav-item-icon"></i>
+          <span class="nav-item-label">Dashboard</span>
+        </a>
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="users" class="nav-item-icon"></i>
+            <span class="nav-item-label">Users</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="users/employees.html" class="nav-submenu-item">Employees</a>
+            <a href="users/family-accounts.html" class="nav-submenu-item">Family Accounts</a>
+            <a href="users/invitations.html" class="nav-submenu-item">Invitations</a>
+          </div>
+        </div>
+        <a href="departments.html" class="nav-item">
+          <i data-lucide="building-2" class="nav-item-icon"></i>
+          <span class="nav-item-label">Departments</span>
+        </a>
+        <a href="Company Special Offers/offers.html" class="nav-item">
+          <i data-lucide="tag" class="nav-item-icon"></i>
+          <span class="nav-item-label">Company Offers</span>
+        </a>
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="coins" class="nav-item-icon"></i>
+            <span class="nav-item-label">Points & Rewards</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="grant-points.html" class="nav-submenu-item">Grant Points</a>
+            <a href="charge-points.html" class="nav-submenu-item">Charge Points</a>
+            <a href="reward-requests.html" class="nav-submenu-item">Reward Requests</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="bar-chart-3" class="nav-item-icon"></i>
+            <span class="nav-item-label">Reports</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="reports.html" class="nav-submenu-item">All Reports</a>
+          </div>
+        </div>
+        <a href="api-integration.html" class="nav-item">
+          <i data-lucide="plug" class="nav-item-icon"></i>
+          <span class="nav-item-label">API Integration</span>
+        </a>
+        <a href="bravoplus.html" class="nav-item active">
+          <i data-lucide="gift" class="nav-item-icon"></i>
+          <span class="nav-item-label">Bravo Plus</span>
+          <span class="nav-item-badge">New</span>
+        </a>
+        <a href="settings.html" class="nav-item">
+          <i data-lucide="settings" class="nav-item-icon"></i>
+          <span class="nav-item-label">Settings</span>
+        </a>
+      </nav>
+    </aside>
+
+    <div class="main-content">
+      <header class="header">
+        <div class="header-user">
+          <img src="https://companieslogo.com/img/orig/2222.SR-99009d53.png?t=1720244490" alt="Saudi Aramco" class="header-company-logo">
+          <div class="header-user-info">
+            <p class="header-user-greeting">Good evening, Mohammed Ahmed</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="header-lang-btn">
+            <span>English</span>
+            <i data-lucide="chevron-down" style="width: 16px; height: 16px;"></i>
+          </button>
+          <a href="settings.html" class="header-icon-btn" title="Settings">
+            <i data-lucide="settings" style="width: 20px; height: 20px;"></i>
+          </a>
+          <a href="notifications.html" class="header-icon-btn">
+            <i data-lucide="bell" style="width: 20px; height: 20px;"></i>
+            <span class="notification-badge">2</span>
+          </a>
+          <a href="profile.html" class="header-avatar">
+            <div class="avatar-circle">
+              <i data-lucide="user" style="width: 16px; height: 16px;"></i>
+            </div>
+          </a>
+        </div>
+      </header>
+
+      <div class="page-container">
+        <div class="breadcrumbs">
+          <a href="homepage.html" class="breadcrumb-item">Dashboard</a>
+          <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+          <span class="breadcrumb-item current">Bravo Plus Rewards</span>
+        </div>
+
+        <!-- Hero Section -->
+        <div class="bravoplus-hero">
+          <div class="bravoplus-hero-content">
+            <div class="bravoplus-hero-badge">
+              <i data-lucide="sparkles" style="width: 16px; height: 16px;"></i>
+              Bravo Plus Client Portal
+            </div>
+            <h1 class="bravoplus-hero-title">Bravo Plus Rewards Platform</h1>
+            <p class="bravoplus-hero-desc">
+              Your complete solution for sending digital rewards. Access thousands of global gift cards, manage recipients, track redemptions, and view comprehensive reports - all from one powerful dashboard.
+            </p>
+            <div class="bravoplus-hero-actions">
+              <a href="bravoplus/dashboard.html" class="btn-white">
+                <i data-lucide="external-link" style="width: 18px; height: 18px;"></i>
+                Open Bravo Plus Portal
+              </a>
+              <button class="btn-outline-white">
+                <i data-lucide="play-circle" style="width: 18px; height: 18px;"></i>
+                Watch Demo
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bravo Plus Portal Navigation -->
+        <div class="bravoplus-portal-section">
+          <div class="bravoplus-portal-header">
+            <div class="bravoplus-portal-title">
+              <div class="bravoplus-portal-title-icon">
+                <i data-lucide="layout-dashboard" style="width: 24px; height: 24px;"></i>
+              </div>
+              <div>
+                <h2>Bravo Plus Client Portal</h2>
+                <p>Access all Bravo Plus features and manage your rewards program</p>
+              </div>
+            </div>
+            <a href="bravoplus/dashboard.html" class="btn-secondary">
+              <i data-lucide="arrow-right" style="width: 16px; height: 16px;"></i>
+              Go to Portal
+            </a>
+          </div>
+          
+          <div class="bravoplus-nav-grid">
+            <a href="bravoplus/dashboard.html" class="bravoplus-nav-item">
+              <div class="bravoplus-nav-icon dashboard">
+                <i data-lucide="layout-dashboard" style="width: 22px; height: 22px;"></i>
+              </div>
+              <div class="bravoplus-nav-content">
+                <h3>Dashboard</h3>
+                <p>Overview & quick actions</p>
+              </div>
+            </a>
+            
+            <a href="bravoplus/send-rewards.html" class="bravoplus-nav-item">
+              <div class="bravoplus-nav-icon send">
+                <i data-lucide="send" style="width: 22px; height: 22px;"></i>
+              </div>
+              <div class="bravoplus-nav-content">
+                <h3>Send Rewards</h3>
+                <p>Links, codes & gift cards</p>
+              </div>
+            </a>
+            
+            <a href="bravoplus/recipients.html" class="bravoplus-nav-item">
+              <div class="bravoplus-nav-icon recipients">
+                <i data-lucide="users" style="width: 22px; height: 22px;"></i>
+              </div>
+              <div class="bravoplus-nav-content">
+                <h3>Recipients</h3>
+                <p>Manage reward recipients</p>
+              </div>
+            </a>
+            
+            <a href="bravoplus/wallet.html" class="bravoplus-nav-item">
+              <div class="bravoplus-nav-icon wallet">
+                <i data-lucide="wallet" style="width: 22px; height: 22px;"></i>
+              </div>
+              <div class="bravoplus-nav-content">
+                <h3>Wallet</h3>
+                <p>Balance & transactions</p>
+              </div>
+            </a>
+            
+            <a href="bravoplus/reports.html" class="bravoplus-nav-item">
+              <div class="bravoplus-nav-icon reports">
+                <i data-lucide="pie-chart" style="width: 22px; height: 22px;"></i>
+              </div>
+              <div class="bravoplus-nav-content">
+                <h3>Reports</h3>
+                <p>Analytics & exports</p>
+              </div>
+            </a>
+            
+            <a href="bravoplus/integrations.html" class="bravoplus-nav-item">
+              <div class="bravoplus-nav-icon integrations">
+                <i data-lucide="plug" style="width: 22px; height: 22px;"></i>
+              </div>
+              <div class="bravoplus-nav-content">
+                <h3>Integrations</h3>
+                <p>HRMS, CRM & APIs</p>
+              </div>
+            </a>
+            
+            <a href="bravoplus/settings.html" class="bravoplus-nav-item">
+              <div class="bravoplus-nav-icon settings">
+                <i data-lucide="settings" style="width: 22px; height: 22px;"></i>
+              </div>
+              <div class="bravoplus-nav-content">
+                <h3>Settings</h3>
+                <p>Account & preferences</p>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <!-- Features -->
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i data-lucide="globe" style="width: 32px; height: 32px;"></i>
+            </div>
+            <h3 class="feature-title">Global Brands</h3>
+            <p class="feature-desc">Access 100+ international brands from 40+ countries worldwide.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i data-lucide="zap" style="width: 32px; height: 32px;"></i>
+            </div>
+            <h3 class="feature-title">Instant Delivery</h3>
+            <p class="feature-desc">Digital gift cards delivered instantly to recipients via email.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i data-lucide="shield-check" style="width: 32px; height: 32px;"></i>
+            </div>
+            <h3 class="feature-title">Secure & Safe</h3>
+            <p class="feature-desc">Enterprise-grade security with encrypted transactions.</p>
+          </div>
+        </div>
+
+        <!-- Catalog Preview -->
+        <div class="catalog-section">
+          <div class="catalog-header">
+            <h2 class="catalog-title">Popular Brands</h2>
+            <a href="bravoplus/send-rewards.html" class="btn-secondary">
+              View All
+              <i data-lucide="arrow-right" style="width: 16px; height: 16px;"></i>
+            </a>
+          </div>
+          <div class="catalog-grid">
+            <div class="catalog-item">
+              <div class="catalog-item-logo" style="background: #FF9900;">A</div>
+              <div class="catalog-item-name">Amazon</div>
+              <div class="catalog-item-category">E-commerce</div>
+            </div>
+            <div class="catalog-item">
+              <div class="catalog-item-logo" style="background: #006241;">S</div>
+              <div class="catalog-item-name">Starbucks</div>
+              <div class="catalog-item-category">Coffee</div>
+            </div>
+            <div class="catalog-item">
+              <div class="catalog-item-logo" style="background: #0066FF;">N</div>
+              <div class="catalog-item-name">Netflix</div>
+              <div class="catalog-item-category">Entertainment</div>
+            </div>
+            <div class="catalog-item">
+              <div class="catalog-item-logo" style="background: #1DB954;">Sp</div>
+              <div class="catalog-item-name">Spotify</div>
+              <div class="catalog-item-category">Music</div>
+            </div>
+            <div class="catalog-item">
+              <div class="catalog-item-logo" style="background: #0A66C2;">Li</div>
+              <div class="catalog-item-name">LinkedIn</div>
+              <div class="catalog-item-category">Professional</div>
+            </div>
+            <div class="catalog-item">
+              <div class="catalog-item-logo" style="background: #EA4335;">G</div>
+              <div class="catalog-item-name">Google Play</div>
+              <div class="catalog-item-category">Apps & Games</div>
+            </div>
+            <div class="catalog-item">
+              <div class="catalog-item-logo" style="background: #000000;">Ap</div>
+              <div class="catalog-item-name">Apple</div>
+              <div class="catalog-item-category">Technology</div>
+            </div>
+            <div class="catalog-item">
+              <div class="catalog-item-logo" style="background: #FF0000;">Yt</div>
+              <div class="catalog-item-name">YouTube</div>
+              <div class="catalog-item-category">Entertainment</div>
+            </div>
+            <div class="catalog-item">
+              <div class="catalog-item-logo" style="background: #00A8E1;">B</div>
+              <div class="catalog-item-name">Booking.com</div>
+              <div class="catalog-item-category">Travel</div>
+            </div>
+            <div class="catalog-item">
+              <div class="catalog-item-logo" style="background: #FF385C;">Ab</div>
+              <div class="catalog-item-name">Airbnb</div>
+              <div class="catalog-item-category">Travel</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+    function toggleSubmenu(button) {
+      const submenu = button.nextElementSibling;
+      const chevron = button.querySelector('.nav-item-chevron');
+      if (submenu && submenu.classList.contains('nav-submenu')) {
+        submenu.classList.toggle('show');
+        chevron.classList.toggle('open');
+      }
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.querySelector('.sidebar');
+      sidebar.classList.toggle('collapsed');
+      localStorage.setItem('sidebar-collapsed', sidebar.classList.contains('collapsed'));
+    }
+
+    // Restore sidebar state
+    if (localStorage.getItem('sidebar-collapsed') === 'true') {
+      document.querySelector('.sidebar').classList.add('collapsed');
+    }
+  </script>
+</body>
+</html>

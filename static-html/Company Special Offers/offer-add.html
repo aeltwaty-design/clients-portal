@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WalaPlus Client Portal - Create Offer</title>
+  <script>(function(){if(localStorage.getItem("walaplus-theme")==="aramco"){document.documentElement.classList.add("aramco-theme");}})();</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+    .page-title { font-size: 1.5rem; font-weight: 700; color: var(--color-text-primary); }
+
+    /* ── Stepper ── */
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 2rem;
+      padding: 1.5rem 2rem;
+      background: var(--color-base-white);
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-xl);
+    }
+    .stepper-step {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      cursor: default;
+    }
+    .stepper-step.clickable { cursor: pointer; }
+    .stepper-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border: 2px solid var(--color-neutral-300);
+      background: var(--color-base-white);
+      color: var(--color-neutral-400);
+      transition: all 0.3s ease;
+      flex-shrink: 0;
+    }
+    .stepper-step.active .stepper-circle {
+      border-color: var(--color-primary-500);
+      background: var(--color-primary-500);
+      color: white;
+    }
+    .stepper-step.completed .stepper-circle {
+      border-color: var(--color-primary-500);
+      background: var(--color-primary-500);
+      color: white;
+    }
+    .stepper-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-neutral-400);
+      transition: color 0.3s ease;
+      white-space: nowrap;
+    }
+    .stepper-step.active .stepper-label { color: var(--color-primary-600); font-weight: 600; }
+    .stepper-step.completed .stepper-label { color: var(--color-primary-600); }
+    .stepper-line {
+      flex: 1;
+      height: 2px;
+      background: var(--color-neutral-200);
+      margin: 0 1rem;
+      min-width: 40px;
+      transition: background 0.3s ease;
+    }
+    .stepper-line.completed { background: var(--color-primary-500); }
+    @media (max-width: 768px) {
+      .stepper { padding: 1rem; }
+      .stepper-label { display: none; }
+      .stepper-line { min-width: 24px; margin: 0 0.5rem; }
+    }
+
+    /* ── Step Panels ── */
+    .step-panel { display: none; }
+    .step-panel.active { display: block; }
+
+    /* ── Form Styles ── */
+    .form-section { margin-bottom: 2rem; }
+    .form-section:last-child { margin-bottom: 0; }
+    .form-section-title {
+      font-size: 1rem; font-weight: 600; color: var(--color-text-primary);
+      margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--color-neutral-200);
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .form-section-title i { color: var(--color-primary-500); }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
+    @media (max-width: 768px) { .form-grid { grid-template-columns: 1fr; } }
+    .form-group { margin-bottom: 0; }
+    .form-group.full-width { grid-column: 1 / -1; }
+    .form-label { display: block; font-size: 0.875rem; font-weight: 500; color: var(--color-text-primary); margin-bottom: 0.5rem; }
+    .form-label .required { color: var(--color-danger-500); }
+    .form-input, .form-select, .form-textarea {
+      width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--color-neutral-300);
+      border-radius: var(--radius-lg); font-size: 0.875rem; font-family: inherit;
+      transition: all 0.2s ease; background: var(--color-base-white);
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none; border-color: var(--color-primary-500); box-shadow: 0 0 0 3px var(--color-primary-100);
+    }
+    .form-input.error, .form-select.error, .form-textarea.error {
+      border-color: var(--color-danger-500);
+    }
+    .form-input.error:focus, .form-select.error:focus, .form-textarea.error:focus {
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+    }
+    .form-error {
+      font-size: 0.75rem; color: var(--color-danger-500); margin-top: 0.25rem; display: none;
+    }
+    .form-error.visible { display: block; }
+    .form-textarea { resize: vertical; min-height: 100px; }
+    .form-helper { font-size: 0.75rem; color: var(--color-neutral-500); margin-top: 0.25rem; }
+    .form-tooltip {
+      display: inline-flex;
+      align-items: center;
+      color: var(--color-neutral-400);
+      cursor: help;
+      position: relative;
+      vertical-align: middle;
+    }
+    .form-tooltip:hover { color: var(--color-primary-500); }
+    .checkbox-group { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .checkbox-item {
+      display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem;
+      background: var(--color-neutral-50); border-radius: var(--radius-lg); cursor: pointer;
+    }
+    .checkbox-item:has(input:checked) { background: var(--color-primary-100); }
+    .checkbox-item input { width: 18px; height: 18px; accent-color: var(--color-primary-500); }
+    .checkbox-item label { font-size: 0.875rem; cursor: pointer; }
+    .toggle-group {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem; background: var(--color-neutral-50); border-radius: var(--radius-lg); margin-bottom: 0.75rem;
+    }
+    .toggle-group:last-child { margin-bottom: 0; }
+    .toggle-info { flex: 1; }
+    .toggle-title { font-weight: 500; color: var(--color-text-primary); }
+    .toggle-description { font-size: 0.875rem; color: var(--color-neutral-500); }
+    .toggle-switch { position: relative; width: 48px; height: 26px; flex-shrink: 0; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute; cursor: pointer; inset: 0; background: var(--color-neutral-300);
+      border-radius: var(--radius-full); transition: 0.3s;
+    }
+    .toggle-slider::before {
+      position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px;
+      background: white; border-radius: 50%; transition: 0.3s;
+    }
+    .toggle-switch input:checked + .toggle-slider { background: var(--color-primary-500); }
+    .toggle-switch input:checked + .toggle-slider::before { transform: translateX(22px); }
+
+    /* ── Offer Type Cards ── */
+    .offer-type-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    @media (max-width: 768px) { .offer-type-cards { grid-template-columns: 1fr; } }
+    .offer-type-card {
+      padding: 1.25rem; border: 2px solid var(--color-neutral-200); border-radius: var(--radius-xl);
+      cursor: pointer; transition: all 0.2s ease; text-align: center;
+    }
+    .offer-type-card:hover { border-color: var(--color-primary-300); }
+    .offer-type-card.selected { border-color: var(--color-primary-500); background: var(--color-primary-50); }
+    .offer-type-card input { display: none; }
+    .offer-type-icon {
+      width: 56px; height: 56px; margin: 0 auto 0.75rem; border-radius: var(--radius-lg);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .offer-type-card:nth-child(1) .offer-type-icon { background: var(--color-success-100); color: var(--color-success-600); }
+    .offer-type-card:nth-child(2) .offer-type-icon { background: var(--color-warning-100); color: var(--color-warning-600); }
+    .offer-type-card:nth-child(3) .offer-type-icon { background: var(--color-secondary-100); color: var(--color-secondary-500); }
+    .offer-type-title { font-weight: 600; color: var(--color-text-primary); margin-bottom: 0.25rem; }
+    .offer-type-description { font-size: 0.8125rem; color: var(--color-neutral-500); }
+
+    /* ── Image Upload ── */
+    .image-upload {
+      border: 2px dashed var(--color-neutral-300); border-radius: var(--radius-xl);
+      padding: 1.5rem; text-align: center; cursor: pointer; transition: all 0.2s ease;
+    }
+    .image-upload:hover { border-color: var(--color-primary-400); background: var(--color-primary-50); }
+    .image-upload-icon { color: var(--color-neutral-400); margin-bottom: 0.5rem; }
+    .image-upload-text { font-size: 0.875rem; color: var(--color-neutral-600); }
+    .image-upload-hint { font-size: 0.75rem; color: var(--color-neutral-400); margin-top: 0.25rem; }
+
+    /* ── Step Footer ── */
+    .step-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--color-neutral-200);
+    }
+    .step-footer-left { display: flex; gap: 0.75rem; }
+    .step-footer-right { display: flex; gap: 0.75rem; }
+
+    /* ── Review / Confirmation Step ── */
+    .review-section {
+      margin-bottom: 1.5rem;
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+    }
+    .review-section:last-child { margin-bottom: 0; }
+    .review-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.25rem;
+      background: var(--color-neutral-50);
+      border-bottom: 1px solid var(--color-neutral-200);
+    }
+    .review-section-title {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .review-section-title i { color: var(--color-primary-500); }
+    .review-edit-btn {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--color-primary-600);
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.375rem 0.75rem;
+      border-radius: var(--radius-lg);
+      transition: background 0.2s ease;
+    }
+    .review-edit-btn:hover { background: var(--color-primary-50); }
+    .review-section-body { padding: 1.25rem; }
+    .review-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+    @media (max-width: 768px) { .review-grid { grid-template-columns: 1fr; } }
+    .review-item { }
+    .review-item.full-width { grid-column: 1 / -1; }
+    .review-item-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--color-neutral-500);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.25rem;
+    }
+    .review-item-value {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-text-primary);
+    }
+    .review-item-value.empty {
+      color: var(--color-neutral-400);
+      font-style: italic;
+    }
+    .review-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: var(--radius-full);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      background: var(--color-primary-100);
+      color: var(--color-primary-700);
+    }
+    .review-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .review-tag {
+      padding: 0.25rem 0.75rem;
+      background: var(--color-primary-100);
+      color: var(--color-primary-700);
+      border-radius: var(--radius-full);
+      font-size: 0.8125rem;
+      font-weight: 500;
+    }
+    .review-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+    .review-toggle-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    .review-toggle-dot.on { background: var(--color-success-500); }
+    .review-toggle-dot.off { background: var(--color-neutral-300); }
+
+    /* ── Save as Draft Button ── */
+    .btn-outline {
+      padding: 0.625rem 1.25rem;
+      background: var(--color-base-white);
+      color: var(--color-neutral-600);
+      border: 1px solid var(--color-neutral-300);
+      border-radius: var(--radius-lg);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+    .btn-outline:hover {
+      background: var(--color-neutral-50);
+      border-color: var(--color-neutral-400);
+      color: var(--color-text-primary);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="../homepage.html"><img src="https://cdn.prod.website-files.com/66316e2cfd2846d153e9c240/66586522e35f85e6bb5dbd8d_logow12.png" alt="WalaPlus" class="sidebar-logo"></a>
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+          <i data-lucide="chevron-left" style="width: 20px; height: 20px;"></i>
+        </button>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="../homepage.html" class="nav-item"><i data-lucide="home" class="nav-item-icon"></i><span class="nav-item-label">Dashboard</span></a>
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)"><i data-lucide="users" class="nav-item-icon"></i><span class="nav-item-label">Users</span><i data-lucide="chevron-down" class="nav-item-chevron"></i></button>
+          <div class="nav-submenu">
+            <a href="../users/employees.html" class="nav-submenu-item">Employees</a>
+            <a href="../users/family-accounts.html" class="nav-submenu-item">Family Accounts</a>
+            <a href="../users/invitations.html" class="nav-submenu-item">Invitations</a>
+          </div>
+        </div>
+        <a href="../departments.html" class="nav-item"><i data-lucide="building-2" class="nav-item-icon"></i><span class="nav-item-label">Departments</span></a>
+        <a href="offers.html" class="nav-item active"><i data-lucide="tag" class="nav-item-icon"></i><span class="nav-item-label">Company Offers</span></a>
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)"><i data-lucide="coins" class="nav-item-icon"></i><span class="nav-item-label">Points & Rewards</span><i data-lucide="chevron-down" class="nav-item-chevron"></i></button>
+          <div class="nav-submenu">
+            <a href="../grant-points.html" class="nav-submenu-item">Grant Points</a>
+            <a href="../charge-points.html" class="nav-submenu-item">Charge Points</a>
+            <a href="../wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="../rewards.html" class="nav-submenu-item">Rewards</a>
+            <a href="../reward-requests.html" class="nav-submenu-item">Reward Requests</a>
+            <a href="../points-history.html" class="nav-submenu-item">Points History</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)"><i data-lucide="bar-chart-3" class="nav-item-icon"></i><span class="nav-item-label">Reports</span><i data-lucide="chevron-down" class="nav-item-chevron"></i></button>
+          <div class="nav-submenu">
+            <a href="../reports.html" class="nav-submenu-item">All Reports</a>
+            <a href="../reports/users.html" class="nav-submenu-item">Users</a>
+            <a href="../reports/engagement.html" class="nav-submenu-item">Engagement</a>
+            <a href="../reports/transactions.html" class="nav-submenu-item">Transactions</a>
+            <a href="../reports/points.html" class="nav-submenu-item">Points</a>
+            <a href="../reports/departments.html" class="nav-submenu-item">Departments</a>
+            <a href="../reports/offers.html" class="nav-submenu-item">Offers</a>
+          </div>
+        </div>
+        <a href="../api-integration.html" class="nav-item"><i data-lucide="plug" class="nav-item-icon"></i><span class="nav-item-label">API Integration</span></a>
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)"><i data-lucide="gift" class="nav-item-icon"></i><span class="nav-item-label">Bravo Plus</span><span class="nav-item-badge">New</span><i data-lucide="chevron-down" class="nav-item-chevron"></i></button>
+          <div class="nav-submenu">
+            <a href="../bravoplus/dashboard.html" class="nav-submenu-item">Dashboard</a>
+            <a href="../bravoplus/send-rewards.html" class="nav-submenu-item">Send Rewards</a>
+            <a href="../bravoplus/recipients.html" class="nav-submenu-item">Recipients</a>
+            <a href="../bravoplus/wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="../bravoplus/reports.html" class="nav-submenu-item">Reports</a>
+            <a href="../bravoplus/integrations.html" class="nav-submenu-item">Integrations</a>
+            <a href="../bravoplus/settings.html" class="nav-submenu-item">Settings</a>
+          </div>
+        </div>
+        <a href="../settings.html" class="nav-item"><i data-lucide="settings" class="nav-item-icon"></i><span class="nav-item-label">Settings</span></a>
+      </nav>
+    </aside>
+
+    <div class="main-content">
+      <header class="header">
+        <div class="header-user">
+          <img src="https://companieslogo.com/img/orig/2222.SR-99009d53.png?t=1720244490" alt="Saudi Aramco" class="header-company-logo">
+          <p class="header-user-greeting">Good evening, Mohammed Ahmed</p>
+        </div>
+        <div class="header-actions">
+          <a href="../notifications.html" class="header-icon-btn"><i data-lucide="bell" style="width: 20px; height: 20px;"></i><span class="notification-badge">2</span></a>
+          <a href="../profile.html" class="header-avatar"><div class="avatar-circle"><i data-lucide="user" style="width: 16px; height: 16px;"></i></div></a>
+        </div>
+      </header>
+
+      <div class="page-container">
+        <nav class="breadcrumb">
+          <a href="../homepage.html" class="breadcrumb-item">Dashboard</a>
+          <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+          <a href="offers.html" class="breadcrumb-item">Company Offers</a>
+          <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+          <span class="breadcrumb-item active">Create Offer</span>
+        </nav>
+
+        <div class="page-header"><h1 class="page-title">Create New Offer</h1></div>
+
+        <!-- ═══════════════ Stepper ═══════════════ -->
+        <div class="stepper">
+          <div class="stepper-step active" data-step="1">
+            <div class="stepper-circle">1</div>
+            <span class="stepper-label">Retailer Info</span>
+          </div>
+          <div class="stepper-line"></div>
+          <div class="stepper-step" data-step="2">
+            <div class="stepper-circle">2</div>
+            <span class="stepper-label">Offer Details</span>
+          </div>
+          <div class="stepper-line"></div>
+          <div class="stepper-step" data-step="3">
+            <div class="stepper-circle">3</div>
+            <span class="stepper-label">Settings</span>
+          </div>
+          <div class="stepper-line"></div>
+          <div class="stepper-step" data-step="4">
+            <div class="stepper-circle">4</div>
+            <span class="stepper-label">Review</span>
+          </div>
+        </div>
+
+        <!-- ═══════════════ Step 1: Retailer Information ═══════════════ -->
+        <div class="step-panel active" id="step-1">
+          <div class="card">
+            <div class="form-section">
+              <h3 class="form-section-title"><i data-lucide="store" style="width: 18px; height: 18px;"></i>Store Information</h3>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">Store Name (Arabic) <span class="required">*</span></label>
+                  <input type="text" class="form-input" id="storeNameAr" placeholder="أدخل اسم المتجر" dir="rtl" required>
+                  <div class="form-error" id="err-storeNameAr">Store name in Arabic is required</div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Store Name (English) <span class="required">*</span></label>
+                  <input type="text" class="form-input" id="storeNameEn" placeholder="Enter retailer name" required>
+                  <div class="form-error" id="err-storeNameEn">Store name in English is required</div>
+                </div>
+                <div class="form-group full-width">
+                  <label class="form-label">Store Category <span class="required">*</span></label>
+                  <select class="form-select" id="storeCategory" required>
+                    <option value="">Select category</option>
+                    <option value="electronics">Electronics</option>
+                    <option value="fashion">Fashion & Apparel</option>
+                    <option value="grocery">Grocery & Supermarket</option>
+                    <option value="restaurant">Restaurants & Cafes</option>
+                    <option value="health">Health & Beauty</option>
+                    <option value="travel">Travel & Tourism</option>
+                    <option value="entertainment">Entertainment</option>
+                    <option value="education">Education</option>
+                    <option value="home">Home & Garden</option>
+                    <option value="other">Other</option>
+                  </select>
+                  <div class="form-error" id="err-storeCategory">Please select a category</div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Website</label>
+                  <input type="url" class="form-input" id="storeWebsite" placeholder="https://example.com">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Phone Number</label>
+                  <input type="tel" class="form-input" id="storePhone" placeholder="+966 5x xxx xxxx">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">About Store (Arabic)</label>
+                  <textarea class="form-textarea" id="storeDescAr" placeholder="وصف مختصر عن المتجر" dir="rtl"></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">About Store (English)</label>
+                  <textarea class="form-textarea" id="storeDescEn" placeholder="Brief description about the retailer"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h3 class="form-section-title"><i data-lucide="image" style="width: 18px; height: 18px;"></i>Store Branding</h3>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">Store Logo <span class="required">*</span></label>
+                  <div class="image-upload" onclick="document.getElementById('logoInput').click()">
+                    <i data-lucide="upload" class="image-upload-icon" style="width: 36px; height: 36px;"></i>
+                    <p class="image-upload-text">Click to upload logo</p>
+                    <p class="image-upload-hint">PNG, JPG up to 2MB</p>
+                    <input type="file" id="logoInput" accept="image/*" hidden>
+                  </div>
+                  <div class="form-error" id="err-storeLogo">Store logo is required</div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Background Image</label>
+                  <div class="image-upload" onclick="document.getElementById('bgInput').click()">
+                    <i data-lucide="upload" class="image-upload-icon" style="width: 36px; height: 36px;"></i>
+                    <p class="image-upload-text">Click to upload background</p>
+                    <p class="image-upload-hint">PNG, JPG up to 2MB. Recommended: 1200x400px</p>
+                    <input type="file" id="bgInput" accept="image/*" hidden>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="step-footer">
+              <div class="step-footer-left">
+                <a href="offers.html" class="btn-secondary">Cancel</a>
+                <button type="button" class="btn-outline" onclick="saveDraft()">
+                  <i data-lucide="save" style="width: 16px; height: 16px;"></i>
+                  Save as Draft
+                </button>
+              </div>
+              <div class="step-footer-right">
+                <button type="button" class="btn-primary" onclick="goToStep(2)">
+                  Next
+                  <i data-lucide="chevron-right" style="width: 18px; height: 18px;"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════════ Step 2: Offer Type & Details ═══════════════ -->
+        <div class="step-panel" id="step-2">
+          <div class="card">
+            <div class="form-section">
+              <h3 class="form-section-title"><i data-lucide="layers" style="width: 18px; height: 18px;"></i>Offer Type</h3>
+              <div class="offer-type-cards">
+                <label class="offer-type-card selected">
+                  <input type="radio" name="offerType" value="discount" checked>
+                  <div class="offer-type-icon"><i data-lucide="percent" style="width: 28px; height: 28px;"></i></div>
+                  <div class="offer-type-title">Discount</div>
+                  <div class="offer-type-description">Percentage or fixed amount off</div>
+                </label>
+                <label class="offer-type-card">
+                  <input type="radio" name="offerType" value="cashback">
+                  <div class="offer-type-icon"><i data-lucide="wallet" style="width: 28px; height: 28px;"></i></div>
+                  <div class="offer-type-title">Cashback</div>
+                  <div class="offer-type-description">Get money back on purchases</div>
+                </label>
+                <label class="offer-type-card">
+                  <input type="radio" name="offerType" value="points">
+                  <div class="offer-type-icon"><i data-lucide="coins" style="width: 28px; height: 28px;"></i></div>
+                  <div class="offer-type-title">Bonus Points</div>
+                  <div class="offer-type-description">Earn extra points on spend</div>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h3 class="form-section-title"><i data-lucide="tag" style="width: 18px; height: 18px;"></i>Offer Information</h3>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">Offer Name (Arabic) <span class="required">*</span></label>
+                  <input type="text" class="form-input" id="offerNameAr" placeholder="مثال: عرض رمضان - خصم 30%" dir="rtl" required>
+                  <div class="form-error" id="err-offerNameAr">Offer name in Arabic is required</div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Offer Name (English) <span class="required">*</span></label>
+                  <input type="text" class="form-input" id="offerNameEn" placeholder="e.g. Ramadan Special - 30% Off" required>
+                  <div class="form-error" id="err-offerNameEn">Offer name in English is required</div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Discount Value <span class="required">*</span> <span class="form-tooltip" title="Examples: &quot;20 SAR&quot;, &quot;10%&quot;, &quot;Buy One Get One&quot;"><i data-lucide="info" style="width: 14px; height: 14px;"></i></span></label>
+                  <input type="text" class="form-input" id="offerValue" placeholder='e.g. 20 SAR, 10%, Buy One Get One' required>
+                  <span class="form-helper">Enter value such as "20 SAR", "10%", or "Buy One Get One"</span>
+                  <div class="form-error" id="err-offerValue">Discount value is required</div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Offer Code</label>
+                  <input type="text" class="form-input" id="offerCode" placeholder="e.g. RAMADAN30">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Description (Arabic)</label>
+                  <textarea class="form-textarea" id="offerDescAr" placeholder="وصف تفاصيل العرض والشروط..." dir="rtl"></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Description (English)</label>
+                  <textarea class="form-textarea" id="offerDescEn" placeholder="Describe the offer details and terms..."></textarea>
+                </div>
+                <div class="form-group full-width">
+                  <label class="form-label">Attachment</label>
+                  <div class="image-upload" onclick="document.getElementById('attachmentInput').click()">
+                    <i data-lucide="paperclip" class="image-upload-icon" style="width: 36px; height: 36px;"></i>
+                    <p class="image-upload-text">Click to upload attachment</p>
+                    <p class="image-upload-hint">PDF, PNG, JPG, DOCX up to 5MB</p>
+                    <input type="file" id="attachmentInput" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx" hidden>
+                  </div>
+                  <div id="attachmentFileName" style="font-size: 0.8125rem; color: var(--color-primary-600); margin-top: 0.375rem; display: none;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="step-footer">
+              <div class="step-footer-left">
+                <button type="button" class="btn-secondary" onclick="goToStep(1)">
+                  <i data-lucide="chevron-left" style="width: 18px; height: 18px;"></i>
+                  Back
+                </button>
+                <button type="button" class="btn-outline" onclick="saveDraft()">
+                  <i data-lucide="save" style="width: 16px; height: 16px;"></i>
+                  Save as Draft
+                </button>
+              </div>
+              <div class="step-footer-right">
+                <button type="button" class="btn-primary" onclick="goToStep(3)">
+                  Next
+                  <i data-lucide="chevron-right" style="width: 18px; height: 18px;"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════════ Step 3: Offer Settings ═══════════════ -->
+        <div class="step-panel" id="step-3">
+          <div class="card">
+            <div class="form-section">
+              <h3 class="form-section-title"><i data-lucide="calendar" style="width: 18px; height: 18px;"></i>Validity Period</h3>
+              <div class="checkbox-item" style="margin-bottom: 1rem; display: inline-flex;">
+                <input type="checkbox" id="hasValidityPeriod" onchange="toggleValidityDates()">
+                <label for="hasValidityPeriod">This offer is valid for a specific period</label>
+              </div>
+              <div class="form-grid" id="validityDatesGroup" style="display: none;">
+                <div class="form-group">
+                  <label class="form-label">Start Date <span class="required">*</span></label>
+                  <input type="date" class="form-input" id="startDate">
+                  <div class="form-error" id="err-startDate">Start date is required</div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">End Date <span class="required">*</span></label>
+                  <input type="date" class="form-input" id="endDate">
+                  <div class="form-error" id="err-endDate">End date is required</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h3 class="form-section-title"><i data-lucide="building-2" style="width: 18px; height: 18px;"></i>Eligible Departments</h3>
+              <div class="checkbox-group">
+                <div class="checkbox-item"><input type="checkbox" id="dept-all" checked><label for="dept-all">All Departments</label></div>
+                <div class="checkbox-item"><input type="checkbox" id="dept-marketing"><label for="dept-marketing">Marketing</label></div>
+                <div class="checkbox-item"><input type="checkbox" id="dept-sales"><label for="dept-sales">Sales</label></div>
+                <div class="checkbox-item"><input type="checkbox" id="dept-hr"><label for="dept-hr">HR</label></div>
+                <div class="checkbox-item"><input type="checkbox" id="dept-it"><label for="dept-it">IT</label></div>
+                <div class="checkbox-item"><input type="checkbox" id="dept-finance"><label for="dept-finance">Finance</label></div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h3 class="form-section-title"><i data-lucide="settings" style="width: 18px; height: 18px;"></i>Settings</h3>
+              <div class="toggle-group">
+                <div class="toggle-info"><div class="toggle-title">Active Offer</div><div class="toggle-description">Make this offer live immediately</div></div>
+                <label class="toggle-switch"><input type="checkbox" id="settingActive" checked><span class="toggle-slider"></span></label>
+              </div>
+              <div class="toggle-group">
+                <div class="toggle-info"><div class="toggle-title">Allow Family Members</div><div class="toggle-description">Offer Available for Family Accounts</div></div>
+                <label class="toggle-switch"><input type="checkbox" id="settingFamily" checked><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+
+            <div class="step-footer">
+              <div class="step-footer-left">
+                <button type="button" class="btn-secondary" onclick="goToStep(2)">
+                  <i data-lucide="chevron-left" style="width: 18px; height: 18px;"></i>
+                  Back
+                </button>
+                <button type="button" class="btn-outline" onclick="saveDraft()">
+                  <i data-lucide="save" style="width: 16px; height: 16px;"></i>
+                  Save as Draft
+                </button>
+              </div>
+              <div class="step-footer-right">
+                <button type="button" class="btn-primary" onclick="goToStep(4)">
+                  Review
+                  <i data-lucide="chevron-right" style="width: 18px; height: 18px;"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════════ Step 4: Review & Confirm ═══════════════ -->
+        <div class="step-panel" id="step-4">
+          <div class="card">
+            <!-- Retailer Review -->
+            <div class="review-section">
+              <div class="review-section-header">
+                <div class="review-section-title">
+                  <i data-lucide="store" style="width: 18px; height: 18px;"></i>
+                  Retailer Information
+                </div>
+                <button class="review-edit-btn" onclick="goToStep(1)">
+                  <i data-lucide="pencil" style="width: 14px; height: 14px;"></i>
+                  Edit
+                </button>
+              </div>
+              <div class="review-section-body">
+                <div class="review-grid" id="review-retailer"></div>
+              </div>
+            </div>
+
+            <!-- Offer Review -->
+            <div class="review-section">
+              <div class="review-section-header">
+                <div class="review-section-title">
+                  <i data-lucide="tag" style="width: 18px; height: 18px;"></i>
+                  Offer Type & Details
+                </div>
+                <button class="review-edit-btn" onclick="goToStep(2)">
+                  <i data-lucide="pencil" style="width: 14px; height: 14px;"></i>
+                  Edit
+                </button>
+              </div>
+              <div class="review-section-body">
+                <div class="review-grid" id="review-offer"></div>
+              </div>
+            </div>
+
+            <!-- Settings Review -->
+            <div class="review-section">
+              <div class="review-section-header">
+                <div class="review-section-title">
+                  <i data-lucide="settings" style="width: 18px; height: 18px;"></i>
+                  Offer Settings
+                </div>
+                <button class="review-edit-btn" onclick="goToStep(3)">
+                  <i data-lucide="pencil" style="width: 14px; height: 14px;"></i>
+                  Edit
+                </button>
+              </div>
+              <div class="review-section-body">
+                <div class="review-grid" id="review-settings"></div>
+              </div>
+            </div>
+
+            <div class="step-footer">
+              <div class="step-footer-left">
+                <button type="button" class="btn-secondary" onclick="goToStep(3)">
+                  <i data-lucide="chevron-left" style="width: 18px; height: 18px;"></i>
+                  Back
+                </button>
+                <button type="button" class="btn-outline" onclick="saveDraft()">
+                  <i data-lucide="save" style="width: 16px; height: 16px;"></i>
+                  Save as Draft
+                </button>
+              </div>
+              <div class="step-footer-right">
+                <button type="button" class="btn-primary" onclick="handleSubmit()">
+                  <i data-lucide="check" style="width: 18px; height: 18px;"></i>
+                  Create Offer
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    function toggleSubmenu(button) {
+      const submenu = button.nextElementSibling;
+      const chevron = button.querySelector('.nav-item-chevron');
+      if (submenu && submenu.classList.contains('nav-submenu')) {
+        submenu.classList.toggle('show');
+        chevron.classList.toggle('open');
+      }
+    }
+    function toggleSidebar() {
+      const sidebar = document.querySelector('.sidebar');
+      sidebar.classList.toggle('collapsed');
+      localStorage.setItem('sidebar-collapsed', sidebar.classList.contains('collapsed'));
+    }
+
+    // Restore sidebar state
+    if (localStorage.getItem('sidebar-collapsed') === 'true') {
+      document.querySelector('.sidebar').classList.add('collapsed');
+    }
+
+    /* ── State ── */
+    let currentStep = 1;
+    const totalSteps = 4;
+
+    /* ── Offer type card selection ── */
+    document.querySelectorAll('.offer-type-card').forEach(card => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.offer-type-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+      });
+    });
+
+    /* ── Validation per step ── */
+    function validateStep(step) {
+      clearErrors();
+      let valid = true;
+
+      if (step === 1) {
+        if (!val('storeNameAr')) { showError('storeNameAr'); valid = false; }
+        if (!val('storeNameEn')) { showError('storeNameEn'); valid = false; }
+        if (!val('storeCategory')) { showError('storeCategory'); valid = false; }
+      }
+
+      if (step === 2) {
+        if (!val('offerNameAr')) { showError('offerNameAr'); valid = false; }
+        if (!val('offerNameEn')) { showError('offerNameEn'); valid = false; }
+        if (!val('offerValue'))  { showError('offerValue'); valid = false; }
+      }
+
+      if (step === 3) {
+        if (document.getElementById('hasValidityPeriod').checked) {
+          if (!val('startDate')) { showError('startDate'); valid = false; }
+          if (!val('endDate'))   { showError('endDate'); valid = false; }
+        }
+      }
+
+      return valid;
+    }
+
+    function val(id) { return document.getElementById(id).value.trim(); }
+
+    function showError(id) {
+      document.getElementById(id).classList.add('error');
+      const errEl = document.getElementById('err-' + id);
+      if (errEl) errEl.classList.add('visible');
+    }
+
+    function clearErrors() {
+      document.querySelectorAll('.form-input.error, .form-select.error, .form-textarea.error').forEach(el => el.classList.remove('error'));
+      document.querySelectorAll('.form-error.visible').forEach(el => el.classList.remove('visible'));
+    }
+
+    /* ── Step Navigation ── */
+    function goToStep(step) {
+      // If going forward, validate current step first
+      if (step > currentStep) {
+        // Validate all steps between current and target
+        for (let s = currentStep; s < step; s++) {
+          if (!validateStep(s)) {
+            return; // Block navigation if validation fails
+          }
+        }
+      }
+
+      // If navigating to review step, populate the summary
+      if (step === 4) {
+        populateReview();
+      }
+
+      // Update panels
+      document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('step-' + step).classList.add('active');
+
+      // Update stepper UI
+      document.querySelectorAll('.stepper-step').forEach(s => {
+        const sNum = parseInt(s.dataset.step);
+        s.classList.remove('active', 'completed', 'clickable');
+        if (sNum === step) {
+          s.classList.add('active');
+        } else if (sNum < step) {
+          s.classList.add('completed', 'clickable');
+        }
+      });
+
+      document.querySelectorAll('.stepper-line').forEach((line, i) => {
+        if (i < step - 1) {
+          line.classList.add('completed');
+        } else {
+          line.classList.remove('completed');
+        }
+      });
+
+      // Update stepper circle content (checkmark for completed)
+      document.querySelectorAll('.stepper-step').forEach(s => {
+        const sNum = parseInt(s.dataset.step);
+        const circle = s.querySelector('.stepper-circle');
+        if (sNum < step) {
+          circle.innerHTML = '<i data-lucide="check" style="width: 18px; height: 18px;"></i>';
+        } else {
+          circle.textContent = sNum;
+        }
+      });
+
+      currentStep = step;
+      lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Allow clicking completed stepper steps
+    document.querySelectorAll('.stepper-step').forEach(s => {
+      s.addEventListener('click', () => {
+        const sNum = parseInt(s.dataset.step);
+        if (s.classList.contains('completed') || s.classList.contains('active')) {
+          if (sNum < currentStep) {
+            goToStep(sNum);
+          }
+        }
+      });
+    });
+
+    /* ── Toggle Validity Period dates ── */
+    function toggleValidityDates() {
+      const checked = document.getElementById('hasValidityPeriod').checked;
+      const group = document.getElementById('validityDatesGroup');
+      group.style.display = checked ? 'grid' : 'none';
+      if (!checked) {
+        document.getElementById('startDate').value = '';
+        document.getElementById('endDate').value = '';
+      }
+    }
+
+    /* ── Attachment file name display ── */
+    document.getElementById('attachmentInput').addEventListener('change', function() {
+      const nameEl = document.getElementById('attachmentFileName');
+      if (this.files.length > 0) {
+        nameEl.textContent = this.files[0].name;
+        nameEl.style.display = 'block';
+      } else {
+        nameEl.style.display = 'none';
+      }
+    });
+
+    /* ── Category label helper ── */
+    function getCategoryLabel(value) {
+      const map = {
+        'electronics': 'Electronics',
+        'fashion': 'Fashion & Apparel',
+        'grocery': 'Grocery & Supermarket',
+        'restaurant': 'Restaurants & Cafes',
+        'health': 'Health & Beauty',
+        'travel': 'Travel & Tourism',
+        'entertainment': 'Entertainment',
+        'education': 'Education',
+        'home': 'Home & Garden',
+        'other': 'Other'
+      };
+      return map[value] || value;
+    }
+
+    /* ── Offer type label helper ── */
+    function getOfferTypeLabel() {
+      const checked = document.querySelector('input[name="offerType"]:checked');
+      const map = { 'discount': 'Discount', 'cashback': 'Cashback', 'points': 'Bonus Points' };
+      return checked ? map[checked.value] || checked.value : 'N/A';
+    }
+
+    /* ── Populate Review ── */
+    function populateReview() {
+      // Retailer section
+      const retailerHtml = `
+        <div class="review-item">
+          <div class="review-item-label">Store Name (Arabic)</div>
+          <div class="review-item-value">${val('storeNameAr')}</div>
+        </div>
+        <div class="review-item">
+          <div class="review-item-label">Store Name (English)</div>
+          <div class="review-item-value">${val('storeNameEn')}</div>
+        </div>
+        <div class="review-item">
+          <div class="review-item-label">Category</div>
+          <div class="review-item-value"><span class="review-badge">${getCategoryLabel(val('storeCategory'))}</span></div>
+        </div>
+        <div class="review-item">
+          <div class="review-item-label">Website</div>
+          <div class="review-item-value ${!val('storeWebsite') ? 'empty' : ''}">${val('storeWebsite') || 'Not provided'}</div>
+        </div>
+        <div class="review-item">
+          <div class="review-item-label">Phone Number</div>
+          <div class="review-item-value ${!val('storePhone') ? 'empty' : ''}">${val('storePhone') || 'Not provided'}</div>
+        </div>
+        <div class="review-item">
+          <div class="review-item-label">About (Arabic)</div>
+          <div class="review-item-value ${!val('storeDescAr') ? 'empty' : ''}">${val('storeDescAr') || 'Not provided'}</div>
+        </div>
+        <div class="review-item">
+          <div class="review-item-label">About (English)</div>
+          <div class="review-item-value ${!val('storeDescEn') ? 'empty' : ''}">${val('storeDescEn') || 'Not provided'}</div>
+        </div>
+        <div class="review-item">
+          <div class="review-item-label">Branding</div>
+          <div class="review-item-value">
+            ${document.getElementById('logoInput').files.length ? 'Logo uploaded' : '<span class="empty">No logo</span>'}
+            ${document.getElementById('bgInput').files.length ? ' &bull; Background uploaded' : ''}
+          </div>
+        </div>
+      `;
+      document.getElementById('review-retailer').innerHTML = retailerHtml;
+
+      // Offer section
+      const offerHtml = `
+        <div class="review-item">
+          <div class="review-item-label">Offer Type</div>
+          <div class="review-item-value"><span class="review-badge">${getOfferTypeLabel()}</span></div>
+        </div>
+        <div class="review-item">
+          <div class="review-item-label">Discount Value</div>
+          <div class="review-item-value">${val('offerValue')}</div>
+        </div>
+        <div class="review-item">
+          <div class="review-item-label">Offer Name (Arabic)</div>
+          <div class="review-item-value">${val('offerNameAr')}</div>
+        </div>
+        <div class="review-item">
+          <div class="review-item-label">Offer Name (English)</div>
+          <div class="review-item-value">${val('offerNameEn')}</div>
+        </div>
+        <div class="review-item">
+          <div class="review-item-label">Offer Code</div>
+          <div class="review-item-value ${!val('offerCode') ? 'empty' : ''}">${val('offerCode') || 'Not provided'}</div>
+        </div>
+        <div class="review-item">
+          <div class="review-item-label">Description (Arabic)</div>
+          <div class="review-item-value ${!val('offerDescAr') ? 'empty' : ''}">${val('offerDescAr') || 'Not provided'}</div>
+        </div>
+        <div class="review-item">
+          <div class="review-item-label">Description (English)</div>
+          <div class="review-item-value ${!val('offerDescEn') ? 'empty' : ''}">${val('offerDescEn') || 'Not provided'}</div>
+        </div>
+        <div class="review-item full-width">
+          <div class="review-item-label">Attachment</div>
+          <div class="review-item-value ${!document.getElementById('attachmentInput').files.length ? 'empty' : ''}">
+            ${document.getElementById('attachmentInput').files.length ? document.getElementById('attachmentInput').files[0].name : 'No attachment'}
+          </div>
+        </div>
+      `;
+      document.getElementById('review-offer').innerHTML = offerHtml;
+
+      // Settings section
+      const departments = [];
+      document.querySelectorAll('.checkbox-group input:checked').forEach(cb => {
+        const lbl = cb.nextElementSibling || document.querySelector(`label[for="${cb.id}"]`);
+        if (lbl) departments.push(lbl.textContent);
+      });
+
+      const hasValidity = document.getElementById('hasValidityPeriod').checked;
+      const startFormatted = val('startDate') ? new Date(val('startDate')).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+      const endFormatted = val('endDate') ? new Date(val('endDate')).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+
+      const settingsHtml = `
+        <div class="review-item full-width">
+          <div class="review-item-label">Validity Period</div>
+          <div class="review-item-value">${hasValidity ? startFormatted + ' — ' + endFormatted : '<span class="empty">No specific period (always valid)</span>'}</div>
+        </div>
+        <div class="review-item full-width">
+          <div class="review-item-label">Eligible Departments</div>
+          <div class="review-item-value">
+            <div class="review-tags">${departments.map(d => `<span class="review-tag">${d}</span>`).join('')}</div>
+          </div>
+        </div>
+        <div class="review-item">
+          <div class="review-item-label">Active Offer</div>
+          <div class="review-item-value">
+            <span class="review-toggle">
+              <span class="review-toggle-dot ${document.getElementById('settingActive').checked ? 'on' : 'off'}"></span>
+              ${document.getElementById('settingActive').checked ? 'Yes' : 'No'}
+            </span>
+          </div>
+        </div>
+        <div class="review-item">
+          <div class="review-item-label">Allow Family Members</div>
+          <div class="review-item-value">
+            <span class="review-toggle">
+              <span class="review-toggle-dot ${document.getElementById('settingFamily').checked ? 'on' : 'off'}"></span>
+              ${document.getElementById('settingFamily').checked ? 'Yes' : 'No'}
+            </span>
+          </div>
+        </div>
+      `;
+      document.getElementById('review-settings').innerHTML = settingsHtml;
+
+      lucide.createIcons();
+    }
+
+    /* ── Save as Draft ── */
+    function saveDraft() {
+      alert('Offer saved as draft! You can continue editing later from the Company Offers page.');
+      window.location.href = 'offers.html';
+    }
+
+    /* ── Submit ── */
+    function handleSubmit() {
+      alert('Offer created successfully!');
+      window.location.href = 'offers.html';
+    }
+  </script>
+</body>
+</html>

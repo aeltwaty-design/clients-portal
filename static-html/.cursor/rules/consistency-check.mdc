@@ -1,0 +1,114 @@
+---
+description: Cross-PRD consistency validation checklist — run before finalizing any PRD
+globs: docs/PRD-*.md
+---
+
+# PRD Consistency Check
+
+Run this check when:
+- A PRD has been newly created or significantly updated
+- Before sending a PRD for team review
+- After processing review comments
+
+## How to Run
+
+Read PRD-00 and all existing feature PRDs, then verify the target PRD against every item below. Report results as a checklist with pass/fail and specific issues found.
+
+## 1. Terminology Consistency
+
+- [ ] All entity names match **PRD-00 Glossary** exactly (Company ≠ Corporate, Employee ≠ User, etc.)
+- [ ] Role names match **PRD-00 Section 4** definitions
+- [ ] "Account Manager" is described as a data entity, NOT a portal role
+- [ ] Status names and colors match **PRD-00 Section 11.2**
+- [ ] No new domain terms introduced without being defined in the PRD or flagged for addition to PRD-00 Glossary
+
+## 2. ID Format Consistency
+
+- [ ] Use case IDs: `UC-XX` (sequential, starting from 01)
+- [ ] User story IDs: `US-XX.X` (grouped by use case number)
+- [ ] Acceptance criteria IDs: `AC-XX.X` (matching use case numbers)
+- [ ] Error message IDs: `ERR_{FEATURE}_{CONTEXT}_{TYPE}` or `ERR_{FEATURE}_{CONTEXT}`
+- [ ] Success message IDs: `SUC_{FEATURE}_{CONTEXT}`
+- [ ] Business rule IDs: `BR-XX` (sequential)
+- [ ] No duplicate IDs within the document
+- [ ] No ID gaps (e.g., UC-01, UC-02, UC-04 — missing UC-03)
+
+## 3. Cross-Reference Validity
+
+- [ ] All references to PRD-00 sections point to sections that exist
+- [ ] All references to other feature PRDs point to valid documents and sections
+- [ ] Epic numbers match the module's assigned epic in PRD-00 Section 3
+- [ ] HTML file paths in Screen/Page Inventory match actual files in the prototype directory
+- [ ] Permission keys are consistently named (snake_case, module.action format)
+
+## 4. Business Rule Consistency
+
+- [ ] No rules contradict **PRD-00 Section 10** (Key Business Rules)
+- [ ] Security rules align with **PRD-00 Section 6.2** (session timeout, lockout policy, OTP expiry, etc.)
+- [ ] Security architecture rules align with **PRD-00 Section 15** (Security Requirements — API standards, IDOR, XSS, file upload, export, bulk ops, etc.)
+- [ ] Feature-specific security requirements don't contradict platform-wide requirements in PRD-00 Section 15
+- [ ] Localization rules align with **PRD-00 Section 5** (Arabic primary, RTL, date formats, currency)
+- [ ] Performance targets don't conflict with **PRD-00 Section 6.1**
+- [ ] Search/filter implementations use server-side pagination per **PRD-00 Section 15.6** (no client-side data over-fetching)
+- [ ] Bulk operation rules align with PRD-00 (CSV only, max 3MB, max 1000 rows)
+- [ ] Table/pagination defaults match **PRD-00 Section 11.1** (10 per page, sort desc by created date)
+- [ ] Toast message patterns match **PRD-00 Section 11.3**
+- [ ] Confirmation dialog patterns match **PRD-00 Section 11.4**
+
+## 5. Completeness Check
+
+- [ ] Every screen in **Screen/Page Inventory** has corresponding:
+  - At least one use case covering it
+  - Acceptance criteria
+  - Validation rules (if it contains forms)
+  - Edge cases / error states
+  - Error messages with EN + AR translations
+- [ ] Every use case has at least one user story
+- [ ] Every acceptance criterion uses **Given/When/Then** format
+- [ ] Every major flow has a **Mermaid diagram** (with error paths, not just happy path)
+- [ ] **Out of Scope** section is populated (never empty)
+- [ ] **Dependencies & Integrations** section lists all external and internal dependencies
+- [ ] **Data Requirements** section lists all audit events
+- [ ] **Security Requirements** section exists and covers module-specific security findings
+- [ ] Security finding references (WA-XX, SF-XX, BL-XX) are valid and traceable to the security review document
+- [ ] Deferred security items are listed in both the feature's Security Requirements section and PRD-00 Section 15.10
+
+## 6. Cross-Application Consistency
+
+- [ ] Section 13.1 (Cross-Application Flows) is populated — either lists flows or explicitly states "self-contained"
+- [ ] Shared entity names and IDs match across the referenced PRDs in other applications
+- [ ] Status values used in cross-app flows are consistent (e.g., if Admin sets status to "suspended", Mobile must recognize "suspended")
+- [ ] No flow assumes real-time sync without documenting the mechanism (webhook, polling, push notification)
+
+## 7. Design-PRD Alignment Check
+
+- [ ] Every use case in the PRD matches the current HTML prototypes (no stale UCs referencing removed/changed screens)
+- [ ] If an HTML prototype has been modified since the PRD was written, verify that the affected UCs, ACs, and flows are updated
+- [ ] Screen/Page Inventory file paths still match actual files in `walaplus-html/`
+- [ ] No PRD references to UI elements (buttons, wizards, tabs) that have been removed or replaced in the HTML prototypes
+- [ ] If a design change removes or replaces a feature (e.g., wizard replaced by inline drawers), the corresponding UC is marked as removed/updated in the PRD
+
+## 8. Structural Check
+
+- [ ] Document follows the template structure exactly (section order matches `TEMPLATE-PRD-Feature.md`)
+- [ ] Metadata table at top is complete (Document ID, Version, Date, Status, Author, Audience, Parent PRD)
+- [ ] Revision History exists and is initialized
+- [ ] No template placeholders remain (`{PLACEHOLDER}` values)
+- [ ] No instruction comments remain (`<!-- INSTRUCTION: ... -->`)
+
+## Reporting Format
+
+After running the check, present results as:
+
+```
+## Consistency Check Results: PRD-XX
+
+✅ Passed: X checks
+⚠️ Warnings: X items (non-blocking)
+❌ Failed: X items (must fix)
+
+### Issues Found
+| # | Category | Severity | Description | Fix |
+|---|----------|----------|-------------|-----|
+| 1 | {category} | {⚠️/❌} | {issue} | {suggested fix} |
+```

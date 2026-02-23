@@ -1,0 +1,161 @@
+---
+description: "Workflow for generating feature PRDs — structured Q&A, template-based writing, knowledge capture, and self-validation. DO NOT EDIT IN WORKSPACE — edit source at shared/cursor-rules/ and run sync.sh"
+globs: docs/PRD-*.md
+---
+
+# PRD Generation Workflow
+
+Use this workflow when asked to create or help write a feature PRD.
+
+## Phase 1: Context Gathering (Silent — Do NOT Ask the User)
+
+Before asking any questions, read ALL of the following:
+
+1. **Knowledge Base** (`docs/KNOWLEDGE-BASE.md` or find it in the workspace).
+   This contains every business decision made in previous iterations. Treat it as settled — do NOT re-ask questions that are answered here.
+
+2. **HTML prototypes** for the feature (in `walaplus-html/` or the prototype directory).
+   Extract: page structure, form fields, navigation, modals/drawers, tables, status indicators, action buttons.
+   Note: Feature flag panels in HTML files represent different UI states — they are NOT user-facing toggles.
+
+3. **PRD-00** (`docs/PRD-00-*.md`) — for global rules, glossary, entity hierarchy, UI patterns.
+
+4. **Existing feature PRDs** — to understand prior decisions, avoid contradictions, and identify cross-references.
+
+5. **PRD template** at `docs/templates/TEMPLATE-PRD-Feature.md` — this is the EXACT structure to follow.
+
+## Phase 2: Structured Q&A (Maximum 2 Rounds)
+
+Present ALL questions in ONE organized message. Number every question so the user can answer by number.
+
+Start with: "I've reviewed the HTML prototypes, existing PRDs, and the knowledge base. Here's what I already know from previous iterations: [brief summary of relevant KB entries]. I need clarification on the following NEW topics:"
+
+### Critical Rule: DO NOT re-ask what's in the Knowledge Base
+
+The Knowledge Base has an **Applies To** column. Only use entries tagged `All` or matching the current application (check `project-context.mdc` for the application name). Ignore entries tagged for other applications.
+
+Before adding a question, check the Knowledge Base. If it's answered there, USE the answer directly. Only ask about things that are:
+- NOT in the Knowledge Base
+- NOT in existing PRDs
+- NOT inferable from the HTML prototypes
+
+### Question Categories (Ask in This Order)
+
+**1. Scope & Boundaries**
+- Confirm which screens/pages are in scope (list what you found in HTML)
+- What's explicitly out of scope or deferred to a later iteration?
+- Any dependencies on modules not yet documented?
+
+**2. Actors & Permissions**
+- Which roles interact with this feature? (reference PRD-00 Section 4)
+- What permission keys are needed? (e.g., `companies.view`, `companies.create`)
+- Any role-specific behavior differences?
+
+**3. Business Rules**
+- Rules you CANNOT infer from the UI (thresholds, limits, timeouts, expiry, auto-calculations)
+- Status transitions and their triggers (what moves X from active to inactive?)
+- Cascade effects (deactivating X → what happens to Y?)
+- Default values for fields not shown in the HTML
+
+**4. Data & Validation**
+- For form fields visible in HTML but missing specs: min/max lengths, formats, uniqueness, regex
+- Required vs optional fields (when the HTML doesn't make it obvious)
+- File upload constraints (types, sizes, row limits)
+- Fields that need separate Arabic/English inputs
+- Export formats and what data is included
+
+**5. Error Handling & Edge Cases**
+- Error scenarios you can't infer from the prototype
+- Concurrent editing behavior (two admins editing the same record)
+- What happens to related data on delete/deactivate?
+- Rate limiting or abuse prevention rules
+
+**6. Integrations & External Systems**
+- External services involved (SMS, email, payment gateways)
+- Data sync with Seller Center or other systems
+- Webhook or callback requirements
+
+**7. Data Events & Audit**
+- Which actions need audit logging beyond the standard CRUD?
+- Any analytics or reporting requirements specific to this feature?
+
+**8. Cross-Application Flows**
+- Does this feature have flows that start here and continue in another WalaPlus app (Admin Portal, Client Portal, or Mobile App)?
+- What shared entities/IDs must stay aligned across apps? (e.g., invitation_id, company_id, offer_id)
+- Are there timing dependencies? (e.g., admin must create X before mobile user can see Y)
+
+### Rules for Q&A
+- SKIP questions answered in the Knowledge Base — use those answers directly
+- SKIP questions answerable from the HTML prototypes or existing PRDs
+- Reference specific things you saw: "I see a status toggle in the table — what are the allowed transitions?"
+- If the user's answers reveal new unknowns, ask ONE follow-up round (max 2 rounds total)
+- After round 2, proceed with reasonable assumptions and flag them clearly in the PRD
+
+## Phase 3: PRD Generation
+
+Generate the PRD following `docs/templates/TEMPLATE-PRD-Feature.md` EXACTLY.
+
+### Mandatory Rules
+- Use the EXACT template section order — do not skip, merge, or reorder sections
+- Reference PRD-00 for global rules — NEVER duplicate them
+- Apply Knowledge Base decisions automatically (don't ask the user to confirm things already in the KB)
+- Use **Given/When/Then** format for ALL acceptance criteria
+- Include **Mermaid flowcharts** for every major flow (happy path + error paths)
+- Every form field MUST have explicit validation rules (type, required, min/max, format)
+- Every error state MUST have an exact error message with both English and Arabic translations
+- Use consistent IDs: UC-XX, US-XX.X, AC-XX.X, ERR_{FEATURE}_{CONTEXT}
+- Include the **Out of Scope** section — never leave it empty
+- Include the **Revision History** — initialize with version 1.0
+- Mark any assumptions clearly: "> **Assumption**: {description}. Confirm with stakeholder."
+
+## Phase 4: Self-Consistency Check
+
+Before presenting the PRD, verify ALL of the following:
+
+- [ ] All IDs are sequential and consistent (UC, US, AC, ERR, SUC, BR)
+- [ ] All cross-references to PRD-00 and other PRDs point to valid sections
+- [ ] No business rules contradict PRD-00 Key Business Rules (Section 10)
+- [ ] No business rules contradict the Knowledge Base
+- [ ] Every screen from the HTML prototype directory appears in Screen/Page Inventory
+- [ ] Every form in the screens has a validation rules table
+- [ ] Every error/edge case has a corresponding error message with EN + AR translations
+- [ ] Every major flow has a Mermaid diagram
+- [ ] Actors & Roles references PRD-00 permission model (not hardcoded roles)
+- [ ] Out of Scope section is populated
+- [ ] Terminology matches PRD-00 Glossary exactly
+
+If any check fails, fix it before presenting to the user.
+
+## Phase 5: Knowledge Capture (After PRD Is Approved)
+
+After the user approves the PRD, extract NEW business decisions that were learned during this Q&A and present them for addition to the Knowledge Base:
+
+```
+## New Knowledge to Add
+
+I'd like to add these decisions to the Knowledge Base so they're reused in future iterations:
+
+| Category | Decision | Details |
+|----------|----------|---------|
+| {category} | {short title} | {details} |
+
+Shall I update the Knowledge Base with these entries?
+```
+
+### What qualifies as "new knowledge":
+- Business rules not previously documented
+- Validation rules for new field types
+- Status transition definitions
+- Cascade effects (X deactivated → Y happens)
+- Error handling patterns
+- Integration details
+- Permission definitions
+- UI pattern decisions
+
+### What does NOT go in the Knowledge Base:
+- Feature-specific acceptance criteria (those stay in the PRD)
+- Screen layouts (those stay in the PRD)
+- Mermaid flows (those stay in the PRD)
+- Anything already in PRD-00
+
+After approval, append the new entries to `docs/KNOWLEDGE-BASE.md` under the appropriate category.

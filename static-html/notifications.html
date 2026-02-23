@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WalaPlus Client Portal - Notifications</title>
+  
+  <script>
+    (function() {
+      var theme = localStorage.getItem('walaplus-theme');
+      if (theme === 'aramco') {
+        document.documentElement.classList.add('aramco-theme');
+      }
+    })();
+  </script>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="styles.css">
+  
+  <style>
+    .notification-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+    .notification-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--color-text-primary);
+    }
+    .notification-actions {
+      display: flex;
+      gap: 0.75rem;
+    }
+    .notification-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--color-neutral-200);
+      padding-bottom: 1rem;
+    }
+    .notification-tab {
+      padding: 0.5rem 1rem;
+      border: none;
+      background: transparent;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-neutral-500);
+      cursor: pointer;
+      border-radius: var(--radius-lg);
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .notification-tab:hover {
+      background: var(--color-neutral-100);
+      color: var(--color-neutral-700);
+    }
+    .notification-tab.active {
+      background: var(--color-primary-100);
+      color: var(--color-primary-700);
+    }
+    .tab-count {
+      padding: 0.125rem 0.5rem;
+      background: var(--color-neutral-200);
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+    }
+    .notification-tab.active .tab-count {
+      background: var(--color-primary-200);
+    }
+    .notification-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .notification-item {
+      display: flex;
+      gap: 1rem;
+      padding: 1rem;
+      background: var(--color-base-white);
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-xl);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .notification-item:hover {
+      border-color: var(--color-primary-300);
+      box-shadow: var(--shadow-sm);
+    }
+    .notification-item.unread {
+      background: var(--color-primary-50);
+      border-color: var(--color-primary-200);
+    }
+    .notification-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-xl);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .notification-icon.info {
+      background: var(--color-primary-100);
+      color: var(--color-primary-600);
+    }
+    .notification-icon.success {
+      background: var(--color-green-100);
+      color: var(--color-green-600);
+    }
+    .notification-icon.warning {
+      background: var(--color-warning-100);
+      color: var(--color-warning-600);
+    }
+    .notification-icon.danger {
+      background: var(--color-danger-100);
+      color: var(--color-danger-600);
+    }
+    .notification-content {
+      flex: 1;
+      min-width: 0;
+    }
+    .notification-content-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.25rem;
+    }
+    .notification-item-title {
+      font-weight: 600;
+      color: var(--color-text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .unread-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--color-primary-500);
+      border-radius: 50%;
+    }
+    .notification-time {
+      font-size: 0.75rem;
+      color: var(--color-neutral-400);
+      white-space: nowrap;
+    }
+    .notification-description {
+      font-size: 0.875rem;
+      color: var(--color-neutral-600);
+      line-height: 1.5;
+      margin-bottom: 0.5rem;
+    }
+    .notification-meta {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.75rem;
+      color: var(--color-neutral-500);
+    }
+    .notification-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    .notification-actions-menu {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .notification-action-btn {
+      padding: 0.375rem;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      color: var(--color-neutral-400);
+      border-radius: var(--radius-md);
+    }
+    .notification-action-btn:hover {
+      background: var(--color-neutral-100);
+      color: var(--color-neutral-600);
+    }
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+    }
+    .empty-state-icon {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: var(--color-neutral-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+      color: var(--color-neutral-400);
+    }
+    .empty-state-title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      margin-bottom: 0.5rem;
+    }
+    .empty-state-text {
+      font-size: 0.875rem;
+      color: var(--color-neutral-500);
+    }
+    .load-more {
+      text-align: center;
+      margin-top: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="homepage.html">
+          <img src="https://cdn.prod.website-files.com/66316e2cfd2846d153e9c240/66586522e35f85e6bb5dbd8d_logow12.png" alt="WalaPlus" class="sidebar-logo">
+        </a>
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+          <i data-lucide="chevron-left" style="width: 20px; height: 20px;"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="homepage.html" class="nav-item">
+          <i data-lucide="home" class="nav-item-icon"></i>
+          <span class="nav-item-label">Dashboard</span>
+        </a>
+
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="users" class="nav-item-icon"></i>
+            <span class="nav-item-label">Users</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="users/employees.html" class="nav-submenu-item">Employees</a>
+            <a href="users/family-accounts.html" class="nav-submenu-item">Family Accounts</a>
+            <a href="users/invitations.html" class="nav-submenu-item">Invitations</a>
+          </div>
+        </div>
+
+        <a href="departments.html" class="nav-item">
+          <i data-lucide="building-2" class="nav-item-icon"></i>
+          <span class="nav-item-label">Departments</span>
+        </a>
+
+
+        <a href="Company Special Offers/offers.html" class="nav-item">
+          <i data-lucide="tag" class="nav-item-icon"></i>
+          <span class="nav-item-label">Company Offers</span>
+        </a>
+
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="coins" class="nav-item-icon"></i>
+            <span class="nav-item-label">Points & Rewards</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="grant-points.html" class="nav-submenu-item">Grant Points</a>
+            <a href="charge-points.html" class="nav-submenu-item">Charge Points</a>
+            <a href="reward-requests.html" class="nav-submenu-item">Reward Requests</a>
+          </div>
+        </div>
+
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="bar-chart-3" class="nav-item-icon"></i>
+            <span class="nav-item-label">Reports</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="reports.html" class="nav-submenu-item">Users</a>
+            <a href="reports.html" class="nav-submenu-item">Engagement</a>
+            <a href="reports.html" class="nav-submenu-item">Transactions</a>
+            <a href="reports.html" class="nav-submenu-item">Points & Rewards</a>
+          </div>
+        </div>
+
+        <a href="api-integration.html" class="nav-item">
+          <i data-lucide="plug" class="nav-item-icon"></i>
+          <span class="nav-item-label">API Integration</span>
+        </a>
+
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="gift" class="nav-item-icon"></i>
+            <span class="nav-item-label">Bravo Plus</span>
+            <span class="nav-item-badge">New</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="bravoplus/dashboard.html" class="nav-submenu-item">Dashboard</a>
+            <a href="bravoplus/send-rewards.html" class="nav-submenu-item">Send Rewards</a>
+            <a href="bravoplus/recipients.html" class="nav-submenu-item">Recipients</a>
+            <a href="bravoplus/wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="bravoplus/reports.html" class="nav-submenu-item">Reports</a>
+            <a href="bravoplus/integrations.html" class="nav-submenu-item">Integrations</a>
+            <a href="bravoplus/settings.html" class="nav-submenu-item">Settings</a>
+          </div>
+        </div>
+
+        <a href="settings.html" class="nav-item">
+          <i data-lucide="settings" class="nav-item-icon"></i>
+          <span class="nav-item-label">Settings</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Header -->
+      <header class="header">
+        <div class="header-user">
+          <img src="https://companieslogo.com/img/orig/2222.SR-99009d53.png?t=1720244490" alt="Saudi Aramco" class="header-company-logo">
+          <div class="header-user-info">
+            <p class="header-user-greeting">Good evening, Mohammed Ahmed</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button class="header-lang-btn">
+            <span>English</span>
+            <i data-lucide="chevron-down" style="width: 16px; height: 16px;"></i>
+          </button>
+
+          <a href="settings.html" class="header-icon-btn" title="Settings">
+            <i data-lucide="settings" style="width: 20px; height: 20px;"></i>
+          </a>
+
+          <a href="notifications.html" class="header-icon-btn active" title="Notifications">
+            <i data-lucide="bell" style="width: 20px; height: 20px;"></i>
+            <span class="notification-badge">2</span>
+          </a>
+
+          <div class="header-avatar-dropdown">
+            <button class="header-avatar" onclick="toggleUserMenu()">
+              <div class="avatar-circle">
+                <i data-lucide="user" style="width: 16px; height: 16px;"></i>
+              </div>
+            </button>
+            <div class="user-dropdown" id="userDropdown">
+              <a href="profile.html" class="dropdown-item">
+                <i data-lucide="user" style="width: 16px; height: 16px;"></i>
+                My Profile
+              </a>
+              <a href="change-password.html" class="dropdown-item">
+                <i data-lucide="key" style="width: 16px; height: 16px;"></i>
+                Change Password
+              </a>
+              <div class="dropdown-divider"></div>
+              <a href="auth/login.html" class="dropdown-item text-danger">
+                <i data-lucide="log-out" style="width: 16px; height: 16px;"></i>
+                Logout
+              </a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <div class="page-container">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb">
+          <a href="homepage.html" class="breadcrumb-item">Dashboard</a>
+          <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+          <span class="breadcrumb-item active">Notifications</span>
+        </nav>
+
+        <div class="notification-header">
+          <h1 class="notification-title">Notifications</h1>
+          <div class="notification-actions">
+            <button class="btn-secondary" onclick="markAllAsRead()">
+              <i data-lucide="check-check" style="width: 16px; height: 16px;"></i>
+              Mark All as Read
+            </button>
+            <button class="btn-secondary" onclick="clearAll()">
+              <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i>
+              Clear All
+            </button>
+          </div>
+        </div>
+
+        <div class="notification-tabs">
+          <button class="notification-tab active" onclick="filterNotifications('all')">
+            All
+            <span class="tab-count">12</span>
+          </button>
+          <button class="notification-tab" onclick="filterNotifications('unread')">
+            Unread
+            <span class="tab-count">2</span>
+          </button>
+          <button class="notification-tab" onclick="filterNotifications('points')">
+            Points
+            <span class="tab-count">5</span>
+          </button>
+          <button class="notification-tab" onclick="filterNotifications('users')">
+            Users
+            <span class="tab-count">3</span>
+          </button>
+          <button class="notification-tab" onclick="filterNotifications('system')">
+            System
+            <span class="tab-count">2</span>
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="notification-list" id="notificationList">
+            <!-- Unread Notification -->
+            <div class="notification-item unread" onclick="viewNotification(1)">
+              <div class="notification-icon success">
+                <i data-lucide="coins" style="width: 24px; height: 24px;"></i>
+              </div>
+              <div class="notification-content">
+                <div class="notification-content-header">
+                  <span class="notification-item-title">
+                    <span class="unread-dot"></span>
+                    Points Granted Successfully
+                  </span>
+                  <span class="notification-time">2 minutes ago</span>
+                </div>
+                <p class="notification-description">1,000 points have been granted to Ahmed Hassan (Employee ID: EMP-001). The points will be available in their account immediately.</p>
+                <div class="notification-meta">
+                  <span class="notification-meta-item">
+                    <i data-lucide="user" style="width: 12px; height: 12px;"></i>
+                    Ahmed Hassan
+                  </span>
+                  <span class="notification-meta-item">
+                    <i data-lucide="coins" style="width: 12px; height: 12px;"></i>
+                    1,000 points
+                  </span>
+                </div>
+              </div>
+              <div class="notification-actions-menu">
+                <button class="notification-action-btn" title="Mark as read">
+                  <i data-lucide="check" style="width: 16px; height: 16px;"></i>
+                </button>
+                <button class="notification-action-btn" title="Delete">
+                  <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Unread Notification -->
+            <div class="notification-item unread" onclick="viewNotification(2)">
+              <div class="notification-icon info">
+                <i data-lucide="user-plus" style="width: 24px; height: 24px;"></i>
+              </div>
+              <div class="notification-content">
+                <div class="notification-content-header">
+                  <span class="notification-item-title">
+                    <span class="unread-dot"></span>
+                    New Employee Joined
+                  </span>
+                  <span class="notification-time">1 hour ago</span>
+                </div>
+                <p class="notification-description">Sara Abdullah has accepted the invitation and joined the Marketing department. Welcome them to the team!</p>
+                <div class="notification-meta">
+                  <span class="notification-meta-item">
+                    <i data-lucide="building-2" style="width: 12px; height: 12px;"></i>
+                    Marketing
+                  </span>
+                </div>
+              </div>
+              <div class="notification-actions-menu">
+                <button class="notification-action-btn" title="Mark as read">
+                  <i data-lucide="check" style="width: 16px; height: 16px;"></i>
+                </button>
+                <button class="notification-action-btn" title="Delete">
+                  <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Read Notification -->
+            <div class="notification-item" onclick="viewNotification(3)">
+              <div class="notification-icon warning">
+                <i data-lucide="alert-triangle" style="width: 24px; height: 24px;"></i>
+              </div>
+              <div class="notification-content">
+                <div class="notification-content-header">
+                  <span class="notification-item-title">Reward Request Pending</span>
+                  <span class="notification-time">3 hours ago</span>
+                </div>
+                <p class="notification-description">There are 5 pending reward requests that require your approval. Please review them at your earliest convenience.</p>
+                <div class="notification-meta">
+                  <span class="notification-meta-item">
+                    <i data-lucide="clock" style="width: 12px; height: 12px;"></i>
+                    5 requests pending
+                  </span>
+                </div>
+              </div>
+              <div class="notification-actions-menu">
+                <button class="notification-action-btn" title="Delete">
+                  <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Read Notification -->
+            <div class="notification-item" onclick="viewNotification(4)">
+              <div class="notification-icon success">
+                <i data-lucide="check-circle" style="width: 24px; height: 24px;"></i>
+              </div>
+              <div class="notification-content">
+                <div class="notification-content-header">
+                  <span class="notification-item-title">Offer Created Successfully</span>
+                  <span class="notification-time">Yesterday</span>
+                </div>
+                <p class="notification-description">Your new company offer "Ramadan Special - 30% Off" has been created and is now active for all employees.</p>
+                <div class="notification-meta">
+                  <span class="notification-meta-item">
+                    <i data-lucide="tag" style="width: 12px; height: 12px;"></i>
+                    Ramadan Special
+                  </span>
+                  <span class="notification-meta-item">
+                    <i data-lucide="percent" style="width: 12px; height: 12px;"></i>
+                    30% discount
+                  </span>
+                </div>
+              </div>
+              <div class="notification-actions-menu">
+                <button class="notification-action-btn" title="Delete">
+                  <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Read Notification -->
+            <div class="notification-item" onclick="viewNotification(5)">
+              <div class="notification-icon info">
+                <i data-lucide="info" style="width: 24px; height: 24px;"></i>
+              </div>
+              <div class="notification-content">
+                <div class="notification-content-header">
+                  <span class="notification-item-title">System Maintenance Scheduled</span>
+                  <span class="notification-time">2 days ago</span>
+                </div>
+                <p class="notification-description">A system maintenance is scheduled for January 25, 2026 from 2:00 AM to 4:00 AM (GMT+3). Some features may be temporarily unavailable.</p>
+                <div class="notification-meta">
+                  <span class="notification-meta-item">
+                    <i data-lucide="calendar" style="width: 12px; height: 12px;"></i>
+                    Jan 25, 2026
+                  </span>
+                </div>
+              </div>
+              <div class="notification-actions-menu">
+                <button class="notification-action-btn" title="Delete">
+                  <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Read Notification -->
+            <div class="notification-item" onclick="viewNotification(6)">
+              <div class="notification-icon danger">
+                <i data-lucide="x-circle" style="width: 24px; height: 24px;"></i>
+              </div>
+              <div class="notification-content">
+                <div class="notification-content-header">
+                  <span class="notification-item-title">Points Expired</span>
+                  <span class="notification-time">3 days ago</span>
+                </div>
+                <p class="notification-description">5,000 points from 15 employee accounts have expired. Consider enabling point expiry reminders in settings.</p>
+                <div class="notification-meta">
+                  <span class="notification-meta-item">
+                    <i data-lucide="users" style="width: 12px; height: 12px;"></i>
+                    15 employees
+                  </span>
+                  <span class="notification-meta-item">
+                    <i data-lucide="coins" style="width: 12px; height: 12px;"></i>
+                    5,000 points
+                  </span>
+                </div>
+              </div>
+              <div class="notification-actions-menu">
+                <button class="notification-action-btn" title="Delete">
+                  <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="load-more">
+            <button class="btn-secondary">Load More Notifications</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    function toggleSubmenu(button) {
+      const submenu = button.nextElementSibling;
+      const chevron = button.querySelector('.nav-item-chevron');
+      
+      if (submenu && submenu.classList.contains('nav-submenu')) {
+        submenu.classList.toggle('show');
+        chevron.classList.toggle('open');
+      }
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.querySelector('.sidebar');
+      sidebar.classList.toggle('collapsed');
+      localStorage.setItem('sidebar-collapsed', sidebar.classList.contains('collapsed'));
+    }
+
+    // Restore sidebar state
+    if (localStorage.getItem('sidebar-collapsed') === 'true') {
+      document.querySelector('.sidebar').classList.add('collapsed');
+    }
+
+    function toggleUserMenu() {
+      const dropdown = document.getElementById('userDropdown');
+      dropdown.classList.toggle('show');
+    }
+
+    function filterNotifications(type) {
+      document.querySelectorAll('.notification-tab').forEach(tab => tab.classList.remove('active'));
+      event.target.classList.add('active');
+      // Filter logic would go here
+    }
+
+    function viewNotification(id) {
+      alert('Viewing notification details for ID: ' + id);
+    }
+
+    function markAllAsRead() {
+      document.querySelectorAll('.notification-item.unread').forEach(item => {
+        item.classList.remove('unread');
+        item.querySelector('.unread-dot')?.remove();
+      });
+      alert('All notifications marked as read');
+    }
+
+    function clearAll() {
+      if (confirm('Are you sure you want to clear all notifications?')) {
+        document.getElementById('notificationList').innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">
+              <i data-lucide="bell-off" style="width: 40px; height: 40px;"></i>
+            </div>
+            <h3 class="empty-state-title">No Notifications</h3>
+            <p class="empty-state-text">You're all caught up! Check back later for new updates.</p>
+          </div>
+        `;
+        lucide.createIcons();
+      }
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.header-avatar-dropdown')) {
+        document.getElementById('userDropdown')?.classList.remove('show');
+      }
+    });
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>(function(){if(localStorage.getItem("walaplus-theme")==="aramco"){document.documentElement.classList.add("aramco-theme");}})();</script>
+  <title>WalaPlus - Access Denied</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .access-denied-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - 200px);
+      padding: 2rem;
+      text-align: center;
+    }
+    .access-denied-icon {
+      width: 120px;
+      height: 120px;
+      background: linear-gradient(135deg, var(--color-danger-100) 0%, var(--color-danger-50) 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 2rem;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    .access-denied-icon i {
+      width: 56px;
+      height: 56px;
+      color: var(--color-danger-500);
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    .access-denied-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--color-text-primary);
+      margin-bottom: 0.75rem;
+    }
+    .access-denied-subtitle {
+      font-size: 1.125rem;
+      color: var(--color-neutral-600);
+      margin-bottom: 0.5rem;
+      max-width: 500px;
+    }
+    .access-denied-description {
+      font-size: 0.9375rem;
+      color: var(--color-neutral-500);
+      margin-bottom: 2rem;
+      max-width: 450px;
+      line-height: 1.6;
+    }
+    .access-denied-code {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: var(--color-neutral-100);
+      border-radius: var(--radius-lg);
+      font-family: 'SF Mono', 'Monaco', monospace;
+      font-size: 0.875rem;
+      color: var(--color-neutral-600);
+      margin-bottom: 2rem;
+    }
+    .access-denied-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .access-denied-actions .btn-primary,
+    .access-denied-actions .btn-secondary {
+      min-width: 180px;
+    }
+    .access-denied-help {
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--color-neutral-200);
+      text-align: center;
+    }
+    .access-denied-help-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      margin-bottom: 1rem;
+    }
+    .access-denied-contacts {
+      display: flex;
+      gap: 2rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .access-denied-contact {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--color-neutral-600);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .access-denied-contact:hover {
+      color: var(--color-primary-600);
+    }
+    .access-denied-contact i {
+      width: 18px;
+      height: 18px;
+    }
+    .permission-card {
+      background: var(--color-neutral-50);
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-xl);
+      padding: 1.5rem;
+      margin-top: 2rem;
+      max-width: 500px;
+      text-align: left;
+    }
+    .permission-card-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .permission-card-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--color-warning-100);
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .permission-card-icon i {
+      width: 20px;
+      height: 20px;
+      color: var(--color-warning-600);
+    }
+    .permission-card-title {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--color-text-primary);
+    }
+    .permission-card-subtitle {
+      font-size: 0.8125rem;
+      color: var(--color-neutral-500);
+    }
+    .permission-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .permission-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8125rem;
+      color: var(--color-neutral-600);
+    }
+    .permission-item i {
+      width: 16px;
+      height: 16px;
+      color: var(--color-danger-500);
+    }
+    /* Illustration styles */
+    .illustration-container {
+      position: relative;
+      width: 200px;
+      height: 160px;
+      margin-bottom: 1rem;
+    }
+    .shield-base {
+      width: 120px;
+      height: 140px;
+      background: linear-gradient(180deg, var(--color-neutral-100) 0%, var(--color-neutral-200) 100%);
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .shield-inner {
+      width: 100px;
+      height: 116px;
+      background: linear-gradient(180deg, var(--color-danger-100) 0%, var(--color-danger-200) 100%);
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lock-icon {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      color: var(--color-danger-500);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="homepage.html"><img src="https://cdn.prod.website-files.com/66316e2cfd2846d153e9c240/66586522e35f85e6bb5dbd8d_logow12.png" alt="WalaPlus" class="sidebar-logo"></a>
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+          <i data-lucide="chevron-left" style="width: 20px; height: 20px;"></i>
+        </button>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="homepage.html" class="nav-item"><i data-lucide="home" class="nav-item-icon"></i><span class="nav-item-label">Dashboard</span></a>
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)"><i data-lucide="users" class="nav-item-icon"></i><span class="nav-item-label">Users</span><i data-lucide="chevron-down" class="nav-item-chevron"></i></button>
+          <div class="nav-submenu">
+            <a href="users/employees.html" class="nav-submenu-item">Employees</a>
+            <a href="users/family-accounts.html" class="nav-submenu-item">Family Accounts</a>
+            <a href="users/invitations.html" class="nav-submenu-item">Invitations</a>
+          </div>
+        </div>
+        <a href="departments.html" class="nav-item"><i data-lucide="building-2" class="nav-item-icon"></i><span class="nav-item-label">Departments</span></a>
+        <a href="Company Special Offers/offers.html" class="nav-item"><i data-lucide="tag" class="nav-item-icon"></i><span class="nav-item-label">Company Offers</span></a>
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)"><i data-lucide="coins" class="nav-item-icon"></i><span class="nav-item-label">Points & Rewards</span><i data-lucide="chevron-down" class="nav-item-chevron"></i></button>
+          <div class="nav-submenu">
+            <a href="grant-points.html" class="nav-submenu-item">Grant Points</a>
+            <a href="charge-points.html" class="nav-submenu-item">Charge Points</a>
+            <a href="wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="rewards.html" class="nav-submenu-item">Rewards Catalog</a>
+            <a href="reward-requests.html" class="nav-submenu-item">Reward Requests</a>
+            <a href="points-history.html" class="nav-submenu-item">Points History</a>
+          </div>
+        </div>
+        <a href="reports.html" class="nav-item"><i data-lucide="bar-chart-3" class="nav-item-icon"></i><span class="nav-item-label">Reports</span></a>
+        <a href="api-integration.html" class="nav-item"><i data-lucide="plug" class="nav-item-icon"></i><span class="nav-item-label">API Integration</span></a>
+        <a href="billing.html" class="nav-item"><i data-lucide="credit-card" class="nav-item-icon"></i><span class="nav-item-label">Subscription</span></a>
+        <a href="settings.html" class="nav-item"><i data-lucide="settings" class="nav-item-icon"></i><span class="nav-item-label">Settings</span></a>
+      </nav>
+    </aside>
+
+    <div class="main-content">
+      <header class="header">
+        <div class="header-user">
+          <img src="https://companieslogo.com/img/orig/2222.SR-99009d53.png?t=1720244490" alt="Saudi Aramco" class="header-company-logo">
+          <p class="header-user-greeting">Good evening, Mohammed Ahmed</p>
+        </div>
+        <div class="header-actions">
+          <a href="notifications.html" class="header-icon-btn"><i data-lucide="bell" style="width: 20px; height: 20px;"></i><span class="notification-badge">2</span></a>
+          <a href="profile.html" class="header-avatar"><div class="avatar-circle"><i data-lucide="user" style="width: 16px; height: 16px;"></i></div></a>
+        </div>
+      </header>
+
+      <div class="page-container">
+        <div class="access-denied-container">
+          <!-- Illustration -->
+          <div class="illustration-container">
+            <div class="shield-base"></div>
+            <div class="shield-inner"></div>
+            <div class="lock-icon">
+              <i data-lucide="lock" style="width: 48px; height: 48px;"></i>
+            </div>
+          </div>
+
+          <!-- Icon -->
+          <div class="access-denied-icon">
+            <i data-lucide="shield-x"></i>
+          </div>
+
+          <!-- Content -->
+          <h1 class="access-denied-title">Access Denied</h1>
+          <p class="access-denied-subtitle">You don't have permission to access this page</p>
+          <p class="access-denied-description">
+            Your account doesn't have the required permissions to view this content. 
+            If you believe this is an error, please contact your system administrator.
+          </p>
+
+          <!-- Error Code -->
+          <div class="access-denied-code">
+            <i data-lucide="alert-circle" style="width: 16px; height: 16px;"></i>
+            Error Code: 403 FORBIDDEN
+          </div>
+
+          <!-- Actions -->
+          <div class="access-denied-actions">
+            <a href="homepage.html" class="btn-primary">
+              <i data-lucide="home" style="width: 18px; height: 18px;"></i>
+              Go to Dashboard
+            </a>
+            <a href="javascript:history.back()" class="btn-secondary">
+              <i data-lucide="arrow-left" style="width: 18px; height: 18px;"></i>
+              Go Back
+            </a>
+          </div>
+
+          <!-- Missing Permissions Card -->
+          <div class="permission-card">
+            <div class="permission-card-header">
+              <div class="permission-card-icon">
+                <i data-lucide="key"></i>
+              </div>
+              <div>
+                <div class="permission-card-title">Required Permissions</div>
+                <div class="permission-card-subtitle">You need the following to access this page</div>
+              </div>
+            </div>
+            <div class="permission-list">
+              <div class="permission-item">
+                <i data-lucide="x-circle"></i>
+                <span>settings.roles:view - View Roles & Permissions</span>
+              </div>
+              <div class="permission-item">
+                <i data-lucide="x-circle"></i>
+                <span>settings.roles:edit - Modify Role Permissions</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Help Section -->
+          <div class="access-denied-help">
+            <p class="access-denied-help-title">Need help? Contact your administrator</p>
+            <div class="access-denied-contacts">
+              <a href="mailto:admin@company.com" class="access-denied-contact">
+                <i data-lucide="mail"></i>
+                admin@company.com
+              </a>
+              <a href="tel:+966500000000" class="access-denied-contact">
+                <i data-lucide="phone"></i>
+                +966 50 000 0000
+              </a>
+              <a href="auth/contact-admin.html" class="access-denied-contact">
+                <i data-lucide="message-circle"></i>
+                Send Request
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+    
+    function toggleSubmenu(button) {
+      const submenu = button.nextElementSibling;
+      const chevron = button.querySelector('.nav-item-chevron');
+      if (submenu && submenu.classList.contains('nav-submenu')) {
+        submenu.classList.toggle('show');
+        chevron.classList.toggle('open');
+      }
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.querySelector('.sidebar');
+      sidebar.classList.toggle('collapsed');
+      localStorage.setItem('sidebar-collapsed', sidebar.classList.contains('collapsed'));
+    }
+
+    // Restore sidebar state
+    if (localStorage.getItem('sidebar-collapsed') === 'true') {
+      document.querySelector('.sidebar').classList.add('collapsed');
+    }
+  </script>
+</body>
+</html>
+

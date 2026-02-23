@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WalaPlus Client Portal - Delete Employees via File</title>
+  <script>(function(){if(localStorage.getItem("walaplus-theme")==="aramco"){document.documentElement.classList.add("aramco-theme");}})();</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    /* Wizard Steps */
+    .wizard-steps {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 2rem;
+    }
+    .wizard-step {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .wizard-step-number {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.875rem;
+      font-weight: 600;
+      background: var(--color-neutral-100);
+      color: var(--color-neutral-500);
+      transition: all 0.3s;
+    }
+    .wizard-step.active .wizard-step-number {
+      background: var(--color-primary-500);
+      color: white;
+    }
+    .wizard-step.completed .wizard-step-number {
+      background: var(--color-success-500);
+      color: white;
+    }
+    .wizard-step-info {
+      display: flex;
+      flex-direction: column;
+    }
+    .wizard-step-label {
+      font-size: 0.875rem;
+      color: var(--color-neutral-500);
+      font-weight: 500;
+    }
+    .wizard-step.active .wizard-step-label {
+      color: var(--color-text-primary);
+      font-weight: 600;
+    }
+    .wizard-step-sublabel {
+      font-size: 0.75rem;
+      color: var(--color-neutral-400);
+    }
+    .wizard-step.active .wizard-step-sublabel {
+      color: var(--color-neutral-500);
+    }
+    .wizard-step-connector {
+      width: 80px;
+      height: 2px;
+      background: var(--color-neutral-200);
+      margin: 0 0.75rem;
+      transition: background 0.3s;
+    }
+    .wizard-step-connector.completed {
+      background: var(--color-success-400);
+    }
+
+    /* Step Content */
+    .wizard-content {
+      display: none;
+    }
+    .wizard-content.active {
+      display: block;
+    }
+
+    /* Step title area */
+    .step-title-area {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .step-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--color-text-primary);
+      margin-bottom: 0.5rem;
+    }
+    .step-subtitle {
+      font-size: 0.875rem;
+      color: var(--color-neutral-500);
+    }
+
+    /* Upload Zone */
+    .upload-zone {
+      border: 2px dashed var(--color-neutral-300);
+      border-radius: var(--radius-xl);
+      padding: 3rem 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: var(--color-neutral-50);
+    }
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--color-primary-400);
+      background: var(--color-primary-50);
+    }
+    .upload-zone-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 1rem;
+      color: var(--color-neutral-400);
+    }
+    .upload-zone-title {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--color-text-primary);
+      margin-bottom: 0.25rem;
+    }
+    .upload-zone-title a {
+      color: var(--color-primary-500);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .upload-zone-hint {
+      font-size: 0.8125rem;
+      color: var(--color-neutral-400);
+    }
+
+    /* Uploaded File */
+    .uploaded-file {
+      display: none;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      background: var(--color-base-white);
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-lg);
+      margin-top: 1.5rem;
+    }
+    .uploaded-file.show {
+      display: flex;
+    }
+    .uploaded-file-icon {
+      width: 44px;
+      height: 44px;
+      background: var(--color-neutral-100);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-neutral-500);
+      flex-shrink: 0;
+    }
+    .uploaded-file-details {
+      flex: 1;
+      min-width: 0;
+    }
+    .uploaded-file-name {
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--color-text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .uploaded-file-size {
+      font-size: 0.75rem;
+      color: var(--color-neutral-500);
+    }
+    .uploaded-file-progress {
+      width: 100%;
+      height: 4px;
+      background: var(--color-neutral-200);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .uploaded-file-progress-bar {
+      height: 100%;
+      background: var(--color-success-500);
+      border-radius: 2px;
+      transition: width 0.3s;
+      width: 0%;
+    }
+    .uploaded-file-percent {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--color-neutral-600);
+      flex-shrink: 0;
+    }
+    .uploaded-file-format-hint {
+      font-size: 0.8125rem;
+      color: var(--color-neutral-500);
+      margin-top: 0.75rem;
+    }
+
+    /* Warning / Info Boxes */
+    .warning-box {
+      display: flex;
+      align-items: start;
+      gap: 0.75rem;
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius-lg);
+      margin-bottom: 1.5rem;
+    }
+    .warning-box.amber {
+      background: #fffbeb;
+      border: 1px solid #fbbf24;
+    }
+    .warning-box.amber .warning-box-icon {
+      color: #f59e0b;
+    }
+    .warning-box.amber .warning-box-title {
+      color: #92400e;
+    }
+    .warning-box.amber .warning-box-text {
+      color: #78350f;
+    }
+    .warning-box.red {
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+    }
+    .warning-box.red .warning-box-icon {
+      color: #ef4444;
+    }
+    .warning-box.red .warning-box-title {
+      color: #991b1b;
+    }
+    .warning-box.red .warning-box-text {
+      color: #991b1b;
+    }
+    .warning-box-icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .warning-box-content {
+      flex: 1;
+    }
+    .warning-box-title {
+      font-weight: 600;
+      font-size: 0.875rem;
+      margin-bottom: 0.25rem;
+    }
+    .warning-box-text {
+      font-size: 0.8125rem;
+    }
+
+    /* File Instructions */
+    .file-instructions {
+      background: var(--color-neutral-50);
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-top: 1.5rem;
+    }
+    .file-instructions-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      margin-bottom: 1rem;
+    }
+    .file-instructions ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .file-instructions li {
+      font-size: 0.875rem;
+      color: var(--color-neutral-600);
+      padding: 0.375rem 0;
+      padding-left: 1.25rem;
+      position: relative;
+    }
+    .file-instructions li::before {
+      content: "•";
+      position: absolute;
+      left: 0.25rem;
+      color: var(--color-neutral-400);
+    }
+
+    /* Template download button */
+    .template-download-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border: 1px solid var(--color-primary-500);
+      color: var(--color-primary-500);
+      background: transparent;
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 1.5rem;
+    }
+    .template-download-btn:hover {
+      background: var(--color-primary-50);
+    }
+
+    /* Data label */
+    .data-section-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      margin-bottom: 0.75rem;
+      text-align: right;
+    }
+
+    /* Review Table */
+    .review-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .review-table thead {
+      background: var(--color-neutral-50);
+    }
+    .review-table th {
+      text-align: left;
+      padding: 0.75rem 1rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--color-neutral-500);
+      border-bottom: 1px solid var(--color-neutral-200);
+    }
+    .review-table td {
+      padding: 0.75rem 1rem;
+      font-size: 0.875rem;
+      color: var(--color-text-primary);
+      border-bottom: 1px solid var(--color-neutral-100);
+    }
+    .review-table tbody tr:hover {
+      background: var(--color-neutral-50);
+    }
+    /* Review Stat Cards */
+    .review-stats {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .review-stat-card {
+      flex: 1;
+      padding: 1.25rem;
+      background: var(--color-neutral-50);
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-lg);
+      text-align: center;
+    }
+    .review-stat-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+    .review-stat-value.green { color: #059669; }
+    .review-stat-value.orange { color: #d97706; }
+    .review-stat-value.red { color: #dc2626; }
+    .review-stat-label {
+      font-size: 0.8125rem;
+      color: var(--color-neutral-500);
+      font-weight: 500;
+    }
+
+    /* Status badges */
+    .status-badge-valid {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #d1fae5;
+      color: #065f46;
+    }
+    .status-badge-not-found {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .status-badge-invalid {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    /* Danger button */
+    .btn-danger {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.625rem 1.25rem;
+      background-color: #dc2626;
+      color: white;
+      border: none;
+      border-radius: var(--radius-lg);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+      text-decoration: none;
+    }
+    .btn-danger:hover {
+      background-color: #b91c1c;
+    }
+
+    /* Remove row button */
+    .btn-remove-row {
+      background: none;
+      border: none;
+      color: var(--color-danger-500, #ef4444);
+      cursor: pointer;
+      padding: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+      transition: background 0.2s;
+    }
+    .btn-remove-row:hover {
+      background: #fee2e2;
+    }
+
+    /* Info notice */
+    .review-info-notice {
+      display: flex;
+      align-items: start;
+      gap: 0.75rem;
+      padding: 1rem 1.25rem;
+      background: var(--color-neutral-50);
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-lg);
+      margin-top: 1rem;
+    }
+    .review-info-icon {
+      color: #dc2626;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .review-info-content {
+      flex: 1;
+    }
+    .review-info-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      margin-bottom: 0.125rem;
+    }
+    .review-info-text {
+      font-size: 0.8125rem;
+      color: var(--color-neutral-500);
+    }
+
+    /* Confirm Section */
+    .confirm-employees-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--color-text-primary);
+      margin-bottom: 1rem;
+    }
+
+    /* Export checkbox */
+    .export-checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--color-text-primary);
+      cursor: pointer;
+      margin-top: 1.5rem;
+    }
+    .export-checkbox-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--color-primary-500);
+      cursor: pointer;
+    }
+
+    /* Footer Navigation */
+    .wizard-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--color-neutral-200);
+    }
+    .wizard-footer-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .wizard-footer-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    /* Success Modal Overlay */
+    .success-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+    }
+    .success-overlay.active {
+      display: flex;
+    }
+    .success-dialog {
+      background: white;
+      border-radius: var(--radius-xl);
+      width: 90%;
+      max-width: 440px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    }
+    .success-dialog-close {
+      display: flex;
+      justify-content: flex-start;
+      padding: 1rem 1.25rem 0;
+    }
+    .success-dialog-close button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--color-neutral-500);
+      padding: 4px;
+    }
+    .success-dialog-close button:hover {
+      color: var(--color-text-primary);
+    }
+    .success-dialog-body {
+      text-align: center;
+      padding: 1rem 2rem 2rem;
+    }
+    .success-icon-wrapper {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: var(--color-success-100, #d1fae5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+      color: var(--color-success-500, #10b981);
+    }
+    .success-dialog-title {
+      font-size: 1.375rem;
+      font-weight: 700;
+      color: var(--color-text-primary);
+      margin-bottom: 0.5rem;
+    }
+    .success-dialog-message {
+      font-size: 0.875rem;
+      color: var(--color-neutral-500);
+      margin-bottom: 1.5rem;
+    }
+    .success-ok-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem 2.5rem;
+      background-color: var(--color-primary-500, #10b981);
+      color: white;
+      border: none;
+      border-radius: var(--radius-lg);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      font-family: inherit;
+    }
+    .success-ok-btn:hover {
+      background-color: var(--color-primary-600, #059669);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="../homepage.html">
+          <img src="https://cdn.prod.website-files.com/66316e2cfd2846d153e9c240/66586522e35f85e6bb5dbd8d_logow12.png" alt="WalaPlus" class="sidebar-logo">
+        </a>
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+          <i data-lucide="chevron-left" style="width: 20px; height: 20px;"></i>
+        </button>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="../homepage.html" class="nav-item">
+          <i data-lucide="home" class="nav-item-icon"></i>
+          <span class="nav-item-label">Dashboard</span>
+        </a>
+        <div class="nav-group">
+          <button class="nav-item active" onclick="toggleSubmenu(this)">
+            <i data-lucide="users" class="nav-item-icon"></i>
+            <span class="nav-item-label">Users</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu show">
+            <a href="employees.html" class="nav-submenu-item active">Employees</a>
+            <a href="family-accounts.html" class="nav-submenu-item">Family Accounts</a>
+            <a href="invitations.html" class="nav-submenu-item">Invitations</a>
+          </div>
+        </div>
+        <a href="../departments.html" class="nav-item">
+          <i data-lucide="building-2" class="nav-item-icon"></i>
+          <span class="nav-item-label">Departments</span>
+        </a>
+        <a href="../Company Special Offers/offers.html" class="nav-item">
+          <i data-lucide="tag" class="nav-item-icon"></i>
+          <span class="nav-item-label">Company Offers</span>
+        </a>
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="coins" class="nav-item-icon"></i>
+            <span class="nav-item-label">Points &amp; Rewards</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="../grant-points.html" class="nav-submenu-item">Grant Points</a>
+            <a href="../charge-points.html" class="nav-submenu-item">Charge Points</a>
+            <a href="../wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="../rewards.html" class="nav-submenu-item">Rewards</a>
+            <a href="../reward-requests.html" class="nav-submenu-item">Reward Requests</a>
+            <a href="../points-history.html" class="nav-submenu-item">Points History</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="bar-chart-3" class="nav-item-icon"></i>
+            <span class="nav-item-label">Reports</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="../reports.html" class="nav-submenu-item">All Reports</a>
+            <a href="../reports/users.html" class="nav-submenu-item">Users</a>
+            <a href="../reports/engagement.html" class="nav-submenu-item">Engagement</a>
+            <a href="../reports/transactions.html" class="nav-submenu-item">Transactions</a>
+            <a href="../reports/points.html" class="nav-submenu-item">Points</a>
+            <a href="../reports/departments.html" class="nav-submenu-item">Departments</a>
+            <a href="../reports/offers.html" class="nav-submenu-item">Offers</a>
+          </div>
+        </div>
+        <a href="../api-integration.html" class="nav-item">
+          <i data-lucide="plug" class="nav-item-icon"></i>
+          <span class="nav-item-label">API Integration</span>
+        </a>
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="gift" class="nav-item-icon"></i>
+            <span class="nav-item-label">Bravo Plus</span>
+            <span class="nav-item-badge">New</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="../bravoplus/dashboard.html" class="nav-submenu-item">Dashboard</a>
+            <a href="../bravoplus/send-rewards.html" class="nav-submenu-item">Send Rewards</a>
+            <a href="../bravoplus/recipients.html" class="nav-submenu-item">Recipients</a>
+            <a href="../bravoplus/wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="../bravoplus/reports.html" class="nav-submenu-item">Reports</a>
+            <a href="../bravoplus/integrations.html" class="nav-submenu-item">Integrations</a>
+            <a href="../bravoplus/settings.html" class="nav-submenu-item">Settings</a>
+          </div>
+        </div>
+        <a href="../settings.html" class="nav-item">
+          <i data-lucide="settings" class="nav-item-icon"></i>
+          <span class="nav-item-label">Settings</span>
+        </a>
+      </nav>
+    </aside>
+
+    <div class="main-content">
+      <header class="header">
+        <div class="header-user">
+          <img src="https://companieslogo.com/img/orig/2222.SR-99009d53.png?t=1720244490" alt="Saudi Aramco" class="header-company-logo">
+          <p class="header-user-greeting">Good evening, Mohammed Ahmed</p>
+        </div>
+        <div class="header-actions">
+          <button class="header-lang-btn">
+            <span>English</span>
+            <i data-lucide="chevron-down" style="width: 16px; height: 16px;"></i>
+          </button>
+          <a href="../settings.html" class="header-icon-btn" title="Settings">
+            <i data-lucide="settings" style="width: 20px; height: 20px;"></i>
+          </a>
+          <a href="../notifications.html" class="header-icon-btn">
+            <i data-lucide="bell" style="width: 20px; height: 20px;"></i>
+            <span class="notification-badge">2</span>
+          </a>
+          <a href="../profile.html" class="header-avatar">
+            <div class="avatar-circle"><i data-lucide="user" style="width: 16px; height: 16px;"></i></div>
+          </a>
+        </div>
+      </header>
+
+      <div class="page-container">
+        <nav class="breadcrumb">
+          <a href="../homepage.html" class="breadcrumb-item">Dashboard</a>
+          <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+          <a href="employees.html" class="breadcrumb-item">Users</a>
+          <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+          <a href="employees.html" class="breadcrumb-item">Employees</a>
+          <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+          <span class="breadcrumb-item active">Delete via File</span>
+        </nav>
+
+        <div class="page-header" style="margin-bottom: 1.5rem;">
+          <div>
+            <h1 class="page-title">Delete Employees via File</h1>
+          </div>
+        </div>
+
+        <!-- Wizard Steps Indicator -->
+        <div class="card">
+          <div class="wizard-steps">
+            <div class="wizard-step active" id="wizardStep1">
+              <div class="wizard-step-number" id="wizardStep1Number">1</div>
+              <div class="wizard-step-info">
+                <span class="wizard-step-label">Upload File</span>
+                <span class="wizard-step-sublabel">Upload data file</span>
+              </div>
+            </div>
+            <div class="wizard-step-connector" id="connector1"></div>
+            <div class="wizard-step" id="wizardStep2">
+              <div class="wizard-step-number">2</div>
+              <div class="wizard-step-info">
+                <span class="wizard-step-label">Review</span>
+                <span class="wizard-step-sublabel">Review data</span>
+              </div>
+            </div>
+            <div class="wizard-step-connector" id="connector2"></div>
+            <div class="wizard-step" id="wizardStep3">
+              <div class="wizard-step-number">3</div>
+              <div class="wizard-step-info">
+                <span class="wizard-step-label">Confirm</span>
+                <span class="wizard-step-sublabel">Confirm deletion</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== STEP 1: Upload File ==================== -->
+          <div class="wizard-content active" id="step1Content">
+            <div class="step-title-area">
+              <h2 class="step-title">Delete Employees via File</h2>
+              <p class="step-subtitle">Upload a file containing data of employees to be deleted</p>
+            </div>
+
+            <div class="warning-box amber">
+              <i data-lucide="alert-triangle" class="warning-box-icon" style="width: 22px; height: 22px;"></i>
+              <div class="warning-box-content">
+                <div class="warning-box-title">Important Note</div>
+                <div class="warning-box-text">Employees will be permanently deleted from the system. Make sure the data is correct before proceeding.</div>
+              </div>
+            </div>
+
+            <button class="template-download-btn" onclick="downloadTemplate()">
+              <i data-lucide="download" style="width: 16px; height: 16px;"></i>
+              Download Template
+            </button>
+
+            <div style="margin-top: 1.5rem;">
+              <div class="data-section-label">Data File</div>
+
+              <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+                <i data-lucide="upload-cloud" class="upload-zone-icon"></i>
+                <div class="upload-zone-title">Drag file here or <a onclick="event.stopPropagation(); document.getElementById('fileInput').click()">click here</a></div>
+                <div class="upload-zone-hint">CSV (Max 3MB)</div>
+                <input type="file" id="fileInput" accept=".csv" style="display: none;" onchange="handleFileSelect(this)">
+              </div>
+
+              <div class="uploaded-file" id="uploadedFile">
+                <div class="uploaded-file-icon">
+                  <i data-lucide="file-spreadsheet" style="width: 22px; height: 22px;"></i>
+                </div>
+                <div class="uploaded-file-details">
+                  <div class="uploaded-file-name" id="fileName"></div>
+                  <div class="uploaded-file-size" id="fileSize"></div>
+                  <div class="uploaded-file-progress">
+                    <div class="uploaded-file-progress-bar" id="progressBar"></div>
+                  </div>
+                </div>
+                <div class="uploaded-file-percent" id="progressPercent">0%</div>
+              </div>
+
+              <div class="uploaded-file-format-hint">Supported format: CSV (Max 3MB)</div>
+            </div>
+
+            <div class="file-instructions">
+              <div class="file-instructions-title">File Instructions:</div>
+              <ul>
+                <li>The file must contain a column: "employee_id" or "email" or "phone"</li>
+                <li>The first row must be column headers</li>
+                <li>Download the template to see the required format</li>
+              </ul>
+            </div>
+
+            <!-- Footer -->
+            <div class="wizard-footer">
+              <div class="wizard-footer-right">
+                <span style="font-size: 0.875rem; color: var(--color-neutral-500); cursor: pointer;" onclick="window.location.href='employees.html'">
+                  Previous
+                  <i data-lucide="chevron-right" style="width: 14px; height: 14px; vertical-align: middle;"></i>
+                </span>
+              </div>
+              <div class="wizard-footer-left">
+                <a href="employees.html" class="btn-secondary">Cancel</a>
+                <button class="btn-primary" id="btnNext1" disabled onclick="goToStep(2)">
+                  Next
+                  <i data-lucide="chevron-left" style="width: 16px; height: 16px;"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== STEP 2: Review ==================== -->
+          <div class="wizard-content" id="step2Content">
+            <div class="step-title-area">
+              <h2 class="step-title">Review Data</h2>
+              <p class="step-subtitle">Review employees selected for deletion</p>
+            </div>
+
+            <!-- Stat Cards -->
+            <div class="review-stats">
+              <div class="review-stat-card">
+                <div class="review-stat-value green" id="statValid">0</div>
+                <div class="review-stat-label">Valid for Deletion</div>
+              </div>
+              <div class="review-stat-card">
+                <div class="review-stat-value orange" id="statNotFound">0</div>
+                <div class="review-stat-label">Not Found</div>
+              </div>
+              <div class="review-stat-card">
+                <div class="review-stat-value red" id="statInvalid">0</div>
+                <div class="review-stat-label">Invalid</div>
+              </div>
+            </div>
+
+            <div style="max-height: 420px; overflow-y: auto; border: 1px solid var(--color-neutral-200); border-radius: var(--radius-lg);">
+              <table class="review-table">
+                <thead>
+                  <tr>
+                    <th>User ID</th>
+                    <th>Email</th>
+                    <th>Employee Name</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                    <th style="width: 60px;">Remove</th>
+                  </tr>
+                </thead>
+                <tbody id="reviewTableBody">
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Info notice -->
+            <div class="review-info-notice" id="reviewInfoNotice" style="display: none;">
+              <i data-lucide="info" class="review-info-icon" style="width: 20px; height: 20px;"></i>
+              <div class="review-info-content">
+                <div class="review-info-title">There are <span id="invalidNotFoundCount">0</span> invalid or not found records</div>
+                <div class="review-info-text">Invalid or not found records will not be deleted.</div>
+              </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="wizard-footer">
+              <div class="wizard-footer-right">
+                <span style="font-size: 0.875rem; color: var(--color-neutral-500); cursor: pointer;" onclick="goToStep(1)">
+                  Previous
+                  <i data-lucide="chevron-right" style="width: 14px; height: 14px; vertical-align: middle;"></i>
+                </span>
+              </div>
+              <div class="wizard-footer-left">
+                <a href="employees.html" class="btn-secondary">Cancel</a>
+                <button class="btn-primary" onclick="goToStep(3)">
+                  Next
+                  <i data-lucide="chevron-left" style="width: 16px; height: 16px;"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== STEP 3: Confirm ==================== -->
+          <div class="wizard-content" id="step3Content">
+            <div class="step-title-area">
+              <h2 class="step-title">Confirm Deletion</h2>
+              <p class="step-subtitle">Verify the operation before proceeding</p>
+            </div>
+
+            <div class="warning-box red">
+              <i data-lucide="alert-triangle" class="warning-box-icon" style="width: 22px; height: 22px;"></i>
+              <div class="warning-box-content">
+                <div class="warning-box-title">Warning: This action cannot be undone</div>
+                <div class="warning-box-text"><span id="confirmCount">0</span> employees will be permanently deleted from the system. Make sure you want to proceed.</div>
+              </div>
+            </div>
+
+            <div class="confirm-employees-title">Employees Selected for Deletion:</div>
+
+            <div style="max-height: 300px; overflow-y: auto; border: 1px solid var(--color-neutral-200); border-radius: var(--radius-lg);">
+              <table class="review-table">
+                <thead>
+                  <tr>
+                    <th>User ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Department</th>
+                  </tr>
+                </thead>
+                <tbody id="confirmTableBody">
+                </tbody>
+              </table>
+            </div>
+
+            <label class="export-checkbox-label">
+              <input type="checkbox" id="exportBeforeDelete">
+              Export deleted employees data before deletion
+            </label>
+
+            <!-- Footer -->
+            <div class="wizard-footer">
+              <div class="wizard-footer-right">
+                <span style="font-size: 0.875rem; color: var(--color-neutral-500); cursor: pointer;" onclick="goToStep(2)">
+                  Previous
+                  <i data-lucide="chevron-right" style="width: 14px; height: 14px; vertical-align: middle;"></i>
+                </span>
+              </div>
+              <div class="wizard-footer-left">
+                <a href="employees.html" class="btn-secondary">Cancel</a>
+                <button class="btn-danger" onclick="confirmDeletion()">
+                  <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i>
+                  Confirm Deletion (<span id="btnConfirmCount">0</span>)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div class="success-overlay" id="successOverlay">
+    <div class="success-dialog">
+      <div class="success-dialog-close">
+        <button onclick="closeSuccess()">
+          <i data-lucide="x" style="width: 20px; height: 20px;"></i>
+        </button>
+      </div>
+      <div class="success-dialog-body">
+        <div class="success-icon-wrapper">
+          <i data-lucide="check-circle" style="width: 36px; height: 36px;"></i>
+        </div>
+        <div class="success-dialog-title">Deletion Successful!</div>
+        <div class="success-dialog-message"><span id="successCount">0</span> employees have been deleted from the system.</div>
+        <button class="success-ok-btn" onclick="closeSuccess()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    // ── State ──
+    let currentStep = 1;
+    let employeesToDelete = [];
+
+    // Mock data covering all 3 status cases: valid, not_found, invalid
+    const mockDeleteList = [
+      // Valid employees (found in system, correct data)
+      { id: '1565116', name: 'Mohammed Ahmed',   email: 'mohammed@company.com', department: 'Sales',      status: 'valid' },
+      { id: '1565117', name: 'Ahmed Saeed',      email: 'ahmed@company.com',    department: 'IT',         status: 'valid' },
+      { id: '1565118', name: 'Fatima Abdullah',   email: 'fatma@company.com',    department: 'HR',         status: 'valid' },
+      { id: '1565120', name: 'Nora Al-Dosari',    email: 'nora@company.com',     department: 'Marketing',  status: 'valid' },
+      { id: '1565123', name: 'Omar Hassan',       email: 'omar.h@company.com',   department: 'Finance',    status: 'valid' },
+      { id: '1565125', name: 'Layla Al-Qahtani',  email: 'layla@company.com',    department: 'Operations', status: 'valid' },
+      { id: '1565130', name: 'Yousef Al-Shehri',  email: 'yousef@company.com',   department: 'Sales',      status: 'valid' },
+      // Not found (ID exists in file but no matching employee in system)
+      { id: '9999999', name: '-',                 email: 'unknown@company.com',  department: '-',          status: 'not_found' },
+      { id: '8888888', name: '-',                 email: 'deleted@company.com',  department: '-',          status: 'not_found' },
+      // Invalid (bad data / malformed)
+      { id: '-',       name: '-',                 email: 'invalid-email',        department: '-',          status: 'invalid' },
+      { id: '',        name: '-',                 email: '',                     department: '-',          status: 'invalid' },
+    ];
+
+    // ── Sidebar ──
+    function toggleSubmenu(button) {
+      const submenu = button.nextElementSibling;
+      const chevron = button.querySelector('.nav-item-chevron');
+      if (submenu && submenu.classList.contains('nav-submenu')) {
+        submenu.classList.toggle('show');
+        chevron?.classList.toggle('open');
+      }
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.querySelector('.sidebar');
+      sidebar.classList.toggle('collapsed');
+      localStorage.setItem('sidebar-collapsed', sidebar.classList.contains('collapsed'));
+    }
+
+    if (localStorage.getItem('sidebar-collapsed') === 'true') {
+      document.querySelector('.sidebar').classList.add('collapsed');
+    }
+
+    // ── Wizard Navigation ──
+    function goToStep(step) {
+      currentStep = step;
+
+      // Content visibility
+      document.getElementById('step1Content').classList.toggle('active', step === 1);
+      document.getElementById('step2Content').classList.toggle('active', step === 2);
+      document.getElementById('step3Content').classList.toggle('active', step === 3);
+
+      // Step indicators
+      const steps = [
+        document.getElementById('wizardStep1'),
+        document.getElementById('wizardStep2'),
+        document.getElementById('wizardStep3')
+      ];
+      const connectors = [
+        document.getElementById('connector1'),
+        document.getElementById('connector2')
+      ];
+
+      steps.forEach((s, i) => {
+        const stepNum = i + 1;
+        s.classList.toggle('active', stepNum === step);
+        s.classList.toggle('completed', stepNum < step);
+
+        // Update step number to checkmark for completed
+        const numEl = s.querySelector('.wizard-step-number');
+        if (stepNum < step) {
+          numEl.innerHTML = '<i data-lucide="check" style="width: 18px; height: 18px;"></i>';
+        } else {
+          numEl.textContent = stepNum;
+        }
+      });
+
+      connectors.forEach((c, i) => {
+        c.classList.toggle('completed', (i + 1) < step);
+      });
+
+      // Populate tables
+      if (step === 2) populateReviewTable();
+      if (step === 3) populateConfirmTable();
+
+      lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ── File Handling ──
+    function handleFileSelect(input) {
+      if (input.files.length > 0) {
+        processFile(input.files[0]);
+      }
+    }
+
+    function processFile(file) {
+      // Validate type
+      if (!file.name.toLowerCase().endsWith('.csv')) {
+        alert('Please upload a CSV file only.');
+        return;
+      }
+
+      // Validate size (3MB)
+      if (file.size > 3 * 1024 * 1024) {
+        alert('File size must be less than 3MB.');
+        return;
+      }
+
+      // Show uploaded file info
+      document.getElementById('uploadZone').style.display = 'none';
+      document.getElementById('uploadedFile').classList.add('show');
+      document.getElementById('fileName').textContent = file.name;
+      document.getElementById('fileSize').textContent = formatFileSize(file.size);
+
+      // Animate progress bar
+      let width = 0;
+      const bar = document.getElementById('progressBar');
+      const percent = document.getElementById('progressPercent');
+      const interval = setInterval(() => {
+        width += 5;
+        if (width > 100) width = 100;
+        bar.style.width = width + '%';
+        percent.textContent = width + '%';
+        if (width >= 100) {
+          clearInterval(interval);
+          // Load mock data instead of parsing the CSV
+          employeesToDelete = mockDeleteList.map(emp => ({...emp}));
+          document.getElementById('btnNext1').disabled = false;
+        }
+      }, 50);
+
+      lucide.createIcons();
+    }
+
+    function formatFileSize(bytes) {
+      if (bytes === 0) return '0 Bytes';
+      const k = 1024;
+      const sizes = ['Bytes', 'KB', 'MB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return (bytes / Math.pow(k, i)).toFixed(1) + ' ' + sizes[i];
+    }
+
+    // ── Populate Tables ──
+    function populateReviewTable() {
+      const tbody = document.getElementById('reviewTableBody');
+      tbody.innerHTML = '';
+
+      // Count stats
+      const validCount = employeesToDelete.filter(e => e.status === 'valid').length;
+      const notFoundCount = employeesToDelete.filter(e => e.status === 'not_found').length;
+      const invalidCount = employeesToDelete.filter(e => e.status === 'invalid').length;
+      const problemCount = notFoundCount + invalidCount;
+
+      document.getElementById('statValid').textContent = validCount;
+      document.getElementById('statNotFound').textContent = notFoundCount;
+      document.getElementById('statInvalid').textContent = invalidCount;
+
+      // Build table rows
+      employeesToDelete.forEach((emp, idx) => {
+        const tr = document.createElement('tr');
+
+        let statusBadge = '';
+        if (emp.status === 'valid') {
+          statusBadge = '<span class="status-badge-valid">Valid</span>';
+        } else if (emp.status === 'not_found') {
+          statusBadge = '<span class="status-badge-not-found">Not Found</span>';
+        } else {
+          statusBadge = '<span class="status-badge-invalid">Invalid</span>';
+        }
+
+        tr.innerHTML = `
+          <td>${emp.id || '–'}</td>
+          <td>${emp.email || '-'}</td>
+          <td>${emp.name || '-'}</td>
+          <td>${emp.department || '-'}</td>
+          <td>${statusBadge}</td>
+          <td>
+            <button class="btn-remove-row" title="Remove from list" onclick="removeEmployee(${idx})">
+              <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Show/hide info notice
+      const notice = document.getElementById('reviewInfoNotice');
+      if (problemCount > 0) {
+        notice.style.display = 'flex';
+        document.getElementById('invalidNotFoundCount').textContent = problemCount;
+      } else {
+        notice.style.display = 'none';
+      }
+
+      lucide.createIcons();
+    }
+
+    function removeEmployee(index) {
+      employeesToDelete.splice(index, 1);
+      populateReviewTable();
+
+      if (employeesToDelete.length === 0) {
+        alert('No employees left in the list. Returning to upload step.');
+        goToStep(1);
+      }
+    }
+
+    function populateConfirmTable() {
+      const tbody = document.getElementById('confirmTableBody');
+      tbody.innerHTML = '';
+
+      // Only valid employees will actually be deleted
+      const validEmployees = employeesToDelete.filter(e => e.status === 'valid');
+      document.getElementById('confirmCount').textContent = validEmployees.length;
+      document.getElementById('btnConfirmCount').textContent = validEmployees.length;
+
+      validEmployees.forEach(emp => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${emp.id || '–'}</td>
+          <td><strong>${emp.name}</strong></td>
+          <td>${emp.email}</td>
+          <td>${emp.department || '-'}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ── Deletion ──
+    function confirmDeletion() {
+      const validEmployees = employeesToDelete.filter(e => e.status === 'valid');
+
+      if (document.getElementById('exportBeforeDelete').checked) {
+        exportDeletedEmployees(validEmployees);
+      }
+
+      const count = validEmployees.length;
+
+      // Simulate API call
+      setTimeout(() => {
+        document.getElementById('successCount').textContent = count;
+        document.getElementById('successOverlay').classList.add('active');
+        lucide.createIcons();
+      }, 300);
+    }
+
+    function exportDeletedEmployees(employees) {
+      let csv = 'Name,Email,Employee ID,Department\n';
+      employees.forEach(emp => {
+        csv += `"${emp.name}","${emp.email}","${emp.id}","${emp.department}"\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `deleted_employees_${Date.now()}.csv`;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    function closeSuccess() {
+      document.getElementById('successOverlay').classList.remove('active');
+      window.location.href = 'employees.html';
+    }
+
+    function downloadTemplate() {
+      const csv = 'employee_id,email,phone\nEMP-001,mohammed@company.com,+966501234567\n';
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'delete_employees_template.csv';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    // ── Drag & Drop ──
+    const uploadZone = document.getElementById('uploadZone');
+
+    uploadZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadZone.classList.add('dragover');
+    });
+
+    uploadZone.addEventListener('dragleave', () => {
+      uploadZone.classList.remove('dragover');
+    });
+
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove('dragover');
+      if (e.dataTransfer.files.length > 0) {
+        processFile(e.dataTransfer.files[0]);
+      }
+    });
+  </script>
+</body>
+</html>

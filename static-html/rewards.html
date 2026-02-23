@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>(function(){if(localStorage.getItem("walaplus-theme")==="aramco"){document.documentElement.classList.add("aramco-theme");}})();</script>
+  <title>WalaPlus - Rewards Catalog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .rewards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+    @media (max-width: 1200px) { .rewards-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 768px) { .rewards-grid { grid-template-columns: 1fr; } }
+    .reward-card {
+      background: var(--color-base-white);
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+    .reward-card:hover {
+      border-color: var(--color-primary-300);
+      box-shadow: var(--shadow-md);
+    }
+    .reward-image {
+      height: 140px;
+      background: linear-gradient(135deg, var(--color-primary-100) 0%, var(--color-primary-50) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .reward-image i { width: 48px; height: 48px; color: var(--color-primary-500); }
+    .reward-badge {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .reward-badge.active { background: var(--color-green-100); color: var(--color-green-700); }
+    .reward-badge.inactive { background: var(--color-neutral-200); color: var(--color-neutral-600); }
+    .reward-content { padding: 1.25rem; }
+    .reward-name { font-size: 1rem; font-weight: 600; color: var(--color-text-primary); margin-bottom: 0.25rem; }
+    .reward-category { font-size: 0.8125rem; color: var(--color-neutral-500); margin-bottom: 0.75rem; }
+    .reward-points {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.375rem 0.75rem;
+      background: var(--color-primary-50);
+      border-radius: var(--radius-full);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--color-primary-700);
+    }
+    .reward-stats { display: flex; gap: 1rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--color-neutral-100); }
+    .reward-stat { flex: 1; text-align: center; }
+    .reward-stat-value { font-size: 1rem; font-weight: 600; color: var(--color-text-primary); }
+    .reward-stat-label { font-size: 0.75rem; color: var(--color-neutral-500); }
+    .reward-actions {
+      display: flex;
+      gap: 0.5rem;
+      padding: 1rem 1.25rem;
+      background: var(--color-neutral-50);
+      border-top: 1px solid var(--color-neutral-100);
+    }
+    .reward-actions button, .reward-actions a { flex: 1; }
+    /* Modal Styles */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5);
+      display: flex; align-items: center; justify-content: center; z-index: 1000;
+      opacity: 0; visibility: hidden; transition: all 0.3s ease;
+    }
+    .modal-overlay.active { opacity: 1; visibility: visible; }
+    .modal {
+      background: var(--color-base-white); border-radius: var(--radius-xl);
+      width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+      transform: translateY(-20px); transition: transform 0.3s ease; box-shadow: var(--shadow-xl);
+    }
+    .modal-overlay.active .modal { transform: translateY(0); }
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--color-neutral-200);
+    }
+    .modal-title { font-size: 1.25rem; font-weight: 600; color: var(--color-text-primary); display: flex; align-items: center; gap: 0.75rem; }
+    .modal-title-icon { width: 40px; height: 40px; border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; background: var(--color-primary-100); color: var(--color-primary-600); }
+    .modal-close { width: 36px; height: 36px; border-radius: var(--radius-lg); border: none; background: var(--color-neutral-100); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--color-neutral-600); }
+    .modal-close:hover { background: var(--color-neutral-200); }
+    .modal-body { padding: 1.5rem; }
+    .modal-footer { display: flex; gap: 1rem; padding: 1rem 1.5rem; border-top: 1px solid var(--color-neutral-200); background: var(--color-neutral-50); }
+    .modal-footer button { flex: 1; }
+    .form-group { margin-bottom: 1.25rem; }
+    .form-label { display: block; font-size: 0.875rem; font-weight: 500; color: var(--color-text-primary); margin-bottom: 0.5rem; }
+    .form-label .required { color: var(--color-danger-500); }
+    .form-input, .form-select, .form-textarea { width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--color-neutral-300); border-radius: var(--radius-lg); font-size: 1rem; font-family: inherit; }
+    .form-input:focus, .form-select:focus, .form-textarea:focus { outline: none; border-color: var(--color-primary-500); box-shadow: 0 0 0 3px var(--color-primary-100); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-helper { font-size: 0.8125rem; color: var(--color-neutral-500); margin-top: 0.375rem; }
+    .icon-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.5rem; margin-top: 0.5rem; }
+    .icon-option { width: 48px; height: 48px; border: 2px solid var(--color-neutral-200); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; cursor: pointer; background: var(--color-base-white); color: var(--color-neutral-500); }
+    .icon-option:hover { border-color: var(--color-primary-300); }
+    .icon-option.active { border-color: var(--color-primary-500); background: var(--color-primary-50); color: var(--color-primary-600); }
+    .delete-warning { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 1rem 0; }
+    .delete-icon { width: 64px; height: 64px; border-radius: 50%; background: var(--color-danger-100); display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; }
+    .delete-icon i { width: 32px; height: 32px; color: var(--color-danger-600); }
+    .delete-title { font-size: 1.125rem; font-weight: 600; color: var(--color-text-primary); margin-bottom: 0.5rem; }
+    .delete-message { color: var(--color-neutral-600); font-size: 0.875rem; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="homepage.html"><img src="https://cdn.prod.website-files.com/66316e2cfd2846d153e9c240/66586522e35f85e6bb5dbd8d_logow12.png" alt="WalaPlus" class="sidebar-logo"></a>
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+          <i data-lucide="chevron-left" style="width: 20px; height: 20px;"></i>
+        </button>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="homepage.html" class="nav-item"><i data-lucide="home" class="nav-item-icon"></i><span class="nav-item-label">Dashboard</span></a>
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)"><i data-lucide="users" class="nav-item-icon"></i><span class="nav-item-label">Users</span><i data-lucide="chevron-down" class="nav-item-chevron"></i></button>
+          <div class="nav-submenu">
+            <a href="users/employees.html" class="nav-submenu-item">Employees</a>
+            <a href="users/family-accounts.html" class="nav-submenu-item">Family Accounts</a>
+            <a href="users/invitations.html" class="nav-submenu-item">Invitations</a>
+          </div>
+        </div>
+        <a href="departments.html" class="nav-item"><i data-lucide="building-2" class="nav-item-icon"></i><span class="nav-item-label">Departments</span></a>
+        <a href="Company Special Offers/offers.html" class="nav-item"><i data-lucide="tag" class="nav-item-icon"></i><span class="nav-item-label">Company Offers</span></a>
+        <div class="nav-group">
+          <button class="nav-item active" onclick="toggleSubmenu(this)"><i data-lucide="coins" class="nav-item-icon"></i><span class="nav-item-label">Points & Rewards</span><i data-lucide="chevron-down" class="nav-item-chevron open"></i></button>
+          <div class="nav-submenu show">
+            <a href="grant-points.html" class="nav-submenu-item">Grant Points</a>
+            <a href="charge-points.html" class="nav-submenu-item">Charge Points</a>
+            <a href="wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="rewards.html" class="nav-submenu-item active"><span class="nav-submenu-dot"></span>Rewards Catalog</a>
+            <a href="reward-requests.html" class="nav-submenu-item">Reward Requests</a>
+            <a href="points-history.html" class="nav-submenu-item">Points History</a>
+          </div>
+        </div>
+        <a href="settings.html" class="nav-item"><i data-lucide="settings" class="nav-item-icon"></i><span class="nav-item-label">Settings</span></a>
+      </nav>
+    </aside>
+
+    <div class="main-content">
+      <header class="header">
+        <div class="header-user">
+          <img src="https://companieslogo.com/img/orig/2222.SR-99009d53.png?t=1720244490" alt="Saudi Aramco" class="header-company-logo">
+          <p class="header-user-greeting">Good evening, Mohammed Ahmed</p>
+        </div>
+        <div class="header-actions">
+          <a href="notifications.html" class="header-icon-btn"><i data-lucide="bell" style="width: 20px; height: 20px;"></i><span class="notification-badge">2</span></a>
+          <a href="profile.html" class="header-avatar"><div class="avatar-circle"><i data-lucide="user" style="width: 16px; height: 16px;"></i></div></a>
+        </div>
+      </header>
+
+      <div class="page-container">
+        <div class="breadcrumbs">
+          <a href="homepage.html" class="breadcrumb-item">Dashboard</a>
+          <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+          <a href="#" class="breadcrumb-item">Points & Rewards</a>
+          <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+          <span class="breadcrumb-item current">Rewards Catalog</span>
+        </div>
+
+        <div class="page-header">
+          <div class="page-header-content">
+            <h1 class="page-title">Rewards Catalog</h1>
+            <p class="page-subtitle">Manage available rewards for employees to redeem</p>
+          </div>
+          <div class="page-header-actions">
+            <button class="btn-primary" onclick="openModal('addRewardModal')">
+              <i data-lucide="plus" style="width: 18px; height: 18px;"></i>
+              Add Reward
+            </button>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+          <div class="stat-mini-card">
+            <div class="stat-mini-icon blue"><i data-lucide="gift" style="width: 20px; height: 20px;"></i></div>
+            <div class="stat-mini-content">
+              <span class="stat-mini-value">12</span>
+              <span class="stat-mini-label">Total Rewards</span>
+            </div>
+          </div>
+          <div class="stat-mini-card">
+            <div class="stat-mini-icon green"><i data-lucide="check-circle" style="width: 20px; height: 20px;"></i></div>
+            <div class="stat-mini-content">
+              <span class="stat-mini-value">10</span>
+              <span class="stat-mini-label">Active</span>
+            </div>
+          </div>
+          <div class="stat-mini-card">
+            <div class="stat-mini-icon orange"><i data-lucide="shopping-cart" style="width: 20px; height: 20px;"></i></div>
+            <div class="stat-mini-content">
+              <span class="stat-mini-value">245</span>
+              <span class="stat-mini-label">Total Requests</span>
+            </div>
+          </div>
+          <div class="stat-mini-card">
+            <div class="stat-mini-icon purple"><i data-lucide="coins" style="width: 20px; height: 20px;"></i></div>
+            <div class="stat-mini-content">
+              <span class="stat-mini-value">125,000</span>
+              <span class="stat-mini-label">Points Redeemed</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rewards Grid -->
+        <div class="rewards-grid">
+          <div class="reward-card">
+            <div class="reward-image" style="background: linear-gradient(135deg, #FF9900 0%, #FFAD33 100%);">
+              <i data-lucide="shopping-bag" style="color: white;"></i>
+              <span class="reward-badge active">Active</span>
+            </div>
+            <div class="reward-content">
+              <h3 class="reward-name">Amazon Gift Card</h3>
+              <p class="reward-category">E-commerce</p>
+              <span class="reward-points"><i data-lucide="coins" style="width: 14px; height: 14px;"></i> 500 - 5,000 pts</span>
+              <div class="reward-stats">
+                <div class="reward-stat"><div class="reward-stat-value">120</div><div class="reward-stat-label">Requests</div></div>
+                <div class="reward-stat"><div class="reward-stat-value">45,000</div><div class="reward-stat-label">Points Used</div></div>
+              </div>
+            </div>
+            <div class="reward-actions">
+              <button class="btn-secondary" onclick="openEditModal('Amazon Gift Card')"><i data-lucide="pencil" style="width: 16px; height: 16px;"></i> Edit</button>
+              <button class="btn-secondary" style="color: var(--color-danger-600);" onclick="openDeleteModal('Amazon Gift Card')"><i data-lucide="trash-2" style="width: 16px; height: 16px;"></i> Delete</button>
+            </div>
+          </div>
+
+          <div class="reward-card">
+            <div class="reward-image" style="background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%);">
+              <i data-lucide="book-open" style="color: white;"></i>
+              <span class="reward-badge active">Active</span>
+            </div>
+            <div class="reward-content">
+              <h3 class="reward-name">Jarir Voucher</h3>
+              <p class="reward-category">Books & Electronics</p>
+              <span class="reward-points"><i data-lucide="coins" style="width: 14px; height: 14px;"></i> 500 - 2,000 pts</span>
+              <div class="reward-stats">
+                <div class="reward-stat"><div class="reward-stat-value">85</div><div class="reward-stat-label">Requests</div></div>
+                <div class="reward-stat"><div class="reward-stat-value">32,000</div><div class="reward-stat-label">Points Used</div></div>
+              </div>
+            </div>
+            <div class="reward-actions">
+              <button class="btn-secondary" onclick="openEditModal('Jarir Voucher')"><i data-lucide="pencil" style="width: 16px; height: 16px;"></i> Edit</button>
+              <button class="btn-secondary" style="color: var(--color-danger-600);" onclick="openDeleteModal('Jarir Voucher')"><i data-lucide="trash-2" style="width: 16px; height: 16px;"></i> Delete</button>
+            </div>
+          </div>
+
+          <div class="reward-card">
+            <div class="reward-image" style="background: linear-gradient(135deg, #0EA5E9 0%, #38BDF8 100%);">
+              <i data-lucide="plane" style="color: white;"></i>
+              <span class="reward-badge active">Active</span>
+            </div>
+            <div class="reward-content">
+              <h3 class="reward-name">Flight Ticket</h3>
+              <p class="reward-category">Travel</p>
+              <span class="reward-points"><i data-lucide="coins" style="width: 14px; height: 14px;"></i> 5,000 - 20,000 pts</span>
+              <div class="reward-stats">
+                <div class="reward-stat"><div class="reward-stat-value">18</div><div class="reward-stat-label">Requests</div></div>
+                <div class="reward-stat"><div class="reward-stat-value">28,000</div><div class="reward-stat-label">Points Used</div></div>
+              </div>
+            </div>
+            <div class="reward-actions">
+              <button class="btn-secondary" onclick="openEditModal('Flight Ticket')"><i data-lucide="pencil" style="width: 16px; height: 16px;"></i> Edit</button>
+              <button class="btn-secondary" style="color: var(--color-danger-600);" onclick="openDeleteModal('Flight Ticket')"><i data-lucide="trash-2" style="width: 16px; height: 16px;"></i> Delete</button>
+            </div>
+          </div>
+
+          <div class="reward-card">
+            <div class="reward-image" style="background: linear-gradient(135deg, #6366F1 0%, #818CF8 100%);">
+              <i data-lucide="headphones" style="color: white;"></i>
+              <span class="reward-badge active">Active</span>
+            </div>
+            <div class="reward-content">
+              <h3 class="reward-name">AirPods</h3>
+              <p class="reward-category">Electronics</p>
+              <span class="reward-points"><i data-lucide="coins" style="width: 14px; height: 14px;"></i> 2,500 pts</span>
+              <div class="reward-stats">
+                <div class="reward-stat"><div class="reward-stat-value">12</div><div class="reward-stat-label">Requests</div></div>
+                <div class="reward-stat"><div class="reward-stat-value">30,000</div><div class="reward-stat-label">Points Used</div></div>
+              </div>
+            </div>
+            <div class="reward-actions">
+              <button class="btn-secondary" onclick="openEditModal('AirPods')"><i data-lucide="pencil" style="width: 16px; height: 16px;"></i> Edit</button>
+              <button class="btn-secondary" style="color: var(--color-danger-600);" onclick="openDeleteModal('AirPods')"><i data-lucide="trash-2" style="width: 16px; height: 16px;"></i> Delete</button>
+            </div>
+          </div>
+
+          <div class="reward-card">
+            <div class="reward-image" style="background: linear-gradient(135deg, #006241 0%, #00A862 100%);">
+              <i data-lucide="coffee" style="color: white;"></i>
+              <span class="reward-badge active">Active</span>
+            </div>
+            <div class="reward-content">
+              <h3 class="reward-name">Starbucks Card</h3>
+              <p class="reward-category">Food & Beverage</p>
+              <span class="reward-points"><i data-lucide="coins" style="width: 14px; height: 14px;"></i> 100 - 500 pts</span>
+              <div class="reward-stats">
+                <div class="reward-stat"><div class="reward-stat-value">156</div><div class="reward-stat-label">Requests</div></div>
+                <div class="reward-stat"><div class="reward-stat-value">15,600</div><div class="reward-stat-label">Points Used</div></div>
+              </div>
+            </div>
+            <div class="reward-actions">
+              <button class="btn-secondary" onclick="openEditModal('Starbucks Card')"><i data-lucide="pencil" style="width: 16px; height: 16px;"></i> Edit</button>
+              <button class="btn-secondary" style="color: var(--color-danger-600);" onclick="openDeleteModal('Starbucks Card')"><i data-lucide="trash-2" style="width: 16px; height: 16px;"></i> Delete</button>
+            </div>
+          </div>
+
+          <div class="reward-card">
+            <div class="reward-image" style="background: linear-gradient(135deg, #9CA3AF 0%, #D1D5DB 100%);">
+              <i data-lucide="smartphone" style="color: white;"></i>
+              <span class="reward-badge inactive">Inactive</span>
+            </div>
+            <div class="reward-content">
+              <h3 class="reward-name">iPhone 15</h3>
+              <p class="reward-category">Electronics</p>
+              <span class="reward-points"><i data-lucide="coins" style="width: 14px; height: 14px;"></i> 15,000 pts</span>
+              <div class="reward-stats">
+                <div class="reward-stat"><div class="reward-stat-value">5</div><div class="reward-stat-label">Requests</div></div>
+                <div class="reward-stat"><div class="reward-stat-value">75,000</div><div class="reward-stat-label">Points Used</div></div>
+              </div>
+            </div>
+            <div class="reward-actions">
+              <button class="btn-secondary" onclick="openEditModal('iPhone 15')"><i data-lucide="pencil" style="width: 16px; height: 16px;"></i> Edit</button>
+              <button class="btn-secondary" style="color: var(--color-danger-600);" onclick="openDeleteModal('iPhone 15')"><i data-lucide="trash-2" style="width: 16px; height: 16px;"></i> Delete</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Reward Modal -->
+  <div class="modal-overlay" id="addRewardModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">
+          <div class="modal-title-icon"><i data-lucide="gift" style="width: 20px; height: 20px;"></i></div>
+          <span id="modalTitle">Add New Reward</span>
+        </div>
+        <button class="modal-close" onclick="closeModal('addRewardModal')"><i data-lucide="x" style="width: 20px; height: 20px;"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Reward Name <span class="required">*</span></label>
+          <input type="text" class="form-input" placeholder="e.g., Amazon Gift Card" id="rewardName">
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Category <span class="required">*</span></label>
+            <select class="form-select" id="rewardCategory">
+              <option value="">Select category</option>
+              <option value="ecommerce">E-commerce</option>
+              <option value="electronics">Electronics</option>
+              <option value="travel">Travel</option>
+              <option value="food">Food & Beverage</option>
+              <option value="entertainment">Entertainment</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select class="form-select" id="rewardStatus">
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Min Points <span class="required">*</span></label>
+            <input type="number" class="form-input" placeholder="500" id="rewardMinPoints">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Max Points</label>
+            <input type="number" class="form-input" placeholder="5000" id="rewardMaxPoints">
+            <p class="form-helper">Leave empty if fixed amount</p>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="form-input" rows="3" placeholder="Describe the reward..." id="rewardDescription" style="resize: vertical;"></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Icon</label>
+          <div class="icon-grid">
+            <div class="icon-option active" onclick="selectIcon(this)" data-icon="gift"><i data-lucide="gift" style="width: 24px; height: 24px;"></i></div>
+            <div class="icon-option" onclick="selectIcon(this)" data-icon="shopping-bag"><i data-lucide="shopping-bag" style="width: 24px; height: 24px;"></i></div>
+            <div class="icon-option" onclick="selectIcon(this)" data-icon="plane"><i data-lucide="plane" style="width: 24px; height: 24px;"></i></div>
+            <div class="icon-option" onclick="selectIcon(this)" data-icon="headphones"><i data-lucide="headphones" style="width: 24px; height: 24px;"></i></div>
+            <div class="icon-option" onclick="selectIcon(this)" data-icon="coffee"><i data-lucide="coffee" style="width: 24px; height: 24px;"></i></div>
+            <div class="icon-option" onclick="selectIcon(this)" data-icon="smartphone"><i data-lucide="smartphone" style="width: 24px; height: 24px;"></i></div>
+            <div class="icon-option" onclick="selectIcon(this)" data-icon="book-open"><i data-lucide="book-open" style="width: 24px; height: 24px;"></i></div>
+            <div class="icon-option" onclick="selectIcon(this)" data-icon="ticket"><i data-lucide="ticket" style="width: 24px; height: 24px;"></i></div>
+            <div class="icon-option" onclick="selectIcon(this)" data-icon="utensils"><i data-lucide="utensils" style="width: 24px; height: 24px;"></i></div>
+            <div class="icon-option" onclick="selectIcon(this)" data-icon="car"><i data-lucide="car" style="width: 24px; height: 24px;"></i></div>
+            <div class="icon-option" onclick="selectIcon(this)" data-icon="tv"><i data-lucide="tv" style="width: 24px; height: 24px;"></i></div>
+            <div class="icon-option" onclick="selectIcon(this)" data-icon="watch"><i data-lucide="watch" style="width: 24px; height: 24px;"></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('addRewardModal')">Cancel</button>
+        <button class="btn-primary" onclick="saveReward()"><i data-lucide="check" style="width: 18px; height: 18px;"></i> <span id="saveButtonText">Add Reward</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-overlay" id="deleteModal">
+    <div class="modal" style="max-width: 420px;">
+      <div class="modal-header">
+        <div class="modal-title"><span>Delete Reward</span></div>
+        <button class="modal-close" onclick="closeModal('deleteModal')"><i data-lucide="x" style="width: 20px; height: 20px;"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="delete-warning">
+          <div class="delete-icon"><i data-lucide="trash-2"></i></div>
+          <h3 class="delete-title">Delete "<span id="deleteRewardName">Amazon Gift Card</span>"?</h3>
+          <p class="delete-message">This action cannot be undone. Employees will no longer be able to request this reward.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('deleteModal')">Cancel</button>
+        <button class="btn-primary" style="background: var(--color-danger-500);" onclick="confirmDelete()"><i data-lucide="trash-2" style="width: 18px; height: 18px;"></i> Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+    
+    let isEditMode = false;
+    let selectedIcon = 'gift';
+    
+    function toggleSubmenu(button) {
+      const submenu = button.nextElementSibling;
+      const chevron = button.querySelector('.nav-item-chevron');
+      if (submenu && submenu.classList.contains('nav-submenu')) {
+        submenu.classList.toggle('show');
+        chevron.classList.toggle('open');
+      }
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.querySelector('.sidebar');
+      sidebar.classList.toggle('collapsed');
+      localStorage.setItem('sidebar-collapsed', sidebar.classList.contains('collapsed'));
+    }
+
+    // Restore sidebar state
+    if (localStorage.getItem('sidebar-collapsed') === 'true') {
+      document.querySelector('.sidebar').classList.add('collapsed');
+    }
+    
+    function openModal(modalId) {
+      document.getElementById(modalId).classList.add('active');
+      document.body.style.overflow = 'hidden';
+      lucide.createIcons();
+    }
+    
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove('active');
+      document.body.style.overflow = '';
+      // Reset form
+      if (modalId === 'addRewardModal') {
+        isEditMode = false;
+        document.getElementById('modalTitle').textContent = 'Add New Reward';
+        document.getElementById('saveButtonText').textContent = 'Add Reward';
+        document.getElementById('rewardName').value = '';
+        document.getElementById('rewardCategory').value = '';
+        document.getElementById('rewardMinPoints').value = '';
+        document.getElementById('rewardMaxPoints').value = '';
+        document.getElementById('rewardDescription').value = '';
+      }
+    }
+    
+    function openEditModal(name) {
+      isEditMode = true;
+      document.getElementById('modalTitle').textContent = 'Edit Reward';
+      document.getElementById('saveButtonText').textContent = 'Save Changes';
+      document.getElementById('rewardName').value = name;
+      openModal('addRewardModal');
+    }
+    
+    function openDeleteModal(name) {
+      document.getElementById('deleteRewardName').textContent = name;
+      openModal('deleteModal');
+    }
+    
+    function selectIcon(element) {
+      document.querySelectorAll('.icon-option').forEach(opt => opt.classList.remove('active'));
+      element.classList.add('active');
+      selectedIcon = element.dataset.icon;
+    }
+    
+    function saveReward() {
+      const name = document.getElementById('rewardName').value;
+      if (!name) {
+        alert('Please enter a reward name.');
+        return;
+      }
+      closeModal('addRewardModal');
+      alert(isEditMode ? 'Reward updated successfully!' : 'Reward added successfully!');
+    }
+    
+    function confirmDelete() {
+      closeModal('deleteModal');
+      alert('Reward deleted successfully!');
+    }
+    
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', function(e) {
+        if (e.target === this) closeModal(this.id);
+      });
+    });
+  </script>
+</body>
+</html>
+

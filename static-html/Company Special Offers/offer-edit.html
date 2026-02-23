@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WalaPlus Client Portal - Edit Offer</title>
+  <script>(function(){if(localStorage.getItem("walaplus-theme")==="aramco"){document.documentElement.classList.add("aramco-theme");}})();</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    .edit-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+    .edit-title { font-size: 1.5rem; font-weight: 700; color: var(--color-text-primary); }
+    .form-section { margin-bottom: 2rem; }
+    .form-section:last-child { margin-bottom: 0; }
+    .form-section-title {
+      font-size: 1rem; font-weight: 600; color: var(--color-text-primary);
+      margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--color-neutral-200);
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .form-section-title i { color: var(--color-primary-500); }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
+    @media (max-width: 768px) { .form-grid { grid-template-columns: 1fr; } }
+    .form-group { margin-bottom: 0; }
+    .form-group.full-width { grid-column: 1 / -1; }
+    .form-label { display: block; font-size: 0.875rem; font-weight: 500; color: var(--color-text-primary); margin-bottom: 0.5rem; }
+    .form-label .required { color: var(--color-danger-500); }
+    .form-input, .form-select, .form-textarea {
+      width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--color-neutral-300);
+      border-radius: var(--radius-lg); font-size: 0.875rem; font-family: inherit;
+      transition: all 0.2s ease; background: var(--color-base-white);
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none; border-color: var(--color-primary-500); box-shadow: 0 0 0 3px var(--color-primary-100);
+    }
+    .form-textarea { resize: vertical; min-height: 100px; }
+    .form-helper { font-size: 0.75rem; color: var(--color-neutral-500); margin-top: 0.25rem; }
+    .form-tooltip {
+      display: inline-flex; align-items: center; color: var(--color-neutral-400);
+      cursor: help; position: relative; vertical-align: middle;
+    }
+    .form-tooltip:hover { color: var(--color-primary-500); }
+    .checkbox-group { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .checkbox-item {
+      display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem;
+      background: var(--color-neutral-50); border-radius: var(--radius-lg); cursor: pointer;
+    }
+    .checkbox-item:has(input:checked) { background: var(--color-primary-100); }
+    .checkbox-item input { width: 18px; height: 18px; accent-color: var(--color-primary-500); }
+    .checkbox-item label { font-size: 0.875rem; cursor: pointer; }
+    .toggle-group {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem; background: var(--color-neutral-50); border-radius: var(--radius-lg); margin-bottom: 0.75rem;
+    }
+    .toggle-group:last-child { margin-bottom: 0; }
+    .toggle-info { flex: 1; }
+    .toggle-title { font-weight: 500; color: var(--color-text-primary); }
+    .toggle-description { font-size: 0.875rem; color: var(--color-neutral-500); }
+    .toggle-switch { position: relative; width: 48px; height: 26px; flex-shrink: 0; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute; cursor: pointer; inset: 0; background: var(--color-neutral-300);
+      border-radius: var(--radius-full); transition: 0.3s;
+    }
+    .toggle-slider::before {
+      position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px;
+      background: white; border-radius: 50%; transition: 0.3s;
+    }
+    .toggle-switch input:checked + .toggle-slider { background: var(--color-primary-500); }
+    .toggle-switch input:checked + .toggle-slider::before { transform: translateX(22px); }
+    .form-footer {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin-top: 2rem;
+      padding-top: 1.5rem; border-top: 1px solid var(--color-neutral-200);
+    }
+    .form-footer-left { display: flex; gap: 0.75rem; }
+    .form-footer-right { display: flex; gap: 0.75rem; }
+    .offer-type-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    @media (max-width: 768px) { .offer-type-cards { grid-template-columns: 1fr; } }
+    .offer-type-card {
+      padding: 1.25rem; border: 2px solid var(--color-neutral-200); border-radius: var(--radius-xl);
+      cursor: pointer; transition: all 0.2s ease; text-align: center;
+    }
+    .offer-type-card:hover { border-color: var(--color-primary-300); }
+    .offer-type-card.selected { border-color: var(--color-primary-500); background: var(--color-primary-50); }
+    .offer-type-card input { display: none; }
+    .offer-type-icon {
+      width: 56px; height: 56px; margin: 0 auto 0.75rem; border-radius: var(--radius-lg);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .offer-type-card:nth-child(1) .offer-type-icon { background: var(--color-success-100); color: var(--color-success-600); }
+    .offer-type-card:nth-child(2) .offer-type-icon { background: var(--color-warning-100); color: var(--color-warning-600); }
+    .offer-type-card:nth-child(3) .offer-type-icon { background: var(--color-secondary-100); color: var(--color-secondary-500); }
+    .offer-type-title { font-weight: 600; color: var(--color-text-primary); margin-bottom: 0.25rem; }
+    .offer-type-description { font-size: 0.8125rem; color: var(--color-neutral-500); }
+    .image-upload {
+      border: 2px dashed var(--color-neutral-300); border-radius: var(--radius-xl);
+      padding: 1.5rem; text-align: center; cursor: pointer; transition: all 0.2s ease;
+    }
+    .image-upload:hover { border-color: var(--color-primary-400); background: var(--color-primary-50); }
+    .image-upload-icon { color: var(--color-neutral-400); margin-bottom: 0.5rem; }
+    .image-upload-text { font-size: 0.875rem; color: var(--color-neutral-600); }
+    .image-upload-hint { font-size: 0.75rem; color: var(--color-neutral-400); margin-top: 0.25rem; }
+    .current-file {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.5rem 0.75rem; background: var(--color-primary-50); border: 1px solid var(--color-primary-200);
+      border-radius: var(--radius-lg); font-size: 0.8125rem; color: var(--color-primary-700);
+      margin-top: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="../homepage.html"><img src="https://cdn.prod.website-files.com/66316e2cfd2846d153e9c240/66586522e35f85e6bb5dbd8d_logow12.png" alt="WalaPlus" class="sidebar-logo"></a>
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+          <i data-lucide="chevron-left" style="width: 20px; height: 20px;"></i>
+        </button>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="../homepage.html" class="nav-item"><i data-lucide="home" class="nav-item-icon"></i><span class="nav-item-label">Dashboard</span></a>
+        <a href="offers.html" class="nav-item active"><i data-lucide="tag" class="nav-item-icon"></i><span class="nav-item-label">Company Offers</span></a>
+        <a href="../settings.html" class="nav-item"><i data-lucide="settings" class="nav-item-icon"></i><span class="nav-item-label">Settings</span></a>
+      </nav>
+    </aside>
+
+    <div class="main-content">
+      <header class="header">
+        <div class="header-user">
+          <img src="https://companieslogo.com/img/orig/2222.SR-99009d53.png?t=1720244490" alt="Saudi Aramco" class="header-company-logo">
+          <p class="header-user-greeting">Good evening, Mohammed Ahmed</p>
+        </div>
+        <div class="header-actions">
+          <a href="../notifications.html" class="header-icon-btn"><i data-lucide="bell" style="width: 20px; height: 20px;"></i><span class="notification-badge">2</span></a>
+          <a href="../profile.html" class="header-avatar"><div class="avatar-circle"><i data-lucide="user" style="width: 16px; height: 16px;"></i></div></a>
+        </div>
+      </header>
+
+      <div class="page-container">
+        <nav class="breadcrumb">
+          <a href="../homepage.html" class="breadcrumb-item">Dashboard</a>
+          <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+          <a href="offers.html" class="breadcrumb-item">Company Offers</a>
+          <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+          <a href="offer-details.html" class="breadcrumb-item">Ramadan Special</a>
+          <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+          <span class="breadcrumb-item active">Edit</span>
+        </nav>
+
+        <div class="edit-header"><h1 class="edit-title">Edit Offer</h1></div>
+
+        <form onsubmit="handleSubmit(event)">
+          <!-- ═══ Retailer Information ═══ -->
+          <div class="card" style="margin-bottom: 1.5rem;">
+            <div class="form-section">
+              <h3 class="form-section-title"><i data-lucide="store" style="width: 18px; height: 18px;"></i>Retailer Information</h3>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">Store Name (Arabic) <span class="required">*</span></label>
+                  <input type="text" class="form-input" value="نون" dir="rtl" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Store Name (English) <span class="required">*</span></label>
+                  <input type="text" class="form-input" value="Noon" required>
+                </div>
+                <div class="form-group full-width">
+                  <label class="form-label">Store Category <span class="required">*</span></label>
+                  <select class="form-select" required>
+                    <option value="">Select category</option>
+                    <option value="electronics" selected>Electronics</option>
+                    <option value="fashion">Fashion & Apparel</option>
+                    <option value="grocery">Grocery & Supermarket</option>
+                    <option value="restaurant">Restaurants & Cafes</option>
+                    <option value="health">Health & Beauty</option>
+                    <option value="travel">Travel & Tourism</option>
+                    <option value="entertainment">Entertainment</option>
+                    <option value="education">Education</option>
+                    <option value="home">Home & Garden</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Website</label>
+                  <input type="url" class="form-input" value="https://www.noon.com">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Phone Number</label>
+                  <input type="tel" class="form-input" value="+966 800 100 0000">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">About Store (Arabic)</label>
+                  <textarea class="form-textarea" dir="rtl">نون هو منصة تسوق إلكترونية رائدة في الشرق الأوسط.</textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">About Store (English)</label>
+                  <textarea class="form-textarea">Noon is a leading e-commerce platform in the Middle East offering electronics, fashion, and more.</textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h3 class="form-section-title"><i data-lucide="image" style="width: 18px; height: 18px;"></i>Store Branding</h3>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">Store Logo <span class="required">*</span></label>
+                  <div class="image-upload" onclick="document.getElementById('logoInput').click()">
+                    <i data-lucide="upload" class="image-upload-icon" style="width: 36px; height: 36px;"></i>
+                    <p class="image-upload-text">Click to replace logo</p>
+                    <p class="image-upload-hint">PNG, JPG up to 2MB</p>
+                    <input type="file" id="logoInput" accept="image/*" hidden>
+                  </div>
+                  <div class="current-file"><i data-lucide="image" style="width: 14px; height: 14px;"></i> noon-logo.png</div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Background Image</label>
+                  <div class="image-upload" onclick="document.getElementById('bgInput').click()">
+                    <i data-lucide="upload" class="image-upload-icon" style="width: 36px; height: 36px;"></i>
+                    <p class="image-upload-text">Click to replace background</p>
+                    <p class="image-upload-hint">PNG, JPG up to 2MB. Recommended: 1200x400px</p>
+                    <input type="file" id="bgInput" accept="image/*" hidden>
+                  </div>
+                  <div class="current-file"><i data-lucide="image" style="width: 14px; height: 14px;"></i> noon-banner.jpg</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ═══ Offer Type & Details ═══ -->
+          <div class="card" style="margin-bottom: 1.5rem;">
+            <div class="form-section">
+              <h3 class="form-section-title"><i data-lucide="layers" style="width: 18px; height: 18px;"></i>Offer Type</h3>
+              <div class="offer-type-cards">
+                <label class="offer-type-card selected">
+                  <input type="radio" name="offerType" value="discount" checked>
+                  <div class="offer-type-icon"><i data-lucide="percent" style="width: 28px; height: 28px;"></i></div>
+                  <div class="offer-type-title">Discount</div>
+                  <div class="offer-type-description">Percentage or fixed amount off</div>
+                </label>
+                <label class="offer-type-card">
+                  <input type="radio" name="offerType" value="cashback">
+                  <div class="offer-type-icon"><i data-lucide="wallet" style="width: 28px; height: 28px;"></i></div>
+                  <div class="offer-type-title">Cashback</div>
+                  <div class="offer-type-description">Get money back on purchases</div>
+                </label>
+                <label class="offer-type-card">
+                  <input type="radio" name="offerType" value="points">
+                  <div class="offer-type-icon"><i data-lucide="coins" style="width: 28px; height: 28px;"></i></div>
+                  <div class="offer-type-title">Bonus Points</div>
+                  <div class="offer-type-description">Earn extra points on spend</div>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h3 class="form-section-title"><i data-lucide="tag" style="width: 18px; height: 18px;"></i>Offer Information</h3>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">Offer Name (Arabic) <span class="required">*</span></label>
+                  <input type="text" class="form-input" value="عرض رمضان - خصم 30%" dir="rtl" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Offer Name (English) <span class="required">*</span></label>
+                  <input type="text" class="form-input" value="Ramadan Special - 30% Off" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Discount Value <span class="required">*</span> <span class="form-tooltip" title='Examples: "20 SAR", "10%", "Buy One Get One"'><i data-lucide="info" style="width: 14px; height: 14px;"></i></span></label>
+                  <input type="text" class="form-input" value="30%" required>
+                  <span class="form-helper">Enter value such as "20 SAR", "10%", or "Buy One Get One"</span>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Offer Code</label>
+                  <input type="text" class="form-input" value="RAMADAN30">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Description (Arabic)</label>
+                  <textarea class="form-textarea" dir="rtl">احتفل بشهر رمضان المبارك مع خصم حصري 30% على جميع المنتجات عبر المتاجر الشريكة.</textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Description (English)</label>
+                  <textarea class="form-textarea">Celebrate the holy month of Ramadan with exclusive 30% discount on all products across partner stores.</textarea>
+                </div>
+                <div class="form-group full-width">
+                  <label class="form-label">Attachment</label>
+                  <div class="image-upload" onclick="document.getElementById('attachmentInput').click()">
+                    <i data-lucide="paperclip" class="image-upload-icon" style="width: 36px; height: 36px;"></i>
+                    <p class="image-upload-text">Click to upload or replace attachment</p>
+                    <p class="image-upload-hint">PDF, PNG, JPG, DOCX up to 5MB</p>
+                    <input type="file" id="attachmentInput" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx" hidden>
+                  </div>
+                  <div class="current-file"><i data-lucide="paperclip" style="width: 14px; height: 14px;"></i> ramadan-offer-terms.pdf</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ═══ Offer Settings ═══ -->
+          <div class="card">
+            <div class="form-section">
+              <h3 class="form-section-title"><i data-lucide="calendar" style="width: 18px; height: 18px;"></i>Validity Period</h3>
+              <div class="checkbox-item" style="margin-bottom: 1rem; display: inline-flex;">
+                <input type="checkbox" id="hasValidityPeriod" checked onchange="toggleValidityDates()">
+                <label for="hasValidityPeriod">This offer is valid for a specific period</label>
+              </div>
+              <div class="form-grid" id="validityDatesGroup">
+                <div class="form-group">
+                  <label class="form-label">Start Date <span class="required">*</span></label>
+                  <input type="date" class="form-input" value="2026-03-01">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">End Date <span class="required">*</span></label>
+                  <input type="date" class="form-input" value="2026-03-31">
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h3 class="form-section-title"><i data-lucide="building-2" style="width: 18px; height: 18px;"></i>Eligible Departments</h3>
+              <div class="checkbox-group">
+                <div class="checkbox-item"><input type="checkbox" id="all-depts" checked><label for="all-depts">All Departments</label></div>
+                <div class="checkbox-item"><input type="checkbox" id="marketing"><label for="marketing">Marketing</label></div>
+                <div class="checkbox-item"><input type="checkbox" id="sales"><label for="sales">Sales</label></div>
+                <div class="checkbox-item"><input type="checkbox" id="hr"><label for="hr">HR</label></div>
+                <div class="checkbox-item"><input type="checkbox" id="it"><label for="it">IT</label></div>
+                <div class="checkbox-item"><input type="checkbox" id="finance"><label for="finance">Finance</label></div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h3 class="form-section-title"><i data-lucide="settings" style="width: 18px; height: 18px;"></i>Settings</h3>
+              <div class="toggle-group">
+                <div class="toggle-info"><div class="toggle-title">Active Offer</div><div class="toggle-description">Enable or disable this offer</div></div>
+                <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+              </div>
+              <div class="toggle-group">
+                <div class="toggle-info"><div class="toggle-title">Allow Family Members</div><div class="toggle-description">Offer Available for Family Accounts</div></div>
+                <label class="toggle-switch"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+
+            <div class="form-footer">
+              <div class="form-footer-left">
+                <a href="offer-details.html" class="btn-secondary">Cancel</a>
+              </div>
+              <div class="form-footer-right">
+                <button type="submit" class="btn-primary"><i data-lucide="save" style="width: 16px; height: 16px;"></i>Save Changes</button>
+              </div>
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    // Offer type card selection
+    document.querySelectorAll('.offer-type-card').forEach(card => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.offer-type-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+      });
+    });
+
+    // Validity period toggle
+    function toggleValidityDates() {
+      const checked = document.getElementById('hasValidityPeriod').checked;
+      document.getElementById('validityDatesGroup').style.display = checked ? 'grid' : 'none';
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      alert('Offer updated successfully!');
+      window.location.href = 'offer-details.html';
+    }
+
+  
+    function toggleSubmenu(button) {
+      const submenu = button.nextElementSibling;
+      const chevron = button.querySelector('.nav-item-chevron');
+      if (submenu && submenu.classList.contains('nav-submenu')) {
+        submenu.classList.toggle('show');
+        chevron.classList.toggle('open');
+      }
+    }
+    function toggleSidebar() {
+      const sidebar = document.querySelector('.sidebar');
+      sidebar.classList.toggle('collapsed');
+      localStorage.setItem('sidebar-collapsed', sidebar.classList.contains('collapsed'));
+    }
+
+    // Restore sidebar state
+    if (localStorage.getItem('sidebar-collapsed') === 'true') {
+      document.querySelector('.sidebar').classList.add('collapsed');
+    }
+  </script>
+</body>
+</html>

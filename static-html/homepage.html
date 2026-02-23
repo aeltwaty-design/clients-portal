@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WalaPlus Client Portal - Dashboard</title>
+  
+  <!-- Theme Loader (must be before CSS to prevent FOUC) -->
+  <script>
+    (function() {
+      var theme = localStorage.getItem('walaplus-theme');
+      if (theme === 'aramco') {
+        document.documentElement.classList.add('aramco-theme');
+      }
+    })();
+  </script>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Shared Styles -->
+  <link rel="stylesheet" href="styles.css">
+  
+  <style>
+    /* Homepage Specific Styles */
+    .page-content {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* Balance Card */
+    .balance-card {
+      background-color: var(--color-primary-50);
+      border: 1px solid var(--color-primary-200);
+    }
+
+    .balance-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--color-primary-700);
+      margin-bottom: 1rem;
+    }
+
+    .balance-header-title {
+      font-weight: 500;
+    }
+
+    .balance-header-btn {
+      margin-left: auto;
+      padding: 0.25rem 0.75rem;
+      background-color: var(--color-base-white);
+      border: 1px solid var(--color-primary-200);
+      border-radius: var(--radius-lg);
+      font-size: 0.875rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .balance-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--color-text-primary);
+      margin-bottom: 1rem;
+    }
+
+    .balance-value-unit {
+      font-size: 1.125rem;
+      font-weight: 400;
+      color: var(--color-neutral-500);
+    }
+
+    /* Progress Bars */
+    .progress-bar {
+      height: 8px;
+      background-color: var(--color-neutral-100);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .balance-progress {
+      height: 8px;
+      background-color: var(--color-base-white);
+    }
+
+    .progress-segment {
+      height: 100%;
+      transition: width 0.5s ease;
+    }
+
+    .progress-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 0.75rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--radius-full);
+    }
+
+    .legend-label {
+      font-size: 0.875rem;
+      color: var(--color-neutral-600);
+    }
+
+    .legend-value {
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    /* Card Header */
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .card-header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-lg);
+      background-color: var(--color-neutral-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-neutral-600);
+    }
+
+    .card-title {
+      font-size: 0.875rem;
+      color: var(--color-neutral-500);
+    }
+
+    .card-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--color-text-primary);
+    }
+
+    .card-value-unit {
+      font-size: 1.125rem;
+      font-weight: 400;
+      color: var(--color-neutral-500);
+    }
+
+    /* Widget Cards */
+    .widget-card {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .widget-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .widget-title {
+      font-weight: 600;
+      color: var(--color-neutral-900);
+    }
+
+    .widget-center-info {
+      text-align: center;
+      margin-bottom: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--color-neutral-500);
+    }
+
+    .donut-container {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 1rem;
+    }
+
+    .donut-chart {
+      position: relative;
+    }
+
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .donut-center-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--color-text-primary);
+    }
+
+    .donut-legend {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+    }
+
+    .donut-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .donut-legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--radius-full);
+    }
+
+    .donut-legend-label {
+      font-size: 0.875rem;
+      color: var(--color-neutral-600);
+    }
+
+    .donut-legend-value {
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    /* Department Chart */
+    .department-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+
+    .department-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--color-neutral-900);
+    }
+
+    .bar-chart {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .bar-label {
+      width: 120px;
+      font-size: 0.875rem;
+      color: var(--color-neutral-700);
+      text-align: start;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bar-track {
+      flex: 1;
+      height: 28px;
+      background-color: var(--color-neutral-100);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: var(--radius-full);
+      background-color: var(--color-success-500);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 0.75rem;
+      transition: width 0.5s ease;
+    }
+
+    .bar-value {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: white;
+    }
+
+    .bar-legend {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .bar-legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: var(--radius-full);
+      background-color: var(--color-primary-500);
+    }
+
+    .bar-legend-text {
+      font-size: 0.875rem;
+      color: var(--color-neutral-600);
+    }
+
+    /* Top Items */
+    .top-items-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .top-items-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--color-neutral-900);
+    }
+
+    .period-dropdown {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.5rem;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      color: var(--color-neutral-500);
+      font-size: 0.875rem;
+      font-family: inherit;
+    }
+
+    .period-dropdown:hover {
+      color: var(--color-neutral-700);
+    }
+
+    .top-items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .top-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .top-item-rank {
+      width: 16px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-neutral-500);
+    }
+
+    .top-item-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-lg);
+      background-color: var(--color-primary-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-primary-600);
+    }
+
+    .top-item-info {
+      flex: 1;
+    }
+
+    .top-item-name {
+      color: var(--color-neutral-900);
+    }
+
+    .top-item-merchant {
+      font-size: 0.875rem;
+      color: var(--color-neutral-400);
+      margin-left: 0.5rem;
+    }
+
+    .top-item-value {
+      font-size: 0.875rem;
+      color: var(--color-neutral-500);
+    }
+
+    .donut-svg {
+      transform: rotate(-90deg);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="homepage.html">
+          <img src="https://cdn.prod.website-files.com/66316e2cfd2846d153e9c240/66586522e35f85e6bb5dbd8d_logow12.png" alt="WalaPlus" class="sidebar-logo">
+        </a>
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+          <i data-lucide="chevron-left" style="width: 20px; height: 20px;"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <!-- Home -->
+        <a href="homepage.html" class="nav-item active">
+          <i data-lucide="home" class="nav-item-icon"></i>
+          <span class="nav-item-label">Dashboard</span>
+        </a>
+
+        <!-- Users -->
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="users" class="nav-item-icon"></i>
+            <span class="nav-item-label">Users</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="users/employees.html" class="nav-submenu-item">Employees</a>
+            <a href="users/family-accounts.html" class="nav-submenu-item">Family Accounts</a>
+            <a href="users/invitations.html" class="nav-submenu-item">Invitations</a>
+          </div>
+        </div>
+
+        <!-- Departments -->
+        <a href="departments.html" class="nav-item">
+          <i data-lucide="building-2" class="nav-item-icon"></i>
+          <span class="nav-item-label">Departments</span>
+        </a>
+
+        <!-- Company Offers -->
+        <a href="Company Special Offers/offers.html" class="nav-item">
+          <i data-lucide="tag" class="nav-item-icon"></i>
+          <span class="nav-item-label">Company Offers</span>
+        </a>
+
+        <!-- Points & Rewards -->
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="coins" class="nav-item-icon"></i>
+            <span class="nav-item-label">Points & Rewards</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="grant-points.html" class="nav-submenu-item">Grant Points</a>
+            <a href="charge-points.html" class="nav-submenu-item">Charge Points</a>
+            <a href="wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="rewards.html" class="nav-submenu-item">Rewards</a>
+            <a href="reward-requests.html" class="nav-submenu-item">Reward Requests</a>
+            <a href="points-history.html" class="nav-submenu-item">Points History</a>
+          </div>
+        </div>
+
+        <!-- Reports -->
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="bar-chart-3" class="nav-item-icon"></i>
+            <span class="nav-item-label">Reports</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="reports.html" class="nav-submenu-item">All Reports</a>
+            <a href="reports/users.html" class="nav-submenu-item">Users</a>
+            <a href="reports/engagement.html" class="nav-submenu-item">Engagement</a>
+            <a href="reports/transactions.html" class="nav-submenu-item">Transactions</a>
+            <a href="reports/points.html" class="nav-submenu-item">Points</a>
+            <a href="reports/departments.html" class="nav-submenu-item">Departments</a>
+            <a href="reports/offers.html" class="nav-submenu-item">Offers</a>
+          </div>
+        </div>
+
+        <!-- API Integration -->
+        <a href="api-integration.html" class="nav-item">
+          <i data-lucide="plug" class="nav-item-icon"></i>
+          <span class="nav-item-label">API Integration</span>
+        </a>
+
+        <!-- Bravo Plus -->
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="gift" class="nav-item-icon"></i>
+            <span class="nav-item-label">Bravo Plus</span>
+            <span class="nav-item-badge">New</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="bravoplus/dashboard.html" class="nav-submenu-item">Dashboard</a>
+            <a href="bravoplus/send-rewards.html" class="nav-submenu-item">Send Rewards</a>
+            <a href="bravoplus/recipients.html" class="nav-submenu-item">Recipients</a>
+            <a href="bravoplus/wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="bravoplus/reports.html" class="nav-submenu-item">Reports</a>
+            <a href="bravoplus/integrations.html" class="nav-submenu-item">Integrations</a>
+            <a href="bravoplus/settings.html" class="nav-submenu-item">Settings</a>
+          </div>
+        </div>
+
+        <!-- Settings -->
+        <a href="settings.html" class="nav-item">
+          <i data-lucide="settings" class="nav-item-icon"></i>
+          <span class="nav-item-label">Settings</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Header -->
+      <header class="header">
+        <div class="header-user">
+          <img src="https://companieslogo.com/img/orig/2222.SR-99009d53.png?t=1720244490" alt="Saudi Aramco" class="header-company-logo">
+          <div class="header-user-info">
+            <p class="header-user-greeting">Good evening, Mohammed Ahmed</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button class="header-lang-btn">
+            <span>English</span>
+            <i data-lucide="chevron-down" style="width: 16px; height: 16px;"></i>
+          </button>
+
+          <a href="settings.html" class="header-icon-btn" title="Settings">
+            <i data-lucide="settings" style="width: 20px; height: 20px;"></i>
+          </a>
+
+          <a href="notifications.html" class="header-icon-btn">
+            <i data-lucide="bell" style="width: 20px; height: 20px;"></i>
+            <span class="notification-badge">2</span>
+          </a>
+
+          <a href="profile.html" class="header-avatar">
+            <div class="avatar-circle">
+              <i data-lucide="user" style="width: 16px; height: 16px;"></i>
+            </div>
+          </a>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <div class="page-container">
+        <div class="page-content">
+          <!-- Quick Actions -->
+          <div class="quick-actions-grid">
+            <a href="grant-points.html" class="quick-action-btn">
+              <div class="quick-action-icon primary">
+                <i data-lucide="plus" style="width: 20px; height: 20px;"></i>
+              </div>
+              <span class="quick-action-label">Grant Points</span>
+            </a>
+
+            <a href="users/employees.html" class="quick-action-btn">
+              <div class="quick-action-icon secondary">
+                <i data-lucide="user-plus" style="width: 20px; height: 20px;"></i>
+              </div>
+              <span class="quick-action-label">Invite Employees</span>
+            </a>
+
+            <a href="Company Special Offers/offers.html" class="quick-action-btn">
+              <div class="quick-action-icon warning">
+                <i data-lucide="tag" style="width: 20px; height: 20px;"></i>
+              </div>
+              <span class="quick-action-label">Add Special Offer</span>
+            </a>
+
+            <a href="charge-points.html" class="quick-action-btn">
+              <div class="quick-action-icon success">
+                <i data-lucide="credit-card" style="width: 20px; height: 20px;"></i>
+              </div>
+              <span class="quick-action-label">Charge Points</span>
+            </a>
+          </div>
+
+          <!-- KPI Cards Row -->
+          <div class="grid-3">
+            <!-- Company Balance Card -->
+            <div class="card balance-card">
+              <div class="balance-header">
+                <i data-lucide="credit-card" style="width: 20px; height: 20px;"></i>
+                <span class="balance-header-title">Company Balance</span>
+                <button class="balance-header-btn">Details</button>
+              </div>
+              <div class="balance-value">
+                50,000 <span class="balance-value-unit">SAR</span>
+              </div>
+              <div class="progress-bar balance-progress">
+                <div class="progress-segment" style="width: 50%; background-color: #22C55E;"></div>
+                <div class="progress-segment" style="width: 50%; background-color: #EF4444;"></div>
+              </div>
+              <div class="progress-legend">
+                <div class="legend-item">
+                  <span class="legend-dot" style="background-color: #22C55E;"></span>
+                  <span class="legend-label">Points Granted</span>
+                  <span class="legend-value">40,000</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-dot" style="background-color: #EF4444;"></span>
+                  <span class="legend-label">Expired Points</span>
+                  <span class="legend-value">40,000</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Users Card -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-header-left">
+                  <div class="card-icon">
+                    <i data-lucide="users" style="width: 20px; height: 20px;"></i>
+                  </div>
+                  <span class="card-title">Users</span>
+                </div>
+                <a href="users/employees.html" class="btn-secondary" style="padding: 0.375rem 0.75rem;">Details</a>
+              </div>
+              <div class="card-value">
+                293 <span class="card-value-unit">users</span>
+              </div>
+              <div class="progress-bar" style="margin-top: 1rem;">
+                <div class="progress-segment" style="width: 68%; background-color: var(--color-primary-500);"></div>
+              </div>
+              <div class="progress-legend">
+                <div class="legend-item">
+                  <span class="legend-dot" style="background-color: var(--color-primary-500);"></span>
+                  <span class="legend-label">Employees</span>
+                  <span class="legend-value">200</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-dot" style="background-color: var(--color-neutral-300);"></span>
+                  <span class="legend-label">Family Members</span>
+                  <span class="legend-value">93</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Total Savings Card -->
+            <div class="card">
+              <div class="card-header">
+                <div class="card-header-left">
+                  <div class="card-icon">
+                    <i data-lucide="wallet" style="width: 20px; height: 20px;"></i>
+                  </div>
+                  <span class="card-title">Total Savings</span>
+                </div>
+              </div>
+              <div class="card-value">
+                600,250.00 <span class="card-value-unit">SAR</span>
+              </div>
+              <div class="progress-bar" style="margin-top: 1rem;">
+                <div class="progress-segment" style="width: 67%; background-color: var(--color-primary-500);"></div>
+                <div class="progress-segment" style="width: 33%; background-color: var(--color-primary-200);"></div>
+              </div>
+              <div class="progress-legend" style="flex-direction: column; gap: 0.5rem;">
+                <div class="legend-item">
+                  <span class="legend-dot" style="background-color: var(--color-primary-500);"></span>
+                  <span class="legend-label">In-Store Savings</span>
+                  <span class="legend-value" style="margin-left: auto;">400,250.00</span>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-dot" style="background-color: var(--color-primary-200);"></span>
+                  <span class="legend-label">Online Savings</span>
+                  <span class="legend-value" style="margin-left: auto;">200,000.00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Widget Cards Row -->
+          <div class="grid-2">
+            <!-- Operations Widget -->
+            <div class="card widget-card">
+              <div class="widget-header">
+                <span class="widget-title">Operations</span>
+              </div>
+              <div class="widget-center-info">6,885 operations</div>
+              <div class="donut-container">
+                <div class="donut-chart" style="width: 140px; height: 140px; position: relative;">
+                  <svg width="140" height="140" class="donut-svg">
+                    <circle cx="70" cy="70" r="50" fill="none" stroke="#E5E5E5" stroke-width="20"/>
+                    <circle cx="70" cy="70" r="50" fill="none" stroke="#22C55E" stroke-width="20"
+                      stroke-dasharray="165 314.16" stroke-dashoffset="0" stroke-linecap="round"/>
+                    <circle cx="70" cy="70" r="50" fill="none" stroke="#86EFAC" stroke-width="20"
+                      stroke-dasharray="149.16 314.16" stroke-dashoffset="-165" stroke-linecap="round"/>
+                  </svg>
+                  <div class="donut-center">
+                    <span class="donut-center-value">6,885</span>
+                  </div>
+                </div>
+              </div>
+              <div class="donut-legend">
+                <div class="donut-legend-item">
+                  <span class="donut-legend-dot" style="background-color: #22C55E;"></span>
+                  <span class="donut-legend-label">In-Store</span>
+                  <span class="donut-legend-value">3,616</span>
+                </div>
+                <div class="donut-legend-item">
+                  <span class="donut-legend-dot" style="background-color: #86EFAC;"></span>
+                  <span class="donut-legend-label">Online</span>
+                  <span class="donut-legend-value">3,269</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Offers Widget -->
+            <div class="card widget-card">
+              <div class="widget-header">
+                <span class="widget-title">Offers</span>
+                <a href="Company Special Offers/offers.html" class="btn-secondary" style="padding: 0.375rem 0.75rem;">Manage Offers</a>
+              </div>
+              <div class="widget-center-info">150 offers</div>
+              <div class="donut-container">
+                <div class="donut-chart" style="width: 140px; height: 140px; position: relative;">
+                  <svg width="140" height="140" class="donut-svg">
+                    <circle cx="70" cy="70" r="50" fill="none" stroke="#E5E5E5" stroke-width="20"/>
+                    <circle cx="70" cy="70" r="50" fill="none" stroke="#22C55E" stroke-width="20"
+                      stroke-dasharray="188.5 314.16" stroke-dashoffset="0" stroke-linecap="round"/>
+                    <circle cx="70" cy="70" r="50" fill="none" stroke="#86EFAC" stroke-width="20"
+                      stroke-dasharray="125.66 314.16" stroke-dashoffset="-188.5" stroke-linecap="round"/>
+                  </svg>
+                  <div class="donut-center">
+                    <span class="donut-center-value">150</span>
+                  </div>
+                </div>
+              </div>
+              <div class="donut-legend">
+                <div class="donut-legend-item">
+                  <span class="donut-legend-dot" style="background-color: #22C55E;"></span>
+                  <span class="donut-legend-label">Discounts</span>
+                  <span class="donut-legend-value">90</span>
+                </div>
+                <div class="donut-legend-item">
+                  <span class="donut-legend-dot" style="background-color: #86EFAC;"></span>
+                  <span class="donut-legend-label">Cashback</span>
+                  <span class="donut-legend-value">60</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Department Chart -->
+          <div class="card">
+            <div class="department-card-header">
+              <span class="department-title">Departments</span>
+              <a href="departments.html" class="btn-secondary" style="padding: 0.375rem 0.75rem;">Manage Departments</a>
+            </div>
+            <div class="bar-chart">
+              <div class="bar-row">
+                <span class="bar-label">Accounting</span>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width: 100%;">
+                    <span class="bar-value">15,000 pts</span>
+                  </div>
+                </div>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label">Sales</span>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width: 80%;">
+                    <span class="bar-value">12,000 pts</span>
+                  </div>
+                </div>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label">Marketing</span>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width: 63%;">
+                    <span class="bar-value">9,500 pts</span>
+                  </div>
+                </div>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label">Human Resources</span>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width: 47%;">
+                    <span class="bar-value">7,000 pts</span>
+                  </div>
+                </div>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label">Information Technology</span>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width: 37%;">
+                    <span class="bar-value">5,500 pts</span>
+                  </div>
+                </div>
+              </div>
+              <div class="bar-row">
+                <span class="bar-label">Customer Service</span>
+                <div class="bar-track">
+                  <div class="bar-fill" style="width: 20%;">
+                    <span class="bar-value">3,000 pts</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="bar-legend">
+              <span class="bar-legend-dot"></span>
+              <span class="bar-legend-text">Total Points</span>
+            </div>
+          </div>
+
+          <!-- Top Items Row -->
+          <div class="grid-2">
+            <!-- Most Used Offers -->
+            <div class="card">
+              <div class="top-items-header">
+                <span class="top-items-title">Most Used Offers</span>
+                <a href="Company Special Offers/offers.html" class="btn-secondary" style="padding: 0.375rem 0.75rem;">Manage Offers</a>
+              </div>
+              <button class="period-dropdown">
+                Monthly
+                <i data-lucide="chevron-down" style="width: 16px; height: 16px;"></i>
+              </button>
+              <div class="top-items-list" style="margin-top: 1rem;">
+                <div class="top-item">
+                  <span class="top-item-rank">1</span>
+                  <div class="top-item-icon">
+                    <i data-lucide="gift" style="width: 16px; height: 16px;"></i>
+                  </div>
+                  <div class="top-item-info">
+                    <span class="top-item-name">25% Off</span>
+                    <span class="top-item-merchant">Noon</span>
+                  </div>
+                  <span class="top-item-value">120</span>
+                </div>
+                <div class="top-item">
+                  <span class="top-item-rank">2</span>
+                  <div class="top-item-icon">
+                    <i data-lucide="gift" style="width: 16px; height: 16px;"></i>
+                  </div>
+                  <div class="top-item-info">
+                    <span class="top-item-name">15% Off</span>
+                    <span class="top-item-merchant">Amazon</span>
+                  </div>
+                  <span class="top-item-value">98</span>
+                </div>
+                <div class="top-item">
+                  <span class="top-item-rank">3</span>
+                  <div class="top-item-icon">
+                    <i data-lucide="gift" style="width: 16px; height: 16px;"></i>
+                  </div>
+                  <div class="top-item-info">
+                    <span class="top-item-name">20% Off</span>
+                    <span class="top-item-merchant">Jarir</span>
+                  </div>
+                  <span class="top-item-value">75</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Most Requested Rewards -->
+            <div class="card">
+              <div class="top-items-header">
+                <span class="top-items-title">Most Requested Rewards</span>
+                <a href="grant-points.html" class="btn-secondary" style="padding: 0.375rem 0.75rem;">Manage Rewards</a>
+              </div>
+              <button class="period-dropdown">
+                Monthly
+                <i data-lucide="chevron-down" style="width: 16px; height: 16px;"></i>
+              </button>
+              <div class="top-items-list" style="margin-top: 1rem;">
+                <div class="top-item">
+                  <span class="top-item-rank">1</span>
+                  <div class="top-item-icon">
+                    <i data-lucide="gift" style="width: 16px; height: 16px;"></i>
+                  </div>
+                  <div class="top-item-info">
+                    <span class="top-item-name">Promotion Congratulations</span>
+                  </div>
+                  <span class="top-item-value">60</span>
+                </div>
+                <div class="top-item">
+                  <span class="top-item-rank">2</span>
+                  <div class="top-item-icon">
+                    <i data-lucide="gift" style="width: 16px; height: 16px;"></i>
+                  </div>
+                  <div class="top-item-info">
+                    <span class="top-item-name">Wedding Gift</span>
+                  </div>
+                  <span class="top-item-value">54</span>
+                </div>
+                <div class="top-item">
+                  <span class="top-item-rank">3</span>
+                  <div class="top-item-icon">
+                    <i data-lucide="gift" style="width: 16px; height: 16px;"></i>
+                  </div>
+                  <div class="top-item-info">
+                    <span class="top-item-name">First Baby Gift</span>
+                  </div>
+                  <span class="top-item-value">48</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Initialize Lucide Icons -->
+  <script>
+    lucide.createIcons();
+
+    function toggleSubmenu(button) {
+      const submenu = button.nextElementSibling;
+      const chevron = button.querySelector('.nav-item-chevron');
+      
+      if (submenu && submenu.classList.contains('nav-submenu')) {
+        submenu.classList.toggle('show');
+        chevron.classList.toggle('open');
+      }
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.querySelector('.sidebar');
+      sidebar.classList.toggle('collapsed');
+      localStorage.setItem('sidebar-collapsed', sidebar.classList.contains('collapsed'));
+    }
+
+    // Restore sidebar state
+    if (localStorage.getItem('sidebar-collapsed') === 'true') {
+      document.querySelector('.sidebar').classList.add('collapsed');
+    }
+  </script>
+</body>
+</html>

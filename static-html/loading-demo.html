@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>(function(){if(localStorage.getItem("walaplus-theme")==="aramco"){document.documentElement.classList.add("aramco-theme");}})();</script>
+  <title>WalaPlus - Loading States Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .demo-section {
+      background: var(--color-base-white);
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-xl);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .demo-section-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      margin-bottom: 0.5rem;
+    }
+    .demo-section-description {
+      font-size: 0.8125rem;
+      color: var(--color-neutral-500);
+      margin-bottom: 1.5rem;
+    }
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+    }
+    .demo-item {
+      padding: 1rem;
+      background: var(--color-neutral-50);
+      border-radius: var(--radius-lg);
+    }
+    .demo-item-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--color-neutral-500);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 1rem;
+    }
+    .skeleton-demo-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .loading-demo-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      align-items: center;
+    }
+    .code-block {
+      background: #1e293b;
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+      margin-top: 1rem;
+      overflow-x: auto;
+    }
+    .code-block code {
+      font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+      font-size: 0.8125rem;
+      color: #e2e8f0;
+      white-space: pre;
+    }
+    .stats-skeleton-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+    @media (max-width: 900px) {
+      .stats-skeleton-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .table-skeleton-container {
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .toggle-demo-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .live-demo-card {
+      position: relative;
+      min-height: 200px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="homepage.html"><img src="https://cdn.prod.website-files.com/66316e2cfd2846d153e9c240/66586522e35f85e6bb5dbd8d_logow12.png" alt="WalaPlus" class="sidebar-logo"></a>
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+          <i data-lucide="chevron-left" style="width: 20px; height: 20px;"></i>
+        </button>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="homepage.html" class="nav-item"><i data-lucide="home" class="nav-item-icon"></i><span class="nav-item-label">Dashboard</span></a>
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)"><i data-lucide="users" class="nav-item-icon"></i><span class="nav-item-label">Users</span><i data-lucide="chevron-down" class="nav-item-chevron"></i></button>
+          <div class="nav-submenu">
+            <a href="users/employees.html" class="nav-submenu-item">Employees</a>
+            <a href="users/family-accounts.html" class="nav-submenu-item">Family Accounts</a>
+            <a href="users/invitations.html" class="nav-submenu-item">Invitations</a>
+          </div>
+        </div>
+        <a href="departments.html" class="nav-item"><i data-lucide="building-2" class="nav-item-icon"></i><span class="nav-item-label">Departments</span></a>
+        <a href="Company Special Offers/offers.html" class="nav-item"><i data-lucide="tag" class="nav-item-icon"></i><span class="nav-item-label">Company Offers</span></a>
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)"><i data-lucide="coins" class="nav-item-icon"></i><span class="nav-item-label">Points & Rewards</span><i data-lucide="chevron-down" class="nav-item-chevron"></i></button>
+          <div class="nav-submenu">
+            <a href="grant-points.html" class="nav-submenu-item">Grant Points</a>
+            <a href="charge-points.html" class="nav-submenu-item">Charge Points</a>
+            <a href="wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="rewards.html" class="nav-submenu-item">Rewards Catalog</a>
+            <a href="reward-requests.html" class="nav-submenu-item">Reward Requests</a>
+            <a href="points-history.html" class="nav-submenu-item">Points History</a>
+          </div>
+        </div>
+        <a href="reports.html" class="nav-item"><i data-lucide="bar-chart-3" class="nav-item-icon"></i><span class="nav-item-label">Reports</span></a>
+        <a href="settings.html" class="nav-item"><i data-lucide="settings" class="nav-item-icon"></i><span class="nav-item-label">Settings</span></a>
+      </nav>
+    </aside>
+
+    <div class="main-content">
+      <header class="header">
+        <div class="header-user">
+          <img src="https://companieslogo.com/img/orig/2222.SR-99009d53.png?t=1720244490" alt="Saudi Aramco" class="header-company-logo">
+          <p class="header-user-greeting">Good evening, Mohammed Ahmed</p>
+        </div>
+        <div class="header-actions">
+          <a href="notifications.html" class="header-icon-btn"><i data-lucide="bell" style="width: 20px; height: 20px;"></i><span class="notification-badge">2</span></a>
+          <a href="profile.html" class="header-avatar"><div class="avatar-circle"><i data-lucide="user" style="width: 16px; height: 16px;"></i></div></a>
+        </div>
+      </header>
+
+      <div class="page-container">
+        <div class="breadcrumbs">
+          <a href="homepage.html" class="breadcrumb-item">Dashboard</a>
+          <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+          <span class="breadcrumb-item current">Loading States Demo</span>
+        </div>
+
+        <div class="page-header">
+          <div class="page-header-content">
+            <h1 class="page-title">Loading & Skeleton States</h1>
+            <p class="page-subtitle">UI components for loading states, skeletons, and empty/error states</p>
+          </div>
+        </div>
+
+        <!-- Skeleton Text -->
+        <div class="demo-section">
+          <h3 class="demo-section-title">Skeleton Text</h3>
+          <p class="demo-section-description">Use for loading text content like paragraphs, labels, and headings.</p>
+          <div class="demo-grid">
+            <div class="demo-item">
+              <div class="demo-item-label">Small Text</div>
+              <div class="skeleton-demo-row">
+                <div class="skeleton-text sm" style="width: 100%;"></div>
+                <div class="skeleton-text sm" style="width: 80%;"></div>
+                <div class="skeleton-text sm" style="width: 60%;"></div>
+              </div>
+            </div>
+            <div class="demo-item">
+              <div class="demo-item-label">Regular Text</div>
+              <div class="skeleton-demo-row">
+                <div class="skeleton-text" style="width: 100%;"></div>
+                <div class="skeleton-text" style="width: 90%;"></div>
+                <div class="skeleton-text" style="width: 70%;"></div>
+              </div>
+            </div>
+            <div class="demo-item">
+              <div class="demo-item-label">Heading</div>
+              <div class="skeleton-heading"></div>
+              <div class="skeleton-text" style="width: 80%; margin-top: 0.75rem;"></div>
+            </div>
+          </div>
+          <div class="code-block">
+            <code>&lt;div class="skeleton-text"&gt;&lt;/div&gt;
+&lt;div class="skeleton-text sm"&gt;&lt;/div&gt;
+&lt;div class="skeleton-heading"&gt;&lt;/div&gt;</code>
+          </div>
+        </div>
+
+        <!-- Skeleton Shapes -->
+        <div class="demo-section">
+          <h3 class="demo-section-title">Skeleton Shapes</h3>
+          <p class="demo-section-description">Circular and rectangular placeholders for avatars, icons, and images.</p>
+          <div class="loading-demo-container">
+            <div class="demo-item">
+              <div class="demo-item-label">Circles</div>
+              <div style="display: flex; gap: 1rem; align-items: center;">
+                <div class="skeleton-circle sm"></div>
+                <div class="skeleton-circle md"></div>
+                <div class="skeleton-circle lg"></div>
+              </div>
+            </div>
+            <div class="demo-item">
+              <div class="demo-item-label">Avatar</div>
+              <div class="skeleton-avatar"></div>
+            </div>
+            <div class="demo-item">
+              <div class="demo-item-label">Button</div>
+              <div class="skeleton-button"></div>
+            </div>
+            <div class="demo-item">
+              <div class="demo-item-label">Chart</div>
+              <div class="skeleton-chart" style="width: 200px; height: 100px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loading Spinners -->
+        <div class="demo-section">
+          <h3 class="demo-section-title">Loading Spinners</h3>
+          <p class="demo-section-description">Animated spinners for indicating loading operations.</p>
+          <div class="loading-demo-container">
+            <div class="demo-item">
+              <div class="demo-item-label">Small</div>
+              <div class="loading-spinner sm"></div>
+            </div>
+            <div class="demo-item">
+              <div class="demo-item-label">Default</div>
+              <div class="loading-spinner"></div>
+            </div>
+            <div class="demo-item">
+              <div class="demo-item-label">Large</div>
+              <div class="loading-spinner lg"></div>
+            </div>
+            <div class="demo-item">
+              <div class="demo-item-label">Extra Large</div>
+              <div class="loading-spinner xl"></div>
+            </div>
+            <div class="demo-item">
+              <div class="demo-item-label">Dots</div>
+              <div class="loading-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+            </div>
+            <div class="demo-item">
+              <div class="demo-item-label">Progress Bar</div>
+              <div class="loading-progress">
+                <div class="loading-progress-bar"></div>
+              </div>
+            </div>
+          </div>
+          <div class="code-block">
+            <code>&lt;div class="loading-spinner"&gt;&lt;/div&gt;
+&lt;div class="loading-spinner lg"&gt;&lt;/div&gt;
+&lt;div class="loading-dots"&gt;&lt;span&gt;&lt;/span&gt;&lt;span&gt;&lt;/span&gt;&lt;span&gt;&lt;/span&gt;&lt;/div&gt;</code>
+          </div>
+        </div>
+
+        <!-- Skeleton Stat Cards -->
+        <div class="demo-section">
+          <h3 class="demo-section-title">Skeleton Stat Cards</h3>
+          <p class="demo-section-description">Loading state for dashboard statistics cards.</p>
+          <div class="stats-skeleton-grid">
+            <div class="skeleton-stat-card">
+              <div class="skeleton-stat-icon"></div>
+              <div class="skeleton-stat-content">
+                <div class="skeleton-text lg" style="width: 60%;"></div>
+                <div class="skeleton-text sm" style="width: 80%;"></div>
+              </div>
+            </div>
+            <div class="skeleton-stat-card">
+              <div class="skeleton-stat-icon"></div>
+              <div class="skeleton-stat-content">
+                <div class="skeleton-text lg" style="width: 50%;"></div>
+                <div class="skeleton-text sm" style="width: 70%;"></div>
+              </div>
+            </div>
+            <div class="skeleton-stat-card">
+              <div class="skeleton-stat-icon"></div>
+              <div class="skeleton-stat-content">
+                <div class="skeleton-text lg" style="width: 70%;"></div>
+                <div class="skeleton-text sm" style="width: 60%;"></div>
+              </div>
+            </div>
+            <div class="skeleton-stat-card">
+              <div class="skeleton-stat-icon"></div>
+              <div class="skeleton-stat-content">
+                <div class="skeleton-text lg" style="width: 55%;"></div>
+                <div class="skeleton-text sm" style="width: 75%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Skeleton Table -->
+        <div class="demo-section">
+          <h3 class="demo-section-title">Skeleton Table Rows</h3>
+          <p class="demo-section-description">Loading state for data tables.</p>
+          <div class="table-skeleton-container">
+            <div class="skeleton-table-row" style="background: var(--color-neutral-100);">
+              <div class="skeleton-table-cell" style="width: 30%;"></div>
+              <div class="skeleton-table-cell" style="width: 60%;"></div>
+              <div class="skeleton-table-cell" style="width: 50%;"></div>
+              <div class="skeleton-table-cell" style="width: 40%;"></div>
+              <div class="skeleton-table-cell" style="width: 70%;"></div>
+              <div class="skeleton-table-cell" style="width: 80%;"></div>
+            </div>
+            <div class="skeleton-table-row">
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <div class="skeleton-avatar"></div>
+                <div style="flex: 1;">
+                  <div class="skeleton-text" style="width: 80%;"></div>
+                  <div class="skeleton-text sm" style="width: 60%; margin-top: 0.25rem;"></div>
+                </div>
+              </div>
+              <div class="skeleton-table-cell" style="width: 70%;"></div>
+              <div class="skeleton-table-cell" style="width: 50%;"></div>
+              <div class="skeleton-table-cell" style="width: 60%;"></div>
+              <div class="skeleton-table-cell" style="width: 80%;"></div>
+              <div class="skeleton-button" style="width: 60px; height: 28px;"></div>
+            </div>
+            <div class="skeleton-table-row">
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <div class="skeleton-avatar"></div>
+                <div style="flex: 1;">
+                  <div class="skeleton-text" style="width: 70%;"></div>
+                  <div class="skeleton-text sm" style="width: 50%; margin-top: 0.25rem;"></div>
+                </div>
+              </div>
+              <div class="skeleton-table-cell" style="width: 60%;"></div>
+              <div class="skeleton-table-cell" style="width: 45%;"></div>
+              <div class="skeleton-table-cell" style="width: 70%;"></div>
+              <div class="skeleton-table-cell" style="width: 55%;"></div>
+              <div class="skeleton-button" style="width: 60px; height: 28px;"></div>
+            </div>
+            <div class="skeleton-table-row">
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <div class="skeleton-avatar"></div>
+                <div style="flex: 1;">
+                  <div class="skeleton-text" style="width: 90%;"></div>
+                  <div class="skeleton-text sm" style="width: 70%; margin-top: 0.25rem;"></div>
+                </div>
+              </div>
+              <div class="skeleton-table-cell" style="width: 50%;"></div>
+              <div class="skeleton-table-cell" style="width: 65%;"></div>
+              <div class="skeleton-table-cell" style="width: 45%;"></div>
+              <div class="skeleton-table-cell" style="width: 75%;"></div>
+              <div class="skeleton-button" style="width: 60px; height: 28px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty & Error States -->
+        <div class="demo-section">
+          <h3 class="demo-section-title">Empty & Error States</h3>
+          <p class="demo-section-description">UI states for when no data is available or an error occurred.</p>
+          <div class="demo-grid" style="grid-template-columns: 1fr 1fr;">
+            <div class="demo-item">
+              <div class="demo-item-label">Empty State</div>
+              <div class="empty-state" style="padding: 2rem;">
+                <div class="empty-state-icon">
+                  <i data-lucide="inbox"></i>
+                </div>
+                <h4 class="empty-state-title">No data found</h4>
+                <p class="empty-state-description">There are no records to display at this time.</p>
+                <button class="btn-secondary">
+                  <i data-lucide="plus" style="width: 16px; height: 16px;"></i>
+                  Add New
+                </button>
+              </div>
+            </div>
+            <div class="demo-item">
+              <div class="demo-item-label">Error State</div>
+              <div class="error-state" style="padding: 2rem;">
+                <div class="error-state-icon">
+                  <i data-lucide="alert-triangle"></i>
+                </div>
+                <h4 class="error-state-title">Failed to load data</h4>
+                <p class="error-state-message">Something went wrong. Please try again.</p>
+                <button class="refresh-btn" onclick="this.classList.toggle('loading')">
+                  <i data-lucide="refresh-cw"></i>
+                  Retry
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Demo with Overlay -->
+        <div class="demo-section">
+          <h3 class="demo-section-title">Loading Overlay Demo</h3>
+          <p class="demo-section-description">Toggle the loading overlay on a card.</p>
+          <button class="btn-primary toggle-demo-btn" onclick="toggleLoadingDemo()">
+            <i data-lucide="loader" style="width: 16px; height: 16px;"></i>
+            Toggle Loading
+          </button>
+          <div class="live-demo-card card" id="liveDemo" style="padding: 1.5rem;">
+            <h4 style="margin-bottom: 1rem;">Sample Card Content</h4>
+            <p style="color: var(--color-neutral-600); margin-bottom: 1rem;">This is a demo card with real content. Click the button above to see the loading overlay in action.</p>
+            <div style="display: flex; gap: 1rem;">
+              <div class="stat-card" style="flex: 1;">
+                <div class="stat-icon blue"><i data-lucide="users"></i></div>
+                <div class="stat-content">
+                  <span class="stat-value">185</span>
+                  <span class="stat-label">Employees</span>
+                </div>
+              </div>
+              <div class="stat-card" style="flex: 1;">
+                <div class="stat-icon green"><i data-lucide="coins"></i></div>
+                <div class="stat-content">
+                  <span class="stat-value">125,000</span>
+                  <span class="stat-label">Points</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loading Container -->
+        <div class="demo-section">
+          <h3 class="demo-section-title">Full Page Loading</h3>
+          <p class="demo-section-description">Centered loading indicator for full page or section loading.</p>
+          <div class="card" style="min-height: 200px;">
+            <div class="loading-container">
+              <div class="loading-spinner lg"></div>
+              <p class="loading-text">Loading your data...</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+    
+    function toggleSubmenu(button) {
+      const submenu = button.nextElementSibling;
+      const chevron = button.querySelector('.nav-item-chevron');
+      if (submenu && submenu.classList.contains('nav-submenu')) {
+        submenu.classList.toggle('show');
+        chevron.classList.toggle('open');
+      }
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.querySelector('.sidebar');
+      sidebar.classList.toggle('collapsed');
+      localStorage.setItem('sidebar-collapsed', sidebar.classList.contains('collapsed'));
+    }
+
+    // Restore sidebar state
+    if (localStorage.getItem('sidebar-collapsed') === 'true') {
+      document.querySelector('.sidebar').classList.add('collapsed');
+    }
+    
+    let isLoading = false;
+    
+    function toggleLoadingDemo() {
+      const demoCard = document.getElementById('liveDemo');
+      isLoading = !isLoading;
+      
+      if (isLoading) {
+        const overlay = document.createElement('div');
+        overlay.className = 'loading-overlay';
+        overlay.id = 'loadingOverlay';
+        overlay.innerHTML = `
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 1rem;">
+            <div class="loading-spinner lg"></div>
+            <span class="loading-text">Loading...</span>
+          </div>
+        `;
+        demoCard.style.position = 'relative';
+        demoCard.appendChild(overlay);
+      } else {
+        const overlay = document.getElementById('loadingOverlay');
+        if (overlay) overlay.remove();
+      }
+    }
+  </script>
+</body>
+</html>
+

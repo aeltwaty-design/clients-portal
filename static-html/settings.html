@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WalaPlus - Settings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .settings-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 992px) {
+      .settings-layout { grid-template-columns: 1fr; }
+    }
+    .settings-sidebar {
+      background: var(--color-base-white);
+      border: 1px solid var(--color-neutral-300);
+      border-radius: var(--radius-xl);
+      padding: 1rem;
+      height: fit-content;
+    }
+    .settings-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .settings-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-lg);
+      color: var(--color-neutral-600);
+      transition: all 0.2s ease;
+      cursor: pointer;
+      font-size: 0.875rem;
+      text-decoration: none;
+    }
+    .settings-nav-item:hover {
+      background: var(--color-neutral-100);
+      color: var(--color-neutral-800);
+    }
+    .settings-nav-item.active {
+      background: var(--color-primary-50);
+      color: var(--color-primary-600);
+    }
+    .settings-content {
+      background: var(--color-base-white);
+      border: 1px solid var(--color-neutral-300);
+      border-radius: var(--radius-xl);
+      padding: 1.5rem;
+    }
+    .settings-section {
+      margin-bottom: 2rem;
+    }
+    .settings-section:last-child {
+      margin-bottom: 0;
+    }
+    .settings-section-title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--color-neutral-200);
+    }
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--color-neutral-100);
+    }
+    .settings-row:last-child {
+      border-bottom: none;
+    }
+    .settings-row-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .settings-row-label {
+      font-weight: 500;
+      color: var(--color-text-primary);
+    }
+    .settings-row-desc {
+      font-size: 0.8125rem;
+      color: var(--color-neutral-500);
+    }
+    .toggle-switch {
+      position: relative;
+      width: 48px;
+      height: 24px;
+    }
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: var(--color-neutral-300);
+      transition: 0.3s;
+      border-radius: var(--radius-full);
+    }
+    .toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.3s;
+      border-radius: 50%;
+    }
+    .toggle-switch input:checked + .toggle-slider {
+      background-color: var(--color-primary-500);
+    }
+    .toggle-switch input:checked + .toggle-slider:before {
+      transform: translateX(24px);
+    }
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-text-primary);
+      margin-bottom: 0.5rem;
+    }
+    .form-input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--color-neutral-300);
+      border-radius: var(--radius-lg);
+      font-size: 1rem;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: var(--color-primary-500);
+      box-shadow: 0 0 0 3px var(--color-primary-100);
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+    @media (max-width: 768px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+    
+    /* Theme Selector */
+    .theme-options {
+      display: flex;
+      gap: 1rem;
+      margin-top: 0.75rem;
+    }
+    .theme-option {
+      flex: 1;
+      padding: 1rem;
+      border: 2px solid var(--color-neutral-200);
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: var(--color-base-white);
+    }
+    .theme-option:hover {
+      border-color: var(--color-neutral-400);
+    }
+    .theme-option.active {
+      border-color: var(--color-primary-500);
+      box-shadow: 0 0 0 3px var(--color-primary-100);
+    }
+    .theme-preview {
+      height: 60px;
+      border-radius: var(--radius-md);
+      margin-bottom: 0.75rem;
+      display: flex;
+      overflow: hidden;
+    }
+    .theme-preview-sidebar {
+      width: 30%;
+      height: 100%;
+    }
+    .theme-preview-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 0.5rem;
+    }
+    .theme-preview-header {
+      height: 12px;
+      border-radius: 2px;
+      margin-bottom: 0.25rem;
+    }
+    .theme-preview-body {
+      flex: 1;
+      display: flex;
+      gap: 0.25rem;
+    }
+    .theme-preview-card {
+      flex: 1;
+      border-radius: 2px;
+    }
+    .theme-name {
+      font-weight: 500;
+      color: var(--color-text-primary);
+      margin-bottom: 0.25rem;
+    }
+    .theme-desc {
+      font-size: 0.75rem;
+      color: var(--color-neutral-500);
+    }
+    
+    /* WalaPlus Theme Preview */
+    .theme-walaplus .theme-preview-sidebar { background: linear-gradient(135deg, #6366F1, #8B5CF6); }
+    .theme-walaplus .theme-preview-content { background: #F9FAFB; }
+    .theme-walaplus .theme-preview-header { background: #E5E7EB; }
+    .theme-walaplus .theme-preview-card { background: #6366F1; opacity: 0.3; }
+    
+    /* Aramco Theme Preview */
+    .theme-aramco .theme-preview-sidebar { background: linear-gradient(135deg, #00843D, #007A3D); }
+    .theme-aramco .theme-preview-content { background: #F9FAFB; }
+    .theme-aramco .theme-preview-header { background: #E5E7EB; }
+    .theme-aramco .theme-preview-card { background: #00843D; opacity: 0.3; }
+    
+    /* Aramco Theme Colors */
+    .aramco-theme {
+      --color-primary-50: #E6F5ED;
+      --color-primary-100: #B3E2C9;
+      --color-primary-200: #80CFA6;
+      --color-primary-300: #4DBC82;
+      --color-primary-400: #26AC68;
+      --color-primary-500: #00843D;
+      --color-primary-600: #007A3D;
+      --color-primary-700: #006B35;
+      --color-primary-800: #005C2D;
+      --color-primary-900: #004521;
+    }
+    .aramco-theme .sidebar {
+      background: linear-gradient(180deg, #00843D 0%, #006B35 100%);
+    }
+    .aramco-theme .nav-item.active,
+    .aramco-theme .nav-item:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+    .aramco-theme .nav-item-badge {
+      background: #FFD700;
+      color: #00843D;
+    }
+    .aramco-theme .settings-nav-item.active {
+      background: var(--color-primary-50);
+      color: var(--color-primary-600);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="homepage.html">
+          <img src="https://cdn.prod.website-files.com/66316e2cfd2846d153e9c240/66586522e35f85e6bb5dbd8d_logow12.png" alt="WalaPlus" class="sidebar-logo">
+        </a>
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+          <i data-lucide="chevron-left" style="width: 20px; height: 20px;"></i>
+        </button>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="homepage.html" class="nav-item">
+          <i data-lucide="home" class="nav-item-icon"></i>
+          <span class="nav-item-label">Dashboard</span>
+        </a>
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="users" class="nav-item-icon"></i>
+            <span class="nav-item-label">Users</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="users/employees.html" class="nav-submenu-item">Employees</a>
+            <a href="users/family-accounts.html" class="nav-submenu-item">Family Accounts</a>
+            <a href="users/invitations.html" class="nav-submenu-item">Invitations</a>
+          </div>
+        </div>
+        <a href="departments.html" class="nav-item">
+          <i data-lucide="building-2" class="nav-item-icon"></i>
+          <span class="nav-item-label">Departments</span>
+        </a>
+        <a href="Company Special Offers/offers.html" class="nav-item">
+          <i data-lucide="tag" class="nav-item-icon"></i>
+          <span class="nav-item-label">Company Offers</span>
+        </a>
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="coins" class="nav-item-icon"></i>
+            <span class="nav-item-label">Points & Rewards</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="grant-points.html" class="nav-submenu-item">Grant Points</a>
+            <a href="charge-points.html" class="nav-submenu-item">Charge Points</a>
+            <a href="wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="rewards.html" class="nav-submenu-item">Rewards</a>
+            <a href="reward-requests.html" class="nav-submenu-item">Reward Requests</a>
+            <a href="points-history.html" class="nav-submenu-item">Points History</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="bar-chart-3" class="nav-item-icon"></i>
+            <span class="nav-item-label">Reports</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="reports.html" class="nav-submenu-item">All Reports</a>
+            <a href="reports/users.html" class="nav-submenu-item">Users</a>
+            <a href="reports/engagement.html" class="nav-submenu-item">Engagement</a>
+            <a href="reports/transactions.html" class="nav-submenu-item">Transactions</a>
+            <a href="reports/points.html" class="nav-submenu-item">Points</a>
+            <a href="reports/departments.html" class="nav-submenu-item">Departments</a>
+            <a href="reports/offers.html" class="nav-submenu-item">Offers</a>
+          </div>
+        </div>
+        <a href="api-integration.html" class="nav-item">
+          <i data-lucide="plug" class="nav-item-icon"></i>
+          <span class="nav-item-label">API Integration</span>
+        </a>
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="gift" class="nav-item-icon"></i>
+            <span class="nav-item-label">Bravo Plus</span>
+            <span class="nav-item-badge">New</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="bravoplus/dashboard.html" class="nav-submenu-item">Dashboard</a>
+            <a href="bravoplus/send-rewards.html" class="nav-submenu-item">Send Rewards</a>
+            <a href="bravoplus/recipients.html" class="nav-submenu-item">Recipients</a>
+            <a href="bravoplus/wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="bravoplus/reports.html" class="nav-submenu-item">Reports</a>
+            <a href="bravoplus/integrations.html" class="nav-submenu-item">Integrations</a>
+            <a href="bravoplus/settings.html" class="nav-submenu-item">Settings</a>
+          </div>
+        </div>
+        <a href="settings.html" class="nav-item active">
+          <i data-lucide="settings" class="nav-item-icon"></i>
+          <span class="nav-item-label">Settings</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <header class="header">
+        <div class="header-user">
+          <img src="https://companieslogo.com/img/orig/2222.SR-99009d53.png?t=1720244490" alt="Saudi Aramco" class="header-company-logo">
+          <div class="header-user-info">
+            <p class="header-user-greeting">Good evening, Mohammed Ahmed</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="header-lang-btn">
+            <span>English</span>
+            <i data-lucide="chevron-down" style="width: 16px; height: 16px;"></i>
+          </button>
+          <a href="settings.html" class="header-icon-btn" title="Settings">
+            <i data-lucide="settings" style="width: 20px; height: 20px;"></i>
+          </a>
+          <a href="notifications.html" class="header-icon-btn">
+            <i data-lucide="bell" style="width: 20px; height: 20px;"></i>
+            <span class="notification-badge">2</span>
+          </a>
+          <a href="profile.html" class="header-avatar">
+            <div class="avatar-circle">
+              <i data-lucide="user" style="width: 16px; height: 16px;"></i>
+            </div>
+          </a>
+        </div>
+      </header>
+
+      <div class="page-container">
+        <div class="breadcrumbs">
+          <a href="homepage.html" class="breadcrumb-item">Dashboard</a>
+          <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+          <span class="breadcrumb-item current">Settings</span>
+        </div>
+
+        <div class="page-header">
+          <div class="page-header-content">
+            <h1 class="page-title">Settings</h1>
+            <p class="page-subtitle">Manage your account and system preferences</p>
+          </div>
+        </div>
+
+        <div class="settings-layout">
+          <!-- Settings Sidebar -->
+          <div class="settings-sidebar">
+            <div class="settings-nav">
+              <a href="settings.html" class="settings-nav-item active">
+                <i data-lucide="user" style="width: 20px; height: 20px;"></i>
+                Profile
+              </a>
+              <a href="#branding-section" class="settings-nav-item" onclick="scrollToSection('branding-section'); return false;">
+                <i data-lucide="palette" style="width: 20px; height: 20px;"></i>
+                Branding
+              </a>
+            </div>
+          </div>
+
+          <!-- Settings Content -->
+          <div class="settings-content">
+            <div class="settings-section">
+              <h2 class="settings-section-title">Profile Information</h2>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">First Name</label>
+                  <input type="text" class="form-input" value="Mohammed">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Last Name</label>
+                  <input type="text" class="form-input" value="Ahmed">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Email</label>
+                  <input type="email" class="form-input" value="mohammed@aramco.com">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Phone</label>
+                  <input type="tel" class="form-input" value="+966 50 123 4567">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Role</label>
+                <input type="text" class="form-input" value="Admin" disabled>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <h2 class="settings-section-title">Preferences</h2>
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <span class="settings-row-label">Email Notifications</span>
+                  <span class="settings-row-desc">Receive email updates about your account</span>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="settings-row">
+                <div class="settings-row-info">
+                  <span class="settings-row-label">Language</span>
+                  <span class="settings-row-desc">Choose your preferred language</span>
+                </div>
+                <select class="form-input" style="width: auto; min-width: 150px;">
+                  <option value="en">English</option>
+                  <option value="ar">العربية</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="settings-section" id="branding-section">
+              <h2 class="settings-section-title">
+                <i data-lucide="palette" style="width: 20px; height: 20px; margin-right: 0.5rem; vertical-align: middle;"></i>
+                Branding & Theme
+              </h2>
+              <p style="color: var(--color-neutral-600); margin-bottom: 1rem;">Customize the portal appearance to match your company branding</p>
+              
+              <div class="theme-options">
+                <div class="theme-option theme-walaplus active" id="theme-walaplus" onclick="setTheme('walaplus')">
+                  <div class="theme-preview">
+                    <div class="theme-preview-sidebar"></div>
+                    <div class="theme-preview-content">
+                      <div class="theme-preview-header"></div>
+                      <div class="theme-preview-body">
+                        <div class="theme-preview-card"></div>
+                        <div class="theme-preview-card"></div>
+                        <div class="theme-preview-card"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="theme-name">WalaPlus Default</div>
+                  <div class="theme-desc">Modern purple theme</div>
+                </div>
+                
+                <div class="theme-option theme-aramco" id="theme-aramco" onclick="setTheme('aramco')">
+                  <div class="theme-preview">
+                    <div class="theme-preview-sidebar"></div>
+                    <div class="theme-preview-content">
+                      <div class="theme-preview-header"></div>
+                      <div class="theme-preview-body">
+                        <div class="theme-preview-card"></div>
+                        <div class="theme-preview-card"></div>
+                        <div class="theme-preview-card"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="theme-name">Saudi Aramco</div>
+                  <div class="theme-desc">Green corporate theme</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+              <button class="btn-secondary" onclick="window.location.href='homepage.html'">Cancel</button>
+              <button class="btn-primary" onclick="saveSettings()">Save Changes</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+    
+    function toggleSubmenu(button) {
+      const submenu = button.nextElementSibling;
+      const chevron = button.querySelector('.nav-item-chevron');
+      if (submenu && submenu.classList.contains('nav-submenu')) {
+        submenu.classList.toggle('show');
+        chevron.classList.toggle('open');
+      }
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.querySelector('.sidebar');
+      sidebar.classList.toggle('collapsed');
+      localStorage.setItem('sidebar-collapsed', sidebar.classList.contains('collapsed'));
+    }
+
+    // Restore sidebar state
+    if (localStorage.getItem('sidebar-collapsed') === 'true') {
+      document.querySelector('.sidebar').classList.add('collapsed');
+    }
+    
+    function scrollToSection(id) {
+      document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+    }
+    
+    // Theme Management
+    function setTheme(theme) {
+      const body = document.body;
+      const walaOption = document.getElementById('theme-walaplus');
+      const aramcoOption = document.getElementById('theme-aramco');
+      
+      if (theme === 'aramco') {
+        document.documentElement.classList.add('aramco-theme');
+        walaOption.classList.remove('active');
+        aramcoOption.classList.add('active');
+        localStorage.setItem('walaplus-theme', 'aramco');
+      } else {
+        document.documentElement.classList.remove('aramco-theme');
+        walaOption.classList.add('active');
+        aramcoOption.classList.remove('active');
+        localStorage.setItem('walaplus-theme', 'walaplus');
+      }
+    }
+    
+    // Load saved theme on page load
+    function loadSavedTheme() {
+      const savedTheme = localStorage.getItem('walaplus-theme');
+      if (savedTheme === 'aramco') {
+        setTheme('aramco');
+      }
+    }
+    
+    // Initialize theme
+    loadSavedTheme();
+    
+    function saveSettings() {
+      alert('Success!\n\nYour settings have been saved successfully.');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+---
+description: "Client Portal project-specific context — module map, tech stack, design system. This file is LOCAL to this workspace — do not sync."
+alwaysApply: true
+---
+
+# WalaPlus Client Portal — Project Context
+
+> **Local file**: This rule is specific to the Client Portal workspace. Shared domain knowledge (glossary, entity hierarchy, business rules) is in `shared-context.mdc`.
+
+## Application Identity
+
+| Field | Value |
+|-------|-------|
+| **Application** | WalaPlus Client Portal |
+| **Type** | Web portal for corporate clients (B2B companies) |
+| **Frontend** | React |
+| **Backend** | PHP (main) + Java Spring (core services) |
+| **Users** | Corporate client administrators (Super Admin, Admin) |
+| **Design Source** | HTML prototypes (in the root of this workspace) |
+
+## Module Map
+
+| # | Module | Description | PRD |
+|---|--------|-------------|-----|
+| 1 | **Authentication** | Login, 2FA, password management, account setup, session management | PRD-01 |
+| 2 | **Company Special Offers** | Create, manage, and track exclusive offers for employees | PRD-02 |
+| 3 | **Dashboard (Homepage)** | Overview of company KPIs, balance, operations, quick actions | PRD-03 (future) |
+| 4 | **User Management** | Employee management, family accounts, invitations (consolidated) | PRD-04 |
+| 5 | **Departments** | Create and manage organizational departments | PRD-06 (future) |
+| 6 | **Points & Wallet** | Grant points, charge points, wallet management, transactions | PRD-08 (future) |
+| 7 | **Rewards & Requests** | Rewards catalog, reward requests management | PRD-09 (future) |
+| 8 | **Reports** | Users, engagement, transactions, points, departments, offers | PRD-10 (future) |
+| 9 | **Settings** | Company, points, rewards, roles, security, notifications, portal users | PRD-11 (future) |
+| 10 | **API Integration** | API documentation, logs, integration management | PRD-12 (future) |
+| 11 | **Notifications** | In-app notification center and preferences | PRD-13 (future) |
+| 12 | **Profile & Password** | User profile management and password change | PRD-14 (future) |
+| 13 | **Activity Log** | Audit trail of portal actions | PRD-15 (future) |
+| 14 | **BravoPlus** | Peer-to-peer recognition and rewards sub-product | PRD-16 (future) |
+
+## Portal Roles
+
+> Phase 1: Only Super Admin is implemented. Admin role and granular permissions are future.
+
+| Role | Access Level |
+|------|-------------|
+| **Super Admin** | Full access to all portal features and settings |
+| **Admin** | Limited access based on assigned role (future) |
+
+## Client Branding
+
+- Each client company has their own logo displayed in the portal header
+- Color theme is NOT customizable — standard WalaPlus theme applies
+- Shared portal domain — client identified by login credentials
+- This is NOT a white-label solution
+
+## Design System
+
+| Element | Specification |
+|---------|--------------|
+| Font | Poppins (Google Fonts) |
+| Primary color | Green (`#00CE8B`) |
+| Secondary color | Blue (CSS variable system) |
+| Icon library | Lucide Icons |
+
+## Document Structure
+
+- `docs/PRD-00-Generic-WalaPlus-Client-Portal.md` — System-level PRD
+- `docs/PRD-XX-*.md` — Feature PRDs
+- `docs/stories/` — User stories
+- `docs/templates/` — Templates (synced from shared/)
+- `docs/PROCESS.md` — Iteration workflow (synced from shared/)
+- Root `*.html` files + subdirectories — HTML prototypes (design reference)

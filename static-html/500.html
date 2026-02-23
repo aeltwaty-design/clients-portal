@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WalaPlus - Server Error</title>
+  <script>(function(){if(localStorage.getItem("walaplus-theme")==="aramco"){document.documentElement.classList.add("aramco-theme");}})();</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .error-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - 200px);
+      padding: 2rem;
+      text-align: center;
+    }
+    .error-illustration {
+      position: relative;
+      width: 200px;
+      height: 200px;
+      margin-bottom: 2rem;
+    }
+    .error-circle {
+      width: 180px;
+      height: 180px;
+      background: linear-gradient(135deg, var(--color-danger-100) 0%, var(--color-danger-50) 100%);
+      border-radius: 50%;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.05); }
+    }
+    .error-code {
+      font-size: 5rem;
+      font-weight: 700;
+      color: var(--color-danger-500);
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      text-shadow: 2px 2px 0 var(--color-danger-200);
+    }
+    .error-icon {
+      width: 100px;
+      height: 100px;
+      background: linear-gradient(135deg, var(--color-danger-100) 0%, var(--color-danger-50) 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+    .error-icon i {
+      width: 48px;
+      height: 48px;
+      color: var(--color-danger-500);
+    }
+    .error-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--color-text-primary);
+      margin-bottom: 0.75rem;
+    }
+    .error-subtitle {
+      font-size: 1.125rem;
+      color: var(--color-neutral-600);
+      margin-bottom: 0.5rem;
+      max-width: 500px;
+    }
+    .error-description {
+      font-size: 0.9375rem;
+      color: var(--color-neutral-500);
+      margin-bottom: 2rem;
+      max-width: 450px;
+      line-height: 1.6;
+    }
+    .error-code-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: var(--color-neutral-100);
+      border-radius: var(--radius-lg);
+      font-family: 'SF Mono', 'Monaco', monospace;
+      font-size: 0.875rem;
+      color: var(--color-neutral-600);
+      margin-bottom: 2rem;
+    }
+    .error-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 2rem;
+    }
+    .error-actions .btn-primary,
+    .error-actions .btn-secondary {
+      min-width: 160px;
+    }
+    .status-card {
+      background: var(--color-neutral-50);
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-xl);
+      padding: 1.5rem;
+      max-width: 400px;
+      width: 100%;
+      margin-bottom: 2rem;
+    }
+    .status-card-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .status-card-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--color-warning-100);
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .status-card-icon i {
+      width: 20px;
+      height: 20px;
+      color: var(--color-warning-600);
+    }
+    .status-card-title {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--color-text-primary);
+    }
+    .status-card-subtitle {
+      font-size: 0.8125rem;
+      color: var(--color-neutral-500);
+    }
+    .status-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8125rem;
+      color: var(--color-neutral-600);
+    }
+    .status-item i {
+      width: 16px;
+      height: 16px;
+    }
+    .status-item.success i { color: var(--color-success-500); }
+    .status-item.warning i { color: var(--color-warning-500); }
+    .status-item.error i { color: var(--color-danger-500); }
+    .help-section {
+      display: flex;
+      gap: 2rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding-top: 2rem;
+      border-top: 1px solid var(--color-neutral-200);
+    }
+    .help-link {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--color-neutral-600);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .help-link:hover {
+      color: var(--color-primary-600);
+    }
+    .help-link i {
+      width: 18px;
+      height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="homepage.html"><img src="https://cdn.prod.website-files.com/66316e2cfd2846d153e9c240/66586522e35f85e6bb5dbd8d_logow12.png" alt="WalaPlus" class="sidebar-logo"></a>
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+          <i data-lucide="chevron-left" style="width: 20px; height: 20px;"></i>
+        </button>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="homepage.html" class="nav-item"><i data-lucide="home" class="nav-item-icon"></i><span class="nav-item-label">Dashboard</span></a>
+        <a href="users/employees.html" class="nav-item"><i data-lucide="users" class="nav-item-icon"></i><span class="nav-item-label">Users</span></a>
+        <a href="departments.html" class="nav-item"><i data-lucide="building-2" class="nav-item-icon"></i><span class="nav-item-label">Departments</span></a>
+        <a href="Company Special Offers/offers.html" class="nav-item"><i data-lucide="tag" class="nav-item-icon"></i><span class="nav-item-label">Company Offers</span></a>
+        <a href="settings.html" class="nav-item"><i data-lucide="settings" class="nav-item-icon"></i><span class="nav-item-label">Settings</span></a>
+      </nav>
+    </aside>
+
+    <div class="main-content">
+      <header class="header">
+        <div class="header-user">
+          <img src="https://companieslogo.com/img/orig/2222.SR-99009d53.png?t=1720244490" alt="Saudi Aramco" class="header-company-logo">
+          <p class="header-user-greeting">Good evening, Mohammed Ahmed</p>
+        </div>
+        <div class="header-actions">
+          <a href="notifications.html" class="header-icon-btn"><i data-lucide="bell" style="width: 20px; height: 20px;"></i><span class="notification-badge">2</span></a>
+          <a href="profile.html" class="header-avatar"><div class="avatar-circle"><i data-lucide="user" style="width: 16px; height: 16px;"></i></div></a>
+        </div>
+      </header>
+
+      <div class="page-container">
+        <div class="error-container">
+          <div class="error-illustration">
+            <div class="error-circle"></div>
+            <span class="error-code">500</span>
+          </div>
+
+          <div class="error-icon">
+            <i data-lucide="server-crash"></i>
+          </div>
+
+          <h1 class="error-title">Internal Server Error</h1>
+          <p class="error-subtitle">Something went wrong on our end.</p>
+          <p class="error-description">
+            We're experiencing technical difficulties. Our team has been notified and is working to fix the issue. 
+            Please try again in a few moments.
+          </p>
+
+          <div class="error-code-badge">
+            <i data-lucide="alert-triangle" style="width: 16px; height: 16px;"></i>
+            Error Code: 500 INTERNAL SERVER ERROR
+          </div>
+
+          <div class="status-card">
+            <div class="status-card-header">
+              <div class="status-card-icon">
+                <i data-lucide="activity"></i>
+              </div>
+              <div>
+                <div class="status-card-title">System Status</div>
+                <div class="status-card-subtitle">Current service health</div>
+              </div>
+            </div>
+            <div class="status-list">
+              <div class="status-item success">
+                <i data-lucide="check-circle"></i>
+                <span>Authentication Service - Operational</span>
+              </div>
+              <div class="status-item success">
+                <i data-lucide="check-circle"></i>
+                <span>Database - Operational</span>
+              </div>
+              <div class="status-item error">
+                <i data-lucide="x-circle"></i>
+                <span>API Gateway - Experiencing Issues</span>
+              </div>
+              <div class="status-item warning">
+                <i data-lucide="alert-circle"></i>
+                <span>Background Jobs - Delayed</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="error-actions">
+            <button class="btn-primary" onclick="location.reload()">
+              <i data-lucide="refresh-cw" style="width: 18px; height: 18px;"></i>
+              Try Again
+            </button>
+            <a href="homepage.html" class="btn-secondary">
+              <i data-lucide="home" style="width: 18px; height: 18px;"></i>
+              Go to Dashboard
+            </a>
+          </div>
+
+          <div class="help-section">
+            <a href="mailto:support@walaplus.com" class="help-link">
+              <i data-lucide="mail"></i>
+              support@walaplus.com
+            </a>
+            <a href="tel:+966500000000" class="help-link">
+              <i data-lucide="phone"></i>
+              +966 50 000 0000
+            </a>
+            <a href="https://status.walaplus.com" class="help-link" target="_blank">
+              <i data-lucide="activity"></i>
+              Status Page
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    function toggleSubmenu(button) {
+      const submenu = button.nextElementSibling;
+      const chevron = button.querySelector('.nav-item-chevron');
+      if (submenu && submenu.classList.contains('nav-submenu')) {
+        submenu.classList.toggle('show');
+        chevron.classList.toggle('open');
+      }
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.querySelector('.sidebar');
+      sidebar.classList.toggle('collapsed');
+      localStorage.setItem('sidebar-collapsed', sidebar.classList.contains('collapsed'));
+    }
+
+    // Restore sidebar state
+    if (localStorage.getItem('sidebar-collapsed') === 'true') {
+      document.querySelector('.sidebar').classList.add('collapsed');
+    }
+  </script>
+</body>
+</html>
+

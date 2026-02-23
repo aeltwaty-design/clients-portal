@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WalaPlus - API Logs</title>
+  <script>(function(){if(localStorage.getItem("walaplus-theme")==="aramco"){document.documentElement.classList.add("aramco-theme");}})();</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    .api-layout { display: grid; grid-template-columns: 260px 1fr; gap: 1.5rem; }
+    @media (max-width: 900px) { .api-layout { grid-template-columns: 1fr; } }
+    .api-nav { background: var(--color-base-white); border: 1px solid var(--color-neutral-200); border-radius: var(--radius-xl); padding: 1rem; height: fit-content; }
+    .api-nav-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; border-radius: var(--radius-md); color: var(--color-neutral-600); text-decoration: none; font-size: 0.875rem; }
+    .api-nav-item:hover { background: var(--color-neutral-100); }
+    .api-nav-item.active { background: var(--color-primary-100); color: var(--color-primary-700); font-weight: 500; }
+    .filters-bar { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .filter-group { display: flex; align-items: center; gap: 0.5rem; }
+    .filter-label { font-size: 0.875rem; color: var(--color-neutral-500); }
+    .filter-select, .filter-input { padding: 0.5rem 1rem; border: 1px solid var(--color-neutral-300); border-radius: var(--radius-lg); font-size: 0.875rem; font-family: inherit; }
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+    @media (max-width: 768px) { .stats-row { grid-template-columns: repeat(2, 1fr); } }
+    .stat-mini { background: var(--color-base-white); border: 1px solid var(--color-neutral-200); border-radius: var(--radius-lg); padding: 1rem; text-align: center; }
+    .stat-mini-value { font-size: 1.25rem; font-weight: 700; color: var(--color-text-primary); }
+    .stat-mini-label { font-size: 0.75rem; color: var(--color-neutral-500); }
+    .log-table { width: 100%; border-collapse: collapse; }
+    .log-table th { text-align: left; padding: 0.75rem 1rem; font-size: 0.75rem; font-weight: 600; color: var(--color-neutral-500); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--color-neutral-200); background: var(--color-neutral-50); }
+    .log-table td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--color-neutral-100); font-size: 0.875rem; }
+    .log-table tr:hover td { background: var(--color-neutral-50); cursor: pointer; }
+    .method-badge { padding: 0.125rem 0.5rem; border-radius: var(--radius-md); font-size: 0.7rem; font-weight: 600; text-transform: uppercase; font-family: 'Fira Code', monospace; }
+    .method-badge.get { background: var(--color-green-100); color: var(--color-green-700); }
+    .method-badge.post { background: var(--color-primary-100); color: var(--color-primary-700); }
+    .method-badge.put { background: var(--color-warning-100); color: var(--color-warning-700); }
+    .method-badge.delete { background: var(--color-danger-100); color: var(--color-danger-700); }
+    .status-code { font-family: 'Fira Code', monospace; font-size: 0.8rem; font-weight: 600; }
+    .status-code.success { color: var(--color-green-600); }
+    .status-code.error { color: var(--color-danger-600); }
+    .status-code.warning { color: var(--color-warning-600); }
+    .endpoint-path { font-family: 'Fira Code', monospace; font-size: 0.8rem; color: var(--color-neutral-700); }
+    .latency { font-family: 'Fira Code', monospace; font-size: 0.8rem; color: var(--color-neutral-500); }
+    .timestamp { font-size: 0.8rem; color: var(--color-neutral-400); }
+    .pagination { display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin-top: 1.5rem; }
+    .page-btn { padding: 0.5rem 0.75rem; border: 1px solid var(--color-neutral-300); background: var(--color-base-white); border-radius: var(--radius-md); cursor: pointer; font-size: 0.875rem; }
+    .page-btn.active { background: var(--color-primary-500); color: white; border-color: var(--color-primary-500); }
+    .log-detail { display: none; padding: 1rem; background: var(--color-neutral-900); color: var(--color-neutral-100); font-family: 'Fira Code', monospace; font-size: 0.8rem; white-space: pre-wrap; word-break: break-all; }
+    .log-detail.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="sidebar-header"><a href="../homepage.html"><img src="https://cdn.prod.website-files.com/66316e2cfd2846d153e9c240/66586522e35f85e6bb5dbd8d_logow12.png" alt="WalaPlus" class="sidebar-logo"></a><button class="sidebar-toggle" onclick="toggleSidebar()"><i data-lucide="chevron-left" style="width: 20px; height: 20px;"></i></button></div>
+      <nav class="sidebar-nav">
+        <a href="../homepage.html" class="nav-item"><i data-lucide="home" class="nav-item-icon"></i><span class="nav-item-label">Dashboard</span></a>
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)"><i data-lucide="users" class="nav-item-icon"></i><span class="nav-item-label">Users</span><i data-lucide="chevron-down" class="nav-item-chevron"></i></button>
+          <div class="nav-submenu">
+            <a href="../users/employees.html" class="nav-submenu-item">Employees</a>
+            <a href="../users/family-accounts.html" class="nav-submenu-item">Family Accounts</a>
+            <a href="../users/invitations.html" class="nav-submenu-item">Invitations</a>
+          </div>
+        </div>
+        <a href="../departments.html" class="nav-item"><i data-lucide="building-2" class="nav-item-icon"></i><span class="nav-item-label">Departments</span></a>
+        <a href="../Company Special Offers/offers.html" class="nav-item"><i data-lucide="tag" class="nav-item-icon"></i><span class="nav-item-label">Company Offers</span></a>
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)"><i data-lucide="coins" class="nav-item-icon"></i><span class="nav-item-label">Points & Rewards</span><i data-lucide="chevron-down" class="nav-item-chevron"></i></button>
+          <div class="nav-submenu">
+            <a href="../grant-points.html" class="nav-submenu-item">Grant Points</a>
+            <a href="../charge-points.html" class="nav-submenu-item">Charge Points</a>
+            <a href="../wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="../rewards.html" class="nav-submenu-item">Rewards</a>
+            <a href="../reward-requests.html" class="nav-submenu-item">Reward Requests</a>
+            <a href="../points-history.html" class="nav-submenu-item">Points History</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)"><i data-lucide="bar-chart-3" class="nav-item-icon"></i><span class="nav-item-label">Reports</span><i data-lucide="chevron-down" class="nav-item-chevron"></i></button>
+          <div class="nav-submenu">
+            <a href="../reports.html" class="nav-submenu-item">All Reports</a>
+            <a href="../reports/users.html" class="nav-submenu-item">Users</a>
+            <a href="../reports/engagement.html" class="nav-submenu-item">Engagement</a>
+            <a href="../reports/transactions.html" class="nav-submenu-item">Transactions</a>
+            <a href="../reports/points.html" class="nav-submenu-item">Points</a>
+            <a href="../reports/departments.html" class="nav-submenu-item">Departments</a>
+            <a href="../reports/offers.html" class="nav-submenu-item">Offers</a>
+          </div>
+        </div>
+        <a href="../api-integration.html" class="nav-item active"><i data-lucide="plug" class="nav-item-icon"></i><span class="nav-item-label">API Integration</span></a>
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)"><i data-lucide="gift" class="nav-item-icon"></i><span class="nav-item-label">Bravo Plus</span><span class="nav-item-badge">New</span><i data-lucide="chevron-down" class="nav-item-chevron"></i></button>
+          <div class="nav-submenu">
+            <a href="../bravoplus/dashboard.html" class="nav-submenu-item">Dashboard</a>
+            <a href="../bravoplus/send-rewards.html" class="nav-submenu-item">Send Rewards</a>
+            <a href="../bravoplus/recipients.html" class="nav-submenu-item">Recipients</a>
+            <a href="../bravoplus/wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="../bravoplus/reports.html" class="nav-submenu-item">Reports</a>
+            <a href="../bravoplus/integrations.html" class="nav-submenu-item">Integrations</a>
+            <a href="../bravoplus/settings.html" class="nav-submenu-item">Settings</a>
+          </div>
+        </div>
+        <a href="../settings.html" class="nav-item"><i data-lucide="settings" class="nav-item-icon"></i><span class="nav-item-label">Settings</span></a>
+      </nav>
+    </aside>
+
+    <div class="main-content">
+      <header class="header">
+        <div class="header-user">
+          <img src="https://companieslogo.com/img/orig/2222.SR-99009d53.png?t=1720244490" alt="Saudi Aramco" class="header-company-logo">
+          <p class="header-user-greeting">Good evening, Mohammed Ahmed</p>
+        </div>
+        <div class="header-actions">
+          <a href="../notifications.html" class="header-icon-btn"><i data-lucide="bell" style="width: 20px; height: 20px;"></i></a>
+          <a href="../profile.html" class="header-avatar"><div class="avatar-circle"><i data-lucide="user" style="width: 16px; height: 16px;"></i></div></a>
+        </div>
+      </header>
+
+      <div class="page-container">
+        <nav class="breadcrumb">
+          <a href="../homepage.html" class="breadcrumb-item">Dashboard</a>
+          <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+          <a href="../api-integration.html" class="breadcrumb-item">API Integration</a>
+          <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+          <span class="breadcrumb-item active">API Logs</span>
+        </nav>
+
+        <div class="api-layout">
+          <div class="api-nav">
+            <a href="documentation.html" class="api-nav-item"><i data-lucide="book" style="width: 16px; height: 16px;"></i>Documentation</a>
+            <a href="logs.html" class="api-nav-item active"><i data-lucide="scroll" style="width: 16px; height: 16px;"></i>API Logs</a>
+          </div>
+
+          <div>
+            <div class="stats-row">
+              <div class="stat-mini">
+                <div class="stat-mini-value">12,456</div>
+                <div class="stat-mini-label">Total Requests (24h)</div>
+              </div>
+              <div class="stat-mini">
+                <div class="stat-mini-value" style="color: var(--color-green-600);">99.2%</div>
+                <div class="stat-mini-label">Success Rate</div>
+              </div>
+              <div class="stat-mini">
+                <div class="stat-mini-value">45ms</div>
+                <div class="stat-mini-label">Avg. Latency</div>
+              </div>
+              <div class="stat-mini">
+                <div class="stat-mini-value" style="color: var(--color-danger-600);">98</div>
+                <div class="stat-mini-label">Errors (24h)</div>
+              </div>
+            </div>
+
+            <div class="filters-bar">
+              <div class="filter-group">
+                <span class="filter-label">Time Range:</span>
+                <select class="filter-select">
+                  <option>Last hour</option>
+                  <option selected>Last 24 hours</option>
+                  <option>Last 7 days</option>
+                  <option>Last 30 days</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <span class="filter-label">Method:</span>
+                <select class="filter-select">
+                  <option>All Methods</option>
+                  <option>GET</option>
+                  <option>POST</option>
+                  <option>PUT</option>
+                  <option>DELETE</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <span class="filter-label">Status:</span>
+                <select class="filter-select">
+                  <option>All Status</option>
+                  <option>2xx Success</option>
+                  <option>4xx Client Error</option>
+                  <option>5xx Server Error</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <input type="text" class="filter-input" placeholder="Search endpoint..." style="width: 200px;">
+              </div>
+            </div>
+
+            <div class="card">
+              <table class="log-table">
+                <thead>
+                  <tr>
+                    <th>Method</th>
+                    <th>Endpoint</th>
+                    <th>Status</th>
+                    <th>Latency</th>
+                    <th>Timestamp</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr onclick="toggleLogDetail(this)">
+                    <td><span class="method-badge get">GET</span></td>
+                    <td><span class="endpoint-path">/api/v1/employees</span></td>
+                    <td><span class="status-code success">200</span></td>
+                    <td><span class="latency">32ms</span></td>
+                    <td><span class="timestamp">Jan 22, 2026 15:45:32</span></td>
+                  </tr>
+                  <tr class="log-detail-row"><td colspan="5"><div class="log-detail">{
+  "request": {
+    "method": "GET",
+    "url": "/api/v1/employees?page=1&limit=20",
+    "headers": { "Authorization": "Bearer sk_live_xxx...xxx" }
+  },
+  "response": {
+    "status": 200,
+    "body": { "data": [...], "meta": { "total": 200 } }
+  }
+}</div></td></tr>
+                  <tr onclick="toggleLogDetail(this)">
+                    <td><span class="method-badge post">POST</span></td>
+                    <td><span class="endpoint-path">/api/v1/points/grant</span></td>
+                    <td><span class="status-code success">201</span></td>
+                    <td><span class="latency">89ms</span></td>
+                    <td><span class="timestamp">Jan 22, 2026 15:42:18</span></td>
+                  </tr>
+                  <tr class="log-detail-row"><td colspan="5"><div class="log-detail">{
+  "request": {
+    "method": "POST",
+    "url": "/api/v1/points/grant",
+    "body": { "employee_id": "emp_001", "amount": 500 }
+  },
+  "response": { "status": 201, "body": { "success": true } }
+}</div></td></tr>
+                  <tr onclick="toggleLogDetail(this)">
+                    <td><span class="method-badge get">GET</span></td>
+                    <td><span class="endpoint-path">/api/v1/points/balance/emp_001</span></td>
+                    <td><span class="status-code success">200</span></td>
+                    <td><span class="latency">28ms</span></td>
+                    <td><span class="timestamp">Jan 22, 2026 15:40:05</span></td>
+                  </tr>
+                  <tr class="log-detail-row"><td colspan="5"><div class="log-detail">{
+  "request": { "method": "GET", "url": "/api/v1/points/balance/emp_001" },
+  "response": { "status": 200, "body": { "balance": 5250 } }
+}</div></td></tr>
+                  <tr onclick="toggleLogDetail(this)">
+                    <td><span class="method-badge post">POST</span></td>
+                    <td><span class="endpoint-path">/api/v1/employees</span></td>
+                    <td><span class="status-code error">400</span></td>
+                    <td><span class="latency">15ms</span></td>
+                    <td><span class="timestamp">Jan 22, 2026 15:35:22</span></td>
+                  </tr>
+                  <tr class="log-detail-row"><td colspan="5"><div class="log-detail">{
+  "request": { "method": "POST", "body": { "name": "" } },
+  "response": {
+    "status": 400,
+    "body": { "error": "Validation failed", "details": ["name is required", "email is required"] }
+  }
+}</div></td></tr>
+                  <tr onclick="toggleLogDetail(this)">
+                    <td><span class="method-badge get">GET</span></td>
+                    <td><span class="endpoint-path">/api/v1/offers</span></td>
+                    <td><span class="status-code success">200</span></td>
+                    <td><span class="latency">45ms</span></td>
+                    <td><span class="timestamp">Jan 22, 2026 15:30:11</span></td>
+                  </tr>
+                  <tr class="log-detail-row"><td colspan="5"><div class="log-detail">{
+  "request": { "method": "GET", "url": "/api/v1/offers?active=true" },
+  "response": { "status": 200, "body": { "data": [...], "meta": { "total": 85 } } }
+}</div></td></tr>
+                  <tr onclick="toggleLogDetail(this)">
+                    <td><span class="method-badge delete">DELETE</span></td>
+                    <td><span class="endpoint-path">/api/v1/employees/emp_099</span></td>
+                    <td><span class="status-code error">404</span></td>
+                    <td><span class="latency">12ms</span></td>
+                    <td><span class="timestamp">Jan 22, 2026 15:25:44</span></td>
+                  </tr>
+                  <tr class="log-detail-row"><td colspan="5"><div class="log-detail">{
+  "request": { "method": "DELETE", "url": "/api/v1/employees/emp_099" },
+  "response": { "status": 404, "body": { "error": "Employee not found" } }
+}</div></td></tr>
+                </tbody>
+              </table>
+              <div class="pagination">
+                <button class="page-btn"><i data-lucide="chevron-left" style="width: 16px; height: 16px;"></i></button>
+                <button class="page-btn active">1</button>
+                <button class="page-btn">2</button>
+                <button class="page-btn">3</button>
+                <button class="page-btn">...</button>
+                <button class="page-btn">25</button>
+                <button class="page-btn"><i data-lucide="chevron-right" style="width: 16px; height: 16px;"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+    function toggleLogDetail(row) {
+      const detailRow = row.nextElementSibling;
+      if (detailRow && detailRow.classList.contains('log-detail-row')) {
+        const detail = detailRow.querySelector('.log-detail');
+        detail.classList.toggle('show');
+      }
+    }
+  
+    function toggleSubmenu(button) {
+      const submenu = button.nextElementSibling;
+      const chevron = button.querySelector('.nav-item-chevron');
+      if (submenu && submenu.classList.contains('nav-submenu')) {
+        submenu.classList.toggle('show');
+        chevron.classList.toggle('open');
+      }
+    }
+    function toggleSidebar() {
+      const sidebar = document.querySelector('.sidebar');
+      sidebar.classList.toggle('collapsed');
+      localStorage.setItem('sidebar-collapsed', sidebar.classList.contains('collapsed'));
+    }
+
+    // Restore sidebar state
+    if (localStorage.getItem('sidebar-collapsed') === 'true') {
+      document.querySelector('.sidebar').classList.add('collapsed');
+    }
+  </script>
+</body>
+</html>
+

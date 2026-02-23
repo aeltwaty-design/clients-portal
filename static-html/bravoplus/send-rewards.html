@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Theme Loader -->
+  <script>(function(){if(localStorage.getItem("walaplus-theme")==="aramco"){document.documentElement.classList.add("aramco-theme");}})();</script>
+  <title>Send Rewards - Bravo Plus - WalaPlus Client Portal</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Shared Styles -->
+  <link rel="stylesheet" href="../styles.css">
+  
+  <style>
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+
+    .page-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--color-neutral-900);
+    }
+
+    .page-subtitle {
+      color: var(--color-neutral-500);
+      margin-top: 0.25rem;
+    }
+
+    .reward-methods-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .reward-method-card {
+      background: white;
+      border: 2px solid var(--color-neutral-200);
+      border-radius: var(--radius-xl);
+      padding: 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .reward-method-card:hover {
+      border-color: var(--color-primary-300);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .reward-method-card.selected {
+      border-color: var(--color-primary-500);
+      background-color: var(--color-primary-50);
+    }
+
+    .reward-method-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: var(--radius-xl);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+    }
+
+    .reward-method-icon.link {
+      background-color: var(--color-primary-100);
+      color: var(--color-primary-600);
+    }
+
+    .reward-method-icon.code {
+      background-color: #F3E8FF;
+      color: #7C3AED;
+    }
+
+    .reward-method-icon.bulk {
+      background-color: #D1FAE5;
+      color: #059669;
+    }
+
+    .reward-method-title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--color-neutral-900);
+      margin-bottom: 0.5rem;
+    }
+
+    .reward-method-desc {
+      font-size: 0.875rem;
+      color: var(--color-neutral-500);
+      line-height: 1.5;
+    }
+
+    .form-section {
+      background: white;
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-section-title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--color-neutral-900);
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .form-section-title .step-number {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-full);
+      background-color: var(--color-primary-500);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group.full-width {
+      grid-column: span 2;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-neutral-700);
+      margin-bottom: 0.5rem;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--color-neutral-300);
+      border-radius: var(--radius-lg);
+      font-size: 0.875rem;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--color-primary-500);
+      box-shadow: 0 0 0 3px var(--color-primary-100);
+    }
+
+    .form-input::placeholder {
+      color: var(--color-neutral-400);
+    }
+
+    .form-textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .form-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      padding-right: 2.5rem;
+    }
+
+    .amount-input-wrapper {
+      position: relative;
+    }
+
+    .amount-input-wrapper .currency {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--color-neutral-500);
+      font-weight: 500;
+    }
+
+    .amount-input-wrapper .form-input {
+      padding-left: 3.5rem;
+    }
+
+    .quick-amounts {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .quick-amount-btn {
+      padding: 0.5rem 1rem;
+      border: 1px solid var(--color-neutral-300);
+      border-radius: var(--radius-md);
+      background: white;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .quick-amount-btn:hover {
+      border-color: var(--color-primary-400);
+      background-color: var(--color-primary-50);
+    }
+
+    .quick-amount-btn.selected {
+      border-color: var(--color-primary-500);
+      background-color: var(--color-primary-100);
+      color: var(--color-primary-700);
+    }
+
+    .reward-summary {
+      background: var(--color-neutral-50);
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+    }
+
+    .summary-title {
+      font-weight: 600;
+      color: var(--color-neutral-900);
+      margin-bottom: 1rem;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.5rem 0;
+      font-size: 0.875rem;
+    }
+
+    .summary-row.total {
+      border-top: 1px solid var(--color-neutral-300);
+      margin-top: 0.5rem;
+      padding-top: 1rem;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .summary-label {
+      color: var(--color-neutral-600);
+    }
+
+    .summary-value {
+      color: var(--color-neutral-900);
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="../homepage.html">
+          <img src="https://cdn.prod.website-files.com/66316e2cfd2846d153e9c240/66586522e35f85e6bb5dbd8d_logow12.png" alt="WalaPlus" class="sidebar-logo">
+        </a>
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+          <i data-lucide="chevron-left" style="width: 20px; height: 20px;"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <!-- Home -->
+        <a href="../homepage.html" class="nav-item">
+          <i data-lucide="home" class="nav-item-icon"></i>
+          <span class="nav-item-label">Dashboard</span>
+        </a>
+
+        <!-- Users -->
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="users" class="nav-item-icon"></i>
+            <span class="nav-item-label">Users</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="../users/employees.html" class="nav-submenu-item">Employees</a>
+            <a href="../users/family-accounts.html" class="nav-submenu-item">Family Accounts</a>
+            <a href="../users/invitations.html" class="nav-submenu-item">Invitations</a>
+          </div>
+        </div>
+
+        <!-- Departments -->
+        <a href="../departments.html" class="nav-item">
+          <i data-lucide="building-2" class="nav-item-icon"></i>
+          <span class="nav-item-label">Departments</span>
+        </a>
+
+
+        <!-- Company Offers -->
+        <a href="../Company Special Offers/offers.html" class="nav-item">
+          <i data-lucide="tag" class="nav-item-icon"></i>
+          <span class="nav-item-label">Company Offers</span>
+        </a>
+
+        <!-- Points & Rewards -->
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="coins" class="nav-item-icon"></i>
+            <span class="nav-item-label">Points & Rewards</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="../grant-points.html" class="nav-submenu-item">Grant Points</a>
+            <a href="../charge-points.html" class="nav-submenu-item">Charge Points</a>
+            <a href="../wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="../rewards.html" class="nav-submenu-item">Rewards</a>
+            <a href="../reward-requests.html" class="nav-submenu-item">Reward Requests</a>
+            <a href="../points-history.html" class="nav-submenu-item">Points History</a>
+          </div>
+        </div>
+
+        <!-- Reports -->
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="bar-chart-3" class="nav-item-icon"></i>
+            <span class="nav-item-label">Reports</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="../reports.html" class="nav-submenu-item">All Reports</a>
+            <a href="../reports/users.html" class="nav-submenu-item">Users</a>
+            <a href="../reports/engagement.html" class="nav-submenu-item">Engagement</a>
+            <a href="../reports/transactions.html" class="nav-submenu-item">Transactions</a>
+            <a href="../reports/points.html" class="nav-submenu-item">Points</a>
+            <a href="../reports/departments.html" class="nav-submenu-item">Departments</a>
+            <a href="../reports/offers.html" class="nav-submenu-item">Offers</a>
+          </div>
+        </div>
+
+        <!-- API Integration -->
+        <a href="../api-integration.html" class="nav-item">
+          <i data-lucide="plug" class="nav-item-icon"></i>
+          <span class="nav-item-label">API Integration</span>
+        </a>
+
+        <!-- Bravo Plus -->
+        <div class="nav-group open">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="gift" class="nav-item-icon"></i>
+            <span class="nav-item-label">Bravo Plus</span>
+            <span class="nav-item-badge">New</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron open"></i>
+          </button>
+          <div class="nav-submenu show">
+            <a href="dashboard.html" class="nav-submenu-item">Dashboard</a>
+            <a href="send-rewards.html" class="nav-submenu-item active">Send Rewards</a>
+            <a href="recipients.html" class="nav-submenu-item">Recipients</a>
+            <a href="wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="reports.html" class="nav-submenu-item">Reports</a>
+            <a href="integrations.html" class="nav-submenu-item">Integrations</a>
+            <a href="settings.html" class="nav-submenu-item">Settings</a>
+          </div>
+        </div>
+
+        <!-- Settings -->
+        <a href="../settings.html" class="nav-item">
+          <i data-lucide="settings" class="nav-item-icon"></i>
+          <span class="nav-item-label">Settings</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Header -->
+      <header class="header">
+        <div class="header-user">
+          <img src="https://companieslogo.com/img/orig/2222.SR-99009d53.png?t=1720244490" alt="Saudi Aramco" class="header-company-logo">
+          <div class="header-user-info">
+            <p class="header-user-greeting">Good evening, Mohammed Ahmed</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button class="header-lang-btn">
+            <span>English</span>
+            <i data-lucide="chevron-down" style="width: 16px; height: 16px;"></i>
+          </button>
+
+          <a href="../settings.html" class="header-icon-btn" title="Settings">
+            <i data-lucide="settings" style="width: 20px; height: 20px;"></i>
+          </a>
+
+          <a href="../notifications.html" class="header-icon-btn">
+            <i data-lucide="bell" style="width: 20px; height: 20px;"></i>
+            <span class="notification-badge">2</span>
+          </a>
+
+          <a href="../profile.html" class="header-avatar">
+            <div class="avatar-circle">
+              <i data-lucide="user" style="width: 16px; height: 16px;"></i>
+            </div>
+          </a>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <div class="page-container">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Send Rewards</h1>
+            <p class="page-subtitle">Choose a method to send rewards to your recipients</p>
+          </div>
+        </div>
+
+        <!-- Reward Methods -->
+        <div class="reward-methods-grid">
+          <div class="reward-method-card selected">
+            <div class="reward-method-icon link">
+              <i data-lucide="link" style="width: 32px; height: 32px;"></i>
+            </div>
+            <h3 class="reward-method-title">Link Rewards</h3>
+            <p class="reward-method-desc">Send a unique link that recipients can use to claim their reward</p>
+          </div>
+
+          <div class="reward-method-card">
+            <div class="reward-method-icon code">
+              <i data-lucide="qr-code" style="width: 32px; height: 32px;"></i>
+            </div>
+            <h3 class="reward-method-title">Code Rewards</h3>
+            <p class="reward-method-desc">Generate unique codes that can be redeemed for rewards</p>
+          </div>
+
+          <div class="reward-method-card">
+            <div class="reward-method-icon bulk">
+              <i data-lucide="users" style="width: 32px; height: 32px;"></i>
+            </div>
+            <h3 class="reward-method-title">Bulk Send</h3>
+            <p class="reward-method-desc">Upload a CSV file to send rewards to multiple recipients</p>
+          </div>
+        </div>
+
+        <!-- Form Section 1: Recipient -->
+        <div class="form-section">
+          <h3 class="form-section-title">
+            <span class="step-number">1</span>
+            Recipient Details
+          </h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Recipient Email *</label>
+              <input type="email" class="form-input" placeholder="Enter recipient email">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Recipient Name</label>
+              <input type="text" class="form-input" placeholder="Enter recipient name (optional)">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone Number</label>
+              <input type="tel" class="form-input" placeholder="+966 5XX XXX XXXX">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Department</label>
+              <select class="form-input form-select">
+                <option value="">Select department</option>
+                <option value="sales">Sales</option>
+                <option value="marketing">Marketing</option>
+                <option value="hr">Human Resources</option>
+                <option value="it">Information Technology</option>
+                <option value="finance">Finance</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form Section 2: Reward -->
+        <div class="form-section">
+          <h3 class="form-section-title">
+            <span class="step-number">2</span>
+            Reward Details
+          </h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Reward Amount *</label>
+              <div class="amount-input-wrapper">
+                <span class="currency">SAR</span>
+                <input type="number" class="form-input" placeholder="0.00">
+              </div>
+              <div class="quick-amounts">
+                <button class="quick-amount-btn">50</button>
+                <button class="quick-amount-btn selected">100</button>
+                <button class="quick-amount-btn">250</button>
+                <button class="quick-amount-btn">500</button>
+                <button class="quick-amount-btn">1000</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Reward Type</label>
+              <select class="form-input form-select">
+                <option value="gift-card">Gift Card</option>
+                <option value="voucher">Voucher</option>
+                <option value="cash">Cash Equivalent</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Occasion</label>
+              <select class="form-input form-select">
+                <option value="">Select occasion</option>
+                <option value="birthday">Birthday</option>
+                <option value="anniversary">Work Anniversary</option>
+                <option value="performance">Performance Bonus</option>
+                <option value="holiday">Holiday Gift</option>
+                <option value="recognition">Recognition</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Expiry Date</label>
+              <input type="date" class="form-input">
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label">Personal Message</label>
+              <textarea class="form-input form-textarea" placeholder="Add a personal message to the recipient..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary & Actions -->
+        <div style="display: grid; grid-template-columns: 1fr 300px; gap: 1.5rem; align-items: start;">
+          <div class="form-section" style="margin-bottom: 0;">
+            <h3 class="form-section-title">
+              <span class="step-number">3</span>
+              Review & Send
+            </h3>
+            <p style="color: var(--color-neutral-600); font-size: 0.875rem;">
+              Please review the reward details before sending. The recipient will receive an email with instructions to claim their reward.
+            </p>
+            <div class="form-actions">
+              <button class="btn-secondary" onclick="saveDraft()">Save as Draft</button>
+              <button class="btn-primary" onclick="sendReward()">
+                <i data-lucide="send" style="width: 18px; height: 18px;"></i>
+                Send Reward
+              </button>
+            </div>
+          </div>
+
+          <div class="reward-summary">
+            <h4 class="summary-title">Reward Summary</h4>
+            <div class="summary-row">
+              <span class="summary-label">Reward Amount</span>
+              <span class="summary-value">SAR 100.00</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label">Processing Fee</span>
+              <span class="summary-value">SAR 2.50</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label">VAT (15%)</span>
+              <span class="summary-value">SAR 0.38</span>
+            </div>
+            <div class="summary-row total">
+              <span class="summary-label">Total</span>
+              <span class="summary-value">SAR 102.88</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Initialize Lucide Icons -->
+  <script>
+    lucide.createIcons();
+
+    function toggleSubmenu(button) {
+      const submenu = button.nextElementSibling;
+      const chevron = button.querySelector('.nav-item-chevron');
+      
+      if (submenu && submenu.classList.contains('nav-submenu')) {
+        submenu.classList.toggle('show');
+        chevron.classList.toggle('open');
+      }
+    }
+    function toggleSidebar() {
+      const sidebar = document.querySelector('.sidebar');
+      sidebar.classList.toggle('collapsed');
+      localStorage.setItem('sidebar-collapsed', sidebar.classList.contains('collapsed'));
+    }
+
+    // Restore sidebar state
+    if (localStorage.getItem('sidebar-collapsed') === 'true') {
+      document.querySelector('.sidebar').classList.add('collapsed');
+    }
+    
+    function saveDraft() {
+      alert('Draft Saved!\n\nYour reward has been saved as a draft. You can continue editing it later.');
+    }
+    
+    function sendReward() {
+      alert('Success!\n\nReward of SAR 102.88 has been sent successfully.\n\nThe recipient will receive an email with instructions to claim their reward.');
+    }
+  </script>
+</body>
+</html>

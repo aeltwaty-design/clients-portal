@@ -1,0 +1,2192 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WalaPlus Client Portal - Bulk Send Invitations</title>
+  <script>(function(){if(localStorage.getItem("walaplus-theme")==="aramco"){document.documentElement.classList.add("aramco-theme");}})();</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+    .page-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--color-text-primary);
+    }
+    .page-subtitle {
+      font-size: 0.875rem;
+      color: var(--color-neutral-500);
+      margin-top: 0.25rem;
+    }
+    /* Step Indicator */
+    .step-indicator {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 2rem;
+      padding: 0 2rem;
+    }
+    .step-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      position: relative;
+      z-index: 1;
+    }
+    .step-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.875rem;
+      font-weight: 700;
+      border: 2px solid var(--color-neutral-300);
+      background: var(--color-base-white);
+      color: var(--color-neutral-400);
+      transition: all 0.3s;
+    }
+    .step-circle.active {
+      border-color: var(--color-primary-500);
+      background: var(--color-primary-500);
+      color: var(--color-base-white);
+    }
+    .step-circle.completed {
+      border-color: var(--color-primary-500);
+      background: var(--color-primary-500);
+      color: var(--color-base-white);
+    }
+    .step-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--color-neutral-400);
+      white-space: nowrap;
+    }
+    .step-label.active, .step-label.completed {
+      color: var(--color-text-primary);
+    }
+    .step-line {
+      flex: 1;
+      height: 3px;
+      background: var(--color-neutral-200);
+      min-width: 60px;
+      margin-bottom: 1.5rem;
+    }
+    .step-line.completed {
+      background: var(--color-primary-500);
+    }
+    .upload-zone {
+      border: 2px dashed var(--color-neutral-300);
+      border-radius: var(--radius-xl);
+      padding: 3rem 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: var(--color-neutral-50);
+    }
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--color-primary-400);
+      background: var(--color-primary-50);
+    }
+    .upload-zone-icon {
+      width: 72px;
+      height: 72px;
+      background: var(--color-primary-100);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+      color: var(--color-primary-500);
+    }
+    .upload-zone-title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      margin-bottom: 0.5rem;
+    }
+    .upload-zone-subtitle {
+      font-size: 0.875rem;
+      color: var(--color-neutral-500);
+      margin-bottom: 1.5rem;
+    }
+    .upload-zone-divider {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .upload-zone-divider-line {
+      flex: 1;
+      height: 1px;
+      background: var(--color-neutral-200);
+    }
+    .upload-zone-divider-text {
+      font-size: 0.875rem;
+      color: var(--color-neutral-400);
+    }
+    .upload-zone-formats {
+      font-size: 0.8125rem;
+      color: var(--color-neutral-400);
+    }
+    .template-section {
+      margin-top: 2rem;
+      padding: 1.5rem;
+      background: var(--color-neutral-50);
+      border-radius: var(--radius-xl);
+    }
+    .template-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .template-icon {
+      width: 48px;
+      height: 48px;
+      background: var(--color-success-100);
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-success-600);
+    }
+    .template-info {
+      flex: 1;
+    }
+    .template-title {
+      font-weight: 600;
+      color: var(--color-text-primary);
+    }
+    .template-subtitle {
+      font-size: 0.875rem;
+      color: var(--color-neutral-500);
+    }
+    .columns-preview {
+      margin-top: 1rem;
+      padding: 1rem;
+      background: var(--color-base-white);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--color-neutral-200);
+    }
+    .columns-preview-title {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--color-neutral-500);
+      margin-bottom: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .columns-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .column-tag {
+      padding: 0.375rem 0.75rem;
+      background: var(--color-neutral-100);
+      border-radius: var(--radius-full);
+      font-size: 0.8125rem;
+      color: var(--color-neutral-700);
+    }
+    .column-tag.required {
+      background: var(--color-primary-100);
+      color: var(--color-primary-700);
+    }
+    .column-tag.required::after {
+      content: '*';
+      margin-left: 0.25rem;
+    }
+    .import-settings {
+      margin-top: 2rem;
+    }
+    .settings-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .settings-title i {
+      color: var(--color-primary-500);
+    }
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+    @media (max-width: 768px) {
+      .settings-grid { grid-template-columns: 1fr; }
+    }
+    .setting-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem;
+      background: var(--color-neutral-50);
+      border-radius: var(--radius-lg);
+    }
+    .setting-info {
+      flex: 1;
+    }
+    .setting-title {
+      font-weight: 500;
+      color: var(--color-text-primary);
+      font-size: 0.875rem;
+    }
+    .setting-description {
+      font-size: 0.8125rem;
+      color: var(--color-neutral-500);
+    }
+    .toggle-switch {
+      position: relative;
+      width: 48px;
+      height: 26px;
+    }
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: var(--color-neutral-300);
+      border-radius: var(--radius-full);
+      transition: 0.3s;
+    }
+    .toggle-slider::before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: 0.3s;
+    }
+    .toggle-switch input:checked + .toggle-slider {
+      background: var(--color-primary-500);
+    }
+    .toggle-switch input:checked + .toggle-slider::before {
+      transform: translateX(22px);
+    }
+    .form-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--color-neutral-200);
+    }
+    /* File Preview State */
+    .file-preview {
+      display: none;
+      padding: 1.5rem;
+      background: var(--color-success-50);
+      border: 2px solid var(--color-success-300);
+      border-radius: var(--radius-xl);
+    }
+    .file-preview.show {
+      display: block;
+    }
+    .file-preview-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .file-preview-icon {
+      width: 56px;
+      height: 56px;
+      background: var(--color-success-100);
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-success-600);
+    }
+    .file-preview-info {
+      flex: 1;
+    }
+    .file-preview-name {
+      font-weight: 600;
+      color: var(--color-text-primary);
+    }
+    .file-preview-meta {
+      font-size: 0.875rem;
+      color: var(--color-neutral-500);
+    }
+    .file-preview-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .file-preview-stats {
+      display: flex;
+      gap: 2rem;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--color-success-200);
+    }
+    .file-stat {
+      text-align: center;
+    }
+    .file-stat-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--color-text-primary);
+    }
+    .file-stat-label {
+      font-size: 0.8125rem;
+      color: var(--color-neutral-500);
+    }
+
+    /* Form Elements */
+    .form-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-text-primary);
+      margin-bottom: 0.5rem;
+    }
+    .form-input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--color-neutral-300);
+      border-radius: var(--radius-lg);
+      font-size: 0.875rem;
+      font-family: inherit;
+      transition: all 0.2s ease;
+      background: var(--color-base-white);
+      box-sizing: border-box;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: var(--color-primary-500);
+      box-shadow: 0 0 0 3px var(--color-primary-100);
+    }
+    .form-helper {
+      font-size: 0.75rem;
+      color: var(--color-neutral-500);
+      margin-top: 0.25rem;
+    }
+    .expiry-field {
+      margin-top: 1.25rem;
+      max-width: 300px;
+    }
+
+    /* Notification Panel */
+    .notification-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .notification-card {
+      background: var(--color-base-white);
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+    }
+    .notification-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.25rem;
+      background: var(--color-neutral-50);
+      border-bottom: 1px solid var(--color-neutral-100);
+    }
+    .notification-card-header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .notification-card-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--color-primary-100);
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-primary-600);
+    }
+    .notification-card-title {
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--color-text-primary);
+    }
+    .notification-card-subtitle {
+      font-size: 0.75rem;
+      color: var(--color-neutral-500);
+    }
+    .notification-card-body {
+      padding: 1.25rem;
+      background: var(--color-neutral-50);
+    }
+    .notification-off-msg {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--color-neutral-400);
+      font-size: 0.875rem;
+    }
+    .notification-off-msg i {
+      display: block;
+      margin: 0 auto 0.75rem;
+    }
+
+    /* Language Toggle */
+    .lang-toggle {
+      display: flex;
+      background: var(--color-neutral-100);
+      border-radius: var(--radius-lg);
+      padding: 3px;
+      gap: 2px;
+    }
+    .lang-toggle-btn {
+      padding: 6px 16px;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-md);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--color-neutral-500);
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .lang-toggle-btn:hover {
+      color: var(--color-text-primary);
+    }
+    .lang-toggle-btn.active {
+      background: var(--color-base-white);
+      color: var(--color-primary-600);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    /* Rich Text Editor */
+    .rte-wrapper {
+      border: 1px solid var(--color-neutral-300);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: border-color 0.2s;
+      background: var(--color-base-white);
+    }
+    .rte-wrapper:focus-within {
+      border-color: var(--color-primary-500);
+      box-shadow: 0 0 0 3px var(--color-primary-100);
+    }
+    .rte-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 8px;
+      background: var(--color-neutral-50);
+      border-bottom: 1px solid var(--color-neutral-200);
+      flex-wrap: wrap;
+    }
+    .rte-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      color: var(--color-neutral-600);
+      transition: all 0.15s;
+    }
+    .rte-btn:hover {
+      background: var(--color-neutral-200);
+      color: var(--color-text-primary);
+    }
+    .rte-btn.active {
+      background: var(--color-primary-100);
+      color: var(--color-primary-600);
+    }
+    .rte-separator {
+      width: 1px;
+      height: 20px;
+      background: var(--color-neutral-200);
+      margin: 0 4px;
+    }
+    .rte-body {
+      min-height: 120px;
+      max-height: 250px;
+      overflow-y: auto;
+      padding: 0.75rem 1rem;
+      font-size: 0.875rem;
+      font-family: inherit;
+      line-height: 1.6;
+      color: var(--color-text-primary);
+      outline: none;
+    }
+    .rte-body:empty::before {
+      content: attr(data-placeholder);
+      color: var(--color-neutral-400);
+      pointer-events: none;
+    }
+    .rte-body a {
+      color: var(--color-primary-600);
+      text-decoration: underline;
+    }
+    .custom-msg-label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--color-neutral-600);
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    /* Email Preview */
+    .email-preview-content {
+      background: var(--color-base-white);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      text-align: center;
+    }
+    .email-preview-logo {
+      height: 40px;
+      margin-bottom: 1.5rem;
+    }
+    .email-preview-heading {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      margin-bottom: 0.75rem;
+    }
+    .email-preview-text {
+      font-size: 0.9375rem;
+      color: var(--color-neutral-600);
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+    .email-preview-btn {
+      display: inline-block;
+      padding: 0.75rem 2rem;
+      background: var(--color-primary-500);
+      color: white;
+      border-radius: var(--radius-lg);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    /* SMS Preview Phone Mockup */
+    .sms-preview-wrapper {
+      display: flex;
+      justify-content: center;
+      padding: 0.5rem 0;
+    }
+    .sms-phone-frame {
+      width: 340px;
+      background: var(--color-neutral-100);
+      border-radius: 28px;
+      padding: 12px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08), inset 0 0 0 2px var(--color-neutral-200);
+    }
+    .sms-phone-screen {
+      background: var(--color-base-white);
+      border-radius: 20px;
+      overflow: hidden;
+      min-height: 320px;
+      display: flex;
+      flex-direction: column;
+    }
+    .sms-phone-header {
+      background: var(--color-neutral-50);
+      border-bottom: 1px solid var(--color-neutral-200);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sms-phone-avatar {
+      width: 32px;
+      height: 32px;
+      background: var(--color-primary-100);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-primary-600);
+      flex-shrink: 0;
+    }
+    .sms-phone-sender {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--color-text-primary);
+    }
+    .sms-phone-number {
+      font-size: 0.6875rem;
+      color: var(--color-neutral-400);
+    }
+    .sms-chat-area {
+      flex: 1;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sms-bubble {
+      background: var(--color-neutral-100);
+      border-radius: 16px 16px 16px 4px;
+      padding: 10px 14px;
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      color: var(--color-text-primary);
+      max-width: 92%;
+      word-wrap: break-word;
+    }
+    .sms-bubble-link {
+      display: inline-block;
+      margin-top: 8px;
+      color: var(--color-primary-600);
+      font-weight: 500;
+      text-decoration: underline;
+      font-size: 0.8125rem;
+    }
+    .sms-bubble-time {
+      font-size: 0.625rem;
+      color: var(--color-neutral-400);
+      margin-top: 4px;
+      padding-left: 2px;
+    }
+    .custom-msg-area {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--color-neutral-300);
+      border-radius: var(--radius-lg);
+      font-size: 0.875rem;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 100px;
+      transition: border-color 0.2s;
+      background: var(--color-base-white);
+      box-sizing: border-box;
+    }
+    .custom-msg-area:focus {
+      outline: none;
+      border-color: var(--color-primary-500);
+      box-shadow: 0 0 0 3px var(--color-primary-100);
+    }
+    .configure-section {
+      display: none;
+    }
+
+    /* Review Section */
+    .review-section {
+      display: none;
+    }
+    .review-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .review-header h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--color-text-primary);
+      margin: 0 0 0.375rem;
+    }
+    .review-header p {
+      font-size: 0.875rem;
+      color: var(--color-neutral-500);
+      margin: 0;
+    }
+    .review-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    @media (max-width: 768px) {
+      .review-stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    .review-stat-card {
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-xl);
+      padding: 1.25rem;
+      text-align: center;
+    }
+    .review-stat-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--color-text-primary);
+      line-height: 1;
+      margin-bottom: 0.375rem;
+    }
+    .review-stat-label {
+      font-size: 0.8125rem;
+      color: var(--color-neutral-500);
+      font-weight: 500;
+    }
+    .review-stat-card.valid {
+      border-color: var(--color-primary-200);
+      background: var(--color-primary-50);
+    }
+    .review-stat-card.valid .review-stat-value {
+      color: var(--color-primary-600);
+    }
+    .review-stat-card.invalid {
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+    .review-stat-card.invalid .review-stat-value {
+      color: #dc2626;
+    }
+    .review-stat-card.existing {
+      border-color: #c7d2fe;
+      background: #eef2ff;
+    }
+    .review-stat-card.existing .review-stat-value {
+      color: #4f46e5;
+    }
+    .review-stat-card.duplicate {
+      border-color: #fed7aa;
+      background: #fff7ed;
+    }
+    .review-stat-card.duplicate .review-stat-value {
+      color: #ea580c;
+    }
+    .review-table-wrapper {
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+    }
+    .review-table-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 1.25rem;
+      border-bottom: 1px solid var(--color-neutral-200);
+      margin: 0;
+    }
+    .review-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .review-table th {
+      padding: 0.75rem 1.25rem;
+      text-align: left;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--color-neutral-500);
+      background: var(--color-neutral-50);
+      border-bottom: 1px solid var(--color-neutral-200);
+    }
+    .review-table td {
+      padding: 0.75rem 1.25rem;
+      font-size: 0.875rem;
+      color: var(--color-text-primary);
+      border-bottom: 1px solid var(--color-neutral-100);
+    }
+    .review-table tr:last-child td {
+      border-bottom: none;
+    }
+    .review-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .review-badge.valid {
+      background: var(--color-primary-50);
+      color: var(--color-primary-700);
+    }
+    .review-badge.invalid {
+      background: #fef2f2;
+      color: #dc2626;
+    }
+    .review-badge.existing {
+      background: #eef2ff;
+      color: #4f46e5;
+    }
+    .review-badge.duplicate {
+      background: #fff7ed;
+      color: #ea580c;
+    }
+    .review-summary-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem 1.25rem;
+      background: var(--color-primary-50);
+      border: 1px solid var(--color-primary-200);
+      border-radius: var(--radius-xl);
+      margin-bottom: 1.5rem;
+    }
+    .review-summary-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--color-primary-100);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-primary-600);
+      flex-shrink: 0;
+    }
+    .review-summary-text {
+      font-size: 0.875rem;
+      color: var(--color-text-primary);
+    }
+    .review-summary-text strong {
+      font-weight: 700;
+    }
+    .review-summary-text span {
+      display: block;
+      font-size: 0.8125rem;
+      color: var(--color-neutral-500);
+      margin-top: 2px;
+    }
+    .review-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--color-neutral-200);
+    }
+    .review-footer-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.625rem 1rem;
+      border: 1px solid var(--color-neutral-300);
+      background: var(--color-base-white);
+      border-radius: var(--radius-lg);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-text-primary);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+      font-family: inherit;
+    }
+    .btn-back:hover {
+      background: var(--color-neutral-50);
+      border-color: var(--color-neutral-400);
+    }
+    .review-details {
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      margin-bottom: 2rem;
+    }
+    .review-details-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 1.25rem;
+      border-bottom: 1px solid var(--color-neutral-200);
+      margin: 0;
+    }
+    .review-details-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+    }
+    .review-detail-item {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--color-neutral-100);
+      border-right: 1px solid var(--color-neutral-100);
+    }
+    .review-detail-item:nth-child(2n) {
+      border-right: none;
+    }
+    .review-detail-item:nth-last-child(-n+2) {
+      border-bottom: none;
+    }
+    .review-detail-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--color-neutral-500);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 0.375rem;
+    }
+    .review-detail-value {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+    }
+    .review-on {
+      color: var(--color-primary-600);
+    }
+    .review-off {
+      color: var(--color-neutral-400);
+    }
+
+    /* Success Modal */
+    .success-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    .success-modal-overlay.open {
+      display: flex;
+    }
+    .success-modal {
+      background: var(--color-base-white);
+      border-radius: var(--radius-xl, 12px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+      width: 100%;
+      max-width: 420px;
+      overflow: hidden;
+      text-align: center;
+    }
+    .success-modal-close {
+      display: flex;
+      justify-content: flex-start;
+      padding: 1rem 1.25rem 0;
+    }
+    .success-modal-close button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--color-neutral-400);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      border-radius: var(--radius-md);
+      transition: all 0.2s;
+    }
+    .success-modal-close button:hover {
+      color: var(--color-text-primary);
+      background: var(--color-neutral-100);
+    }
+    .success-modal-body {
+      padding: 0.5rem 2rem 2rem;
+    }
+    .success-modal-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--color-primary-100, #d1fae5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.25rem;
+    }
+    .success-modal-icon i {
+      color: var(--color-primary-500);
+    }
+    .success-modal-body h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--color-text-primary);
+      margin: 0 0 0.5rem;
+    }
+    .success-modal-body p {
+      font-size: 0.875rem;
+      color: var(--color-neutral-500);
+      margin: 0 0 1.5rem;
+    }
+    .success-modal-ok {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.625rem 2.5rem;
+      background: var(--color-primary-500);
+      color: white;
+      border: none;
+      border-radius: var(--radius-lg);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s;
+    }
+    .success-modal-ok:hover {
+      background: var(--color-primary-600);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="../homepage.html">
+          <img src="https://cdn.prod.website-files.com/66316e2cfd2846d153e9c240/66586522e35f85e6bb5dbd8d_logow12.png" alt="WalaPlus" class="sidebar-logo">
+        </a>
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+          <i data-lucide="chevron-left" style="width: 20px; height: 20px;"></i>
+        </button>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="../homepage.html" class="nav-item" data-tooltip="Dashboard">
+          <i data-lucide="home" class="nav-item-icon"></i>
+          <span class="nav-item-label">Dashboard</span>
+        </a>
+        <div class="nav-group">
+          <button class="nav-item active" data-tooltip="Users" onclick="toggleSubmenu(this)">
+            <i data-lucide="users" class="nav-item-icon"></i>
+            <span class="nav-item-label">Users</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu show">
+            <a href="employees.html" class="nav-submenu-item">Employees</a>
+            <a href="family-accounts.html" class="nav-submenu-item">Family Accounts</a>
+            <a href="invitations.html" class="nav-submenu-item active">Invitations</a>
+          </div>
+        </div>
+        <a href="../departments.html" class="nav-item" data-tooltip="Departments">
+          <i data-lucide="building-2" class="nav-item-icon"></i>
+          <span class="nav-item-label">Departments</span>
+        </a>
+        <a href="../Company Special Offers/offers.html" class="nav-item" data-tooltip="Company Offers">
+          <i data-lucide="tag" class="nav-item-icon"></i>
+          <span class="nav-item-label">Company Offers</span>
+        </a>
+        <div class="nav-group">
+          <button class="nav-item" data-tooltip="Points &amp; Rewards" onclick="toggleSubmenu(this)">
+            <i data-lucide="coins" class="nav-item-icon"></i>
+            <span class="nav-item-label">Points &amp; Rewards</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="../grant-points.html" class="nav-submenu-item">Grant Points</a>
+            <a href="../charge-points.html" class="nav-submenu-item">Charge Points</a>
+            <a href="../wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="../rewards.html" class="nav-submenu-item">Rewards</a>
+            <a href="../reward-requests.html" class="nav-submenu-item">Reward Requests</a>
+            <a href="../points-history.html" class="nav-submenu-item">Points History</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button class="nav-item" data-tooltip="Reports" onclick="toggleSubmenu(this)">
+            <i data-lucide="bar-chart-3" class="nav-item-icon"></i>
+            <span class="nav-item-label">Reports</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="../reports.html" class="nav-submenu-item">All Reports</a>
+            <a href="../reports/users.html" class="nav-submenu-item">Users</a>
+            <a href="../reports/engagement.html" class="nav-submenu-item">Engagement</a>
+            <a href="../reports/transactions.html" class="nav-submenu-item">Transactions</a>
+            <a href="../reports/points.html" class="nav-submenu-item">Points</a>
+            <a href="../reports/departments.html" class="nav-submenu-item">Departments</a>
+            <a href="../reports/offers.html" class="nav-submenu-item">Offers</a>
+          </div>
+        </div>
+        <a href="../api-integration.html" class="nav-item" data-tooltip="API Integration">
+          <i data-lucide="plug" class="nav-item-icon"></i>
+          <span class="nav-item-label">API Integration</span>
+        </a>
+        <div class="nav-group">
+          <button class="nav-item" data-tooltip="Bravo Plus" onclick="toggleSubmenu(this)">
+            <i data-lucide="gift" class="nav-item-icon"></i>
+            <span class="nav-item-label">Bravo Plus</span>
+            <span class="nav-item-badge">New</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="../bravoplus/dashboard.html" class="nav-submenu-item">Dashboard</a>
+            <a href="../bravoplus/send-rewards.html" class="nav-submenu-item">Send Rewards</a>
+            <a href="../bravoplus/recipients.html" class="nav-submenu-item">Recipients</a>
+            <a href="../bravoplus/wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="../bravoplus/reports.html" class="nav-submenu-item">Reports</a>
+            <a href="../bravoplus/integrations.html" class="nav-submenu-item">Integrations</a>
+            <a href="../bravoplus/settings.html" class="nav-submenu-item">Settings</a>
+          </div>
+        </div>
+        <a href="../settings.html" class="nav-item" data-tooltip="Settings">
+          <i data-lucide="settings" class="nav-item-icon"></i>
+          <span class="nav-item-label">Settings</span>
+        </a>
+      </nav>
+    </aside>
+
+    <div class="main-content">
+      <header class="header">
+        <div class="header-user">
+          <img src="https://companieslogo.com/img/orig/2222.SR-99009d53.png?t=1720244490" alt="Saudi Aramco" class="header-company-logo">
+          <p class="header-user-greeting">Good evening, Mohammed Ahmed</p>
+        </div>
+        <div class="header-actions">
+          <a href="../notifications.html" class="header-icon-btn">
+            <i data-lucide="bell" style="width: 20px; height: 20px;"></i>
+            <span class="notification-badge">2</span>
+          </a>
+          <a href="../profile.html" class="header-avatar">
+            <div class="avatar-circle"><i data-lucide="user" style="width: 16px; height: 16px;"></i></div>
+          </a>
+        </div>
+      </header>
+
+      <div class="page-container">
+        <nav class="breadcrumb">
+          <a href="../homepage.html" class="breadcrumb-item">Dashboard</a>
+          <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+          <a href="invitations.html" class="breadcrumb-item">Invitations</a>
+          <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+          <span class="breadcrumb-item active">Bulk Send</span>
+        </nav>
+
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Bulk Send Invitations</h1>
+            <p class="page-subtitle">Bulk send invitations from a CSV file</p>
+          </div>
+        </div>
+
+        <!-- Step Indicator -->
+        <div class="step-indicator" id="stepIndicator">
+          <div class="step-item">
+            <div class="step-circle active" id="stepCircle1">1</div>
+            <div class="step-label active" id="stepLabel1">Upload File</div>
+          </div>
+          <div class="step-line" id="stepLine1"></div>
+          <div class="step-item">
+            <div class="step-circle" id="stepCircle2">2</div>
+            <div class="step-label" id="stepLabel2">Configure</div>
+          </div>
+          <div class="step-line" id="stepLine2"></div>
+          <div class="step-item">
+            <div class="step-circle" id="stepCircle3">3</div>
+            <div class="step-label" id="stepLabel3">Review & Send</div>
+          </div>
+        </div>
+
+        <!-- Step 1: Upload & Configure -->
+        <div id="step1Section">
+        <div class="card">
+          <!-- Upload Zone -->
+          <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+            <div class="upload-zone-icon">
+              <i data-lucide="upload-cloud" style="width: 36px; height: 36px;"></i>
+            </div>
+            <h3 class="upload-zone-title">Drag and drop your file here</h3>
+            <p class="upload-zone-subtitle">or click to browse from your computer</p>
+            <div class="upload-zone-divider">
+              <span class="upload-zone-divider-line"></span>
+              <span class="upload-zone-divider-text">or</span>
+              <span class="upload-zone-divider-line"></span>
+            </div>
+            <button type="button" class="btn-primary" onclick="event.stopPropagation(); document.getElementById('fileInput').click()">
+              <i data-lucide="folder-open" style="width: 16px; height: 16px;"></i>
+              Select File
+            </button>
+            <p class="upload-zone-formats">Supported format: CSV only (max 3MB)</p>
+            <input type="file" id="fileInput" accept=".csv" hidden onchange="handleFileSelect(this)">
+          </div>
+
+          <!-- File Preview (Hidden by default) -->
+          <div class="file-preview" id="filePreview">
+            <div class="file-preview-header">
+              <div class="file-preview-icon">
+                <i data-lucide="file-spreadsheet" style="width: 28px; height: 28px;"></i>
+              </div>
+              <div class="file-preview-info">
+                <div class="file-preview-name" id="fileName">employees_list.xlsx</div>
+                <div class="file-preview-meta" id="fileMeta">256 KB • Uploaded just now</div>
+              </div>
+              <div class="file-preview-actions">
+                <button class="btn-secondary" onclick="removeFile()">
+                  <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+                  Remove
+                </button>
+              </div>
+            </div>
+            <div class="file-preview-stats">
+              <div class="file-stat">
+                <div class="file-stat-value" id="totalRows">156</div>
+                <div class="file-stat-label">Total Rows</div>
+              </div>
+              <div class="file-stat">
+                <div class="file-stat-value" id="validRows">152</div>
+                <div class="file-stat-label">Valid Records</div>
+              </div>
+              <div class="file-stat">
+                <div class="file-stat-value" id="errorRows">4</div>
+                <div class="file-stat-label">Errors Found</div>
+              </div>
+              <div class="file-stat">
+                <div class="file-stat-value" id="duplicateRows">2</div>
+                <div class="file-stat-label">Duplicates</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Template Download -->
+          <div class="template-section">
+            <div class="template-header">
+              <div class="template-icon">
+                <i data-lucide="file-down" style="width: 24px; height: 24px;"></i>
+              </div>
+              <div class="template-info">
+                <div class="template-title">Download Template</div>
+                <div class="template-subtitle">Use our template for best results</div>
+              </div>
+              <button class="btn-secondary" onclick="downloadTemplate()">
+                <i data-lucide="download" style="width: 16px; height: 16px;"></i>
+                Download Template
+              </button>
+            </div>
+            <div class="columns-preview">
+              <div class="columns-preview-title">Required & Optional Columns</div>
+              <div class="columns-list">
+                <span class="column-tag required">Email or Phone</span>
+                <span class="column-tag">Department</span>
+                <span class="column-tag">Welcome Points</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-footer">
+            <a href="invitations.html" class="btn-secondary">Cancel</a>
+            <button type="button" class="btn-secondary" onclick="skipWithSampleData()" style="border: 1px dashed var(--color-neutral-400); color: var(--color-neutral-500);">
+              <i data-lucide="fast-forward" style="width: 16px; height: 16px;"></i>
+              Skip (Use Sample Data)
+            </button>
+            <button type="button" class="btn-primary" id="importBtn" disabled onclick="goToStep2()">
+              <i data-lucide="arrow-right" style="width: 16px; height: 16px;"></i>
+              Next
+            </button>
+          </div>
+        </div>
+        </div><!-- end step1Section -->
+
+        <!-- Step 2: Configure -->
+        <div id="step2Section" class="configure-section">
+          <div class="card">
+            <!-- Import Settings -->
+            <div class="import-settings">
+              <h3 class="settings-title">
+                <i data-lucide="settings" style="width: 18px; height: 18px;"></i>
+                Import Settings
+              </h3>
+              <div class="settings-grid">
+                <div class="setting-card">
+                  <div class="setting-info">
+                    <div class="setting-title">Auto-Create Departments</div>
+                    <div class="setting-description">Create new departments if they don't exist</div>
+                  </div>
+                  <label class="toggle-switch">
+                    <input type="checkbox">
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+                <div class="setting-card">
+                  <div class="setting-info">
+                    <div class="setting-title">Send Reminder</div>
+                    <div class="setting-description">Send reminder if invitation not accepted in 3 days</div>
+                  </div>
+                  <label class="toggle-switch">
+                    <input type="checkbox" id="toggleReminder" checked>
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="expiry-field">
+                <label class="form-label">Expiry Date</label>
+                <input type="date" class="form-input" id="expiryDateInput" onchange="updateExpiryPreview()">
+                <span class="form-helper">Leave empty for no expiry</span>
+              </div>
+            </div>
+
+            <!-- Notification Settings -->
+            <div class="import-settings">
+              <h3 class="settings-title">
+                <i data-lucide="bell" style="width: 18px; height: 18px;"></i>
+                Notification Settings
+              </h3>
+              <div class="notification-panel">
+                <!-- Send Notification -->
+                <div class="notification-card">
+                  <div class="notification-card-header">
+                    <div class="notification-card-header-left">
+                      <div class="notification-card-icon">
+                        <i data-lucide="bell" style="width: 18px; height: 18px;"></i>
+                      </div>
+                      <div>
+                        <div class="notification-card-title">Send Notification</div>
+                        <div class="notification-card-subtitle" id="notificationChannelLabel">Invitation will be sent via Email</div>
+                      </div>
+                    </div>
+                    <label class="toggle-switch">
+                      <input type="checkbox" id="toggleSendNotification" checked onchange="handleNotificationToggle()">
+                      <span class="toggle-slider"></span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Language Toggle -->
+                <div class="notification-card" id="languageCard">
+                  <div class="notification-card-header">
+                    <div class="notification-card-header-left">
+                      <div class="notification-card-icon">
+                        <i data-lucide="languages" style="width: 18px; height: 18px;"></i>
+                      </div>
+                      <div>
+                        <div class="notification-card-title">Language</div>
+                        <div class="notification-card-subtitle" id="languageLabel">Notification will be sent in English</div>
+                      </div>
+                    </div>
+                    <div class="lang-toggle">
+                      <button type="button" class="lang-toggle-btn active" id="langBtnEN" onclick="switchLanguage('en')">EN</button>
+                      <button type="button" class="lang-toggle-btn" id="langBtnAR" onclick="switchLanguage('ar')">AR</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Customize Message -->
+                <div class="notification-card" id="customizeCard">
+                  <div class="notification-card-header">
+                    <div class="notification-card-header-left">
+                      <div class="notification-card-icon">
+                        <i data-lucide="pencil" style="width: 18px; height: 18px;"></i>
+                      </div>
+                      <div>
+                        <div class="notification-card-title">Customize Message</div>
+                        <div class="notification-card-subtitle">Use a custom message instead of the standard template</div>
+                      </div>
+                    </div>
+                    <label class="toggle-switch">
+                      <input type="checkbox" id="toggleCustomize" onchange="handleCustomizeToggle()">
+                      <span class="toggle-slider"></span>
+                    </label>
+                  </div>
+                  <div class="notification-card-body" id="customMessageBody" style="display: none;">
+                    <label class="custom-msg-label">Custom Message</label>
+                    <!-- Rich Text Editor (for Email) -->
+                    <div class="rte-wrapper" id="rteEditor">
+                      <div class="rte-toolbar">
+                        <button type="button" class="rte-btn" onclick="rteCommand('bold')" title="Bold">
+                          <i data-lucide="bold" style="width: 15px; height: 15px;"></i>
+                        </button>
+                        <button type="button" class="rte-btn" onclick="rteCommand('italic')" title="Italic">
+                          <i data-lucide="italic" style="width: 15px; height: 15px;"></i>
+                        </button>
+                        <button type="button" class="rte-btn" onclick="rteCommand('underline')" title="Underline">
+                          <i data-lucide="underline" style="width: 15px; height: 15px;"></i>
+                        </button>
+                        <div class="rte-separator"></div>
+                        <button type="button" class="rte-btn" onclick="rteCommand('insertUnorderedList')" title="Bullet List">
+                          <i data-lucide="list" style="width: 15px; height: 15px;"></i>
+                        </button>
+                        <button type="button" class="rte-btn" onclick="rteCommand('insertOrderedList')" title="Numbered List">
+                          <i data-lucide="list-ordered" style="width: 15px; height: 15px;"></i>
+                        </button>
+                        <div class="rte-separator"></div>
+                        <button type="button" class="rte-btn" onclick="rteInsertLink()" title="Insert Link">
+                          <i data-lucide="link" style="width: 15px; height: 15px;"></i>
+                        </button>
+                        <button type="button" class="rte-btn" onclick="rteCommand('removeFormat')" title="Clear Formatting">
+                          <i data-lucide="eraser" style="width: 15px; height: 15px;"></i>
+                        </button>
+                      </div>
+                      <div class="rte-body" id="rteBody" contenteditable="true" data-placeholder="Write a custom message for the invitation email..." oninput="updatePreviewText()"></div>
+                    </div>
+                    <!-- Plain Textarea (for SMS) -->
+                    <textarea class="custom-msg-area" id="smsTextarea" style="display: none;" placeholder="Write a plain text message for the SMS invitation..." oninput="updatePreviewText()"></textarea>
+                  </div>
+                </div>
+
+                <!-- Preview Card -->
+                <div class="notification-card" id="previewCard">
+                  <div class="notification-card-header">
+                    <div class="notification-card-header-left">
+                      <div class="notification-card-icon">
+                        <i data-lucide="eye" style="width: 18px; height: 18px;"></i>
+                      </div>
+                      <div>
+                        <div class="notification-card-title" id="previewTitle">Email Preview</div>
+                        <div class="notification-card-subtitle" id="previewSubtitle">How the invitation will look</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Email Preview Body -->
+                  <div class="notification-card-body" id="emailPreviewBody">
+                    <div class="email-preview-content">
+                      <img src="https://cdn.prod.website-files.com/66316e2cfd2846d153e9c240/66586522e35f85e6bb5dbd8d_logow12.png" alt="WalaPlus" class="email-preview-logo">
+                      <h2 class="email-preview-heading" id="emailPreviewHeading">You're Invited!</h2>
+                      <p class="email-preview-text" id="emailPreviewText">
+                        <strong>Saudi Aramco</strong> has invited you to join WalaPlus, the employee rewards platform.
+                        Start earning points and enjoying exclusive benefits today!
+                      </p>
+                      <p id="emailExpiryText" style="display: none; font-size: 0.8125rem; color: var(--color-neutral-400); margin-top: 1rem;"></p>
+                      <a href="#" class="email-preview-btn" id="emailPreviewBtn">Accept Invitation</a>
+                    </div>
+                  </div>
+
+                  <!-- SMS Preview Body -->
+                  <div class="notification-card-body" id="smsPreviewBody" style="display: none;">
+                    <div class="sms-preview-wrapper">
+                      <div class="sms-phone-frame">
+                        <div class="sms-phone-screen">
+                          <div class="sms-phone-header">
+                            <div class="sms-phone-avatar">
+                              <i data-lucide="building-2" style="width: 16px; height: 16px;"></i>
+                            </div>
+                            <div>
+                              <div class="sms-phone-sender">WalaPlus</div>
+                              <div class="sms-phone-number">Short Code</div>
+                            </div>
+                          </div>
+                          <div class="sms-chat-area">
+                            <div class="sms-bubble">
+                              <span id="smsBubbleMsg">Saudi Aramco has invited you to join WalaPlus! Accept your invitation and start earning rewards.</span>
+                              <span id="smsExpiryText" style="display: none;"></span>
+                              <br>
+                              <a href="#" class="sms-bubble-link">Download the app: walaplus.com/app</a>
+                            </div>
+                            <div class="sms-bubble-time">Just now</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Shown when notification is OFF -->
+                  <div class="notification-off-msg" id="previewOffMsg" style="display: none;">
+                    <i data-lucide="bell-off" style="width: 32px; height: 32px;"></i>
+                    No notification will be sent.<br>Employees will be added silently.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-footer" style="justify-content: space-between;">
+              <button type="button" class="btn-back" onclick="goBackToStep1()">
+                <i data-lucide="chevron-left" style="width: 16px; height: 16px;"></i>
+                Back
+              </button>
+              <div style="display: flex; gap: 0.75rem;">
+                <a href="invitations.html" class="btn-secondary">Cancel</a>
+                <button type="button" class="btn-primary" onclick="goToStep3()">
+                  <i data-lucide="arrow-right" style="width: 16px; height: 16px;"></i>
+                  Review & Send
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Review & Send -->
+        <div id="step3Section" class="review-section">
+          <div class="card" style="max-width: 900px; margin: 0 auto;">
+            <div class="review-header">
+              <h2>Review & Send Invitations</h2>
+              <p>Review the imported data before sending invitations</p>
+            </div>
+
+            <div class="review-stats">
+              <div class="review-stat-card valid">
+                <div class="review-stat-value" id="reviewValidCount">0</div>
+                <div class="review-stat-label">Valid</div>
+              </div>
+              <div class="review-stat-card invalid">
+                <div class="review-stat-value" id="reviewInvalidCount">0</div>
+                <div class="review-stat-label">Invalid</div>
+              </div>
+              <div class="review-stat-card existing">
+                <div class="review-stat-value" id="reviewExistingCount">0</div>
+                <div class="review-stat-label">Already Registered</div>
+              </div>
+              <div class="review-stat-card duplicate">
+                <div class="review-stat-value" id="reviewDuplicateCount">0</div>
+                <div class="review-stat-label">Duplicates</div>
+              </div>
+            </div>
+
+            <!-- Import Settings Summary -->
+            <div class="review-details">
+              <h3 class="review-details-title">Import Settings</h3>
+              <div class="review-details-grid">
+                <div class="review-detail-item">
+                  <div class="review-detail-label">Source File</div>
+                  <div class="review-detail-value" id="reviewFileName">—</div>
+                </div>
+                <div class="review-detail-item">
+                  <div class="review-detail-label">Total Records</div>
+                  <div class="review-detail-value" id="reviewTotalRecords">—</div>
+                </div>
+                <div class="review-detail-item">
+                  <div class="review-detail-label">Expiry Date</div>
+                  <div class="review-detail-value" id="reviewExpiry">—</div>
+                </div>
+                <div class="review-detail-item">
+                  <div class="review-detail-label">Send Reminder</div>
+                  <div class="review-detail-value" id="reviewReminder">—</div>
+                </div>
+                <div class="review-detail-item">
+                  <div class="review-detail-label">Auto-Create Departments</div>
+                  <div class="review-detail-value" id="reviewAutoCreate">—</div>
+                </div>
+                <div class="review-detail-item">
+                  <div class="review-detail-label">Notification</div>
+                  <div class="review-detail-value" id="reviewNotification">—</div>
+                </div>
+                <div class="review-detail-item">
+                  <div class="review-detail-label">Language</div>
+                  <div class="review-detail-value" id="reviewLanguage">—</div>
+                </div>
+                <div class="review-detail-item">
+                  <div class="review-detail-label">Custom Message</div>
+                  <div class="review-detail-value" id="reviewCustomMsg">—</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="review-table-wrapper">
+              <h3 class="review-table-title">Invitee Preview</h3>
+              <table class="review-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="reviewTableBody">
+                </tbody>
+              </table>
+            </div>
+
+            <div class="review-summary-bar" id="reviewSummaryBar">
+              <div class="review-summary-icon">
+                <i data-lucide="check-circle" style="width: 20px; height: 20px;"></i>
+              </div>
+              <div class="review-summary-text">
+                <strong id="reviewSummaryMain">0 invitations will be sent</strong>
+                <span id="reviewSummaryDetail"></span>
+              </div>
+            </div>
+
+            <div class="review-footer">
+              <button type="button" class="btn-back" onclick="goBackToStep2()">
+                <i data-lucide="chevron-left" style="width: 16px; height: 16px;"></i>
+                Back
+              </button>
+              <div class="review-footer-right">
+                <a href="invitations.html" class="btn-secondary">Cancel</a>
+                <button type="button" class="btn-primary" onclick="confirmSendInvitations()">
+                  <i data-lucide="send" style="width: 16px; height: 16px;"></i>
+                  Send Invitations (<span id="reviewSendCount">0</span>)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div class="success-modal-overlay" id="successModalOverlay">
+    <div class="success-modal">
+      <div class="success-modal-close">
+        <button onclick="closeSuccessModal()">
+          <i data-lucide="x" style="width: 18px; height: 18px;"></i>
+        </button>
+      </div>
+      <div class="success-modal-body">
+        <div class="success-modal-icon">
+          <i data-lucide="check-circle" style="width: 32px; height: 32px;"></i>
+        </div>
+        <h3>Invitations Sent Successfully!</h3>
+        <p id="successMessage">0 invitations sent to employees</p>
+        <button class="success-modal-ok" onclick="closeSuccessModal()">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    function toggleSubmenu(button) {
+      const submenu = button.nextElementSibling;
+      const chevron = button.querySelector('.nav-item-chevron');
+      if (submenu && submenu.classList.contains('nav-submenu')) {
+        submenu.classList.toggle('show');
+        chevron?.classList.toggle('open');
+      }
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.querySelector('.sidebar');
+      sidebar.classList.toggle('collapsed');
+      localStorage.setItem('sidebar-collapsed', sidebar.classList.contains('collapsed'));
+    }
+
+    // Restore sidebar state
+    if (localStorage.getItem('sidebar-collapsed') === 'true') {
+      document.querySelector('.sidebar').classList.add('collapsed');
+    }
+
+    // Detected notification method based on CSV content ('email' or 'phone')
+    var detectedMethod = 'email';
+
+    // Drag and drop
+    const uploadZone = document.getElementById('uploadZone');
+    
+    uploadZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadZone.classList.add('dragover');
+    });
+
+    uploadZone.addEventListener('dragleave', () => {
+      uploadZone.classList.remove('dragover');
+    });
+
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove('dragover');
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        // Validate CSV on drag-and-drop too
+        processFile(files[0]);
+      }
+    });
+
+    function handleFileSelect(input) {
+      if (input.files.length > 0) {
+        processFile(input.files[0]);
+      }
+    }
+
+    const MAX_FILE_SIZE = 3 * 1024 * 1024; // 3 MB
+
+    function processFile(file) {
+      // Only accept CSV files
+      if (!file.name.toLowerCase().endsWith('.csv')) {
+        alert('Only CSV files are accepted. Please upload a .csv file.');
+        document.getElementById('fileInput').value = '';
+        return;
+      }
+
+      // Check file size (max 3 MB)
+      if (file.size > MAX_FILE_SIZE) {
+        const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+        alert(`File size (${sizeMB} MB) exceeds the maximum allowed size of 3 MB. Please upload a smaller file.`);
+        document.getElementById('fileInput').value = '';
+        return;
+      }
+
+      // Detect notification method from CSV header row
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        var firstLine = e.target.result.split('\n')[0].toLowerCase();
+        if (firstLine.indexOf('phone') !== -1 && firstLine.indexOf('email') === -1) {
+          detectedMethod = 'phone';
+        } else {
+          detectedMethod = 'email';
+        }
+      };
+      reader.readAsText(file.slice(0, 1024)); // Read only the first 1KB for header detection
+
+      // Show file preview
+      document.getElementById('uploadZone').style.display = 'none';
+      document.getElementById('filePreview').classList.add('show');
+      document.getElementById('fileName').textContent = file.name;
+      
+      // Format file size nicely
+      let sizeText;
+      if (file.size < 1024) {
+        sizeText = file.size + ' B';
+      } else if (file.size < 1024 * 1024) {
+        sizeText = (file.size / 1024).toFixed(0) + ' KB';
+      } else {
+        sizeText = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+      }
+      document.getElementById('fileMeta').textContent = `${sizeText} • Uploaded just now`;
+      document.getElementById('importBtn').disabled = false;
+    }
+
+    function removeFile() {
+      document.getElementById('uploadZone').style.display = 'block';
+      document.getElementById('filePreview').classList.remove('show');
+      document.getElementById('fileInput').value = '';
+      document.getElementById('importBtn').disabled = true;
+    }
+
+    function downloadTemplate() {
+      alert('Template downloaded! Check your downloads folder.');
+    }
+
+    function skipWithSampleData() {
+      // Simulate a file upload with sample data for testing
+      detectedMethod = 'email'; // Default to email for sample data
+      document.getElementById('uploadZone').style.display = 'none';
+      document.getElementById('filePreview').classList.add('show');
+      document.getElementById('fileName').textContent = 'sample_employees.csv (Demo Data)';
+      document.getElementById('fileMeta').textContent = '12 KB • Sample data loaded';
+      document.getElementById('totalRows').textContent = '25';
+      document.getElementById('validRows').textContent = '23';
+      document.getElementById('errorRows').textContent = '1';
+      document.getElementById('duplicateRows').textContent = '1';
+      document.getElementById('importBtn').disabled = false;
+      lucide.createIcons();
+    }
+
+    function startImport() {
+      goToStep2();
+    }
+
+    // ── Notification Panel ──
+    var currentLang = 'en';
+    var defaultEmailMsg = '<strong>Saudi Aramco</strong> has invited you to join WalaPlus, the employee rewards platform. Start earning points and enjoying exclusive benefits today!';
+    var defaultSmsMsg = 'Saudi Aramco has invited you to join WalaPlus! Accept your invitation and start earning rewards.';
+
+    var previewTexts = {
+      en: {
+        heading: "You're Invited!",
+        email: '<strong>Saudi Aramco</strong> has invited you to join WalaPlus, the employee rewards platform. Start earning points and enjoying exclusive benefits today!',
+        sms: 'Saudi Aramco has invited you to join WalaPlus! Accept your invitation and start earning rewards.',
+        btn: 'Accept Invitation',
+        appLink: 'Download the app: walaplus.com/app'
+      },
+      ar: {
+        heading: '!أنت مدعو',
+        email: 'قامت <strong>أرامكو السعودية</strong> بدعوتك للانضمام إلى ولاء بلس، منصة مكافآت الموظفين. ابدأ بجمع النقاط والاستمتاع بالمزايا الحصرية اليوم!',
+        sms: 'أرامكو السعودية تدعوك للانضمام إلى ولاء بلس! اقبل الدعوة وابدأ بجمع المكافآت.',
+        btn: 'قبول الدعوة',
+        appLink: 'حمّل التطبيق: walaplus.com/app'
+      }
+    };
+
+    // Setup notification panel based on detected method (email or phone)
+    function setupNotificationForMethod() {
+      var isEmail = detectedMethod === 'email';
+
+      // Update channel labels
+      document.getElementById('notificationChannelLabel').textContent =
+        isEmail ? 'Invitation will be sent via Email' : 'Invitation will be sent via SMS';
+      document.getElementById('previewTitle').textContent =
+        isEmail ? 'Email Preview' : 'SMS Preview';
+
+      // Show/hide correct preview
+      var notifOn = document.getElementById('toggleSendNotification').checked;
+      if (notifOn) {
+        document.getElementById('emailPreviewBody').style.display = isEmail ? 'block' : 'none';
+        document.getElementById('smsPreviewBody').style.display = isEmail ? 'none' : 'block';
+      }
+
+      // Show/hide correct editor in customize card
+      var isCustomizing = document.getElementById('toggleCustomize').checked;
+      if (isCustomizing) {
+        document.getElementById('rteEditor').style.display = isEmail ? 'block' : 'none';
+        document.getElementById('smsTextarea').style.display = isEmail ? 'none' : 'block';
+      }
+
+      lucide.createIcons();
+    }
+
+    function handleNotificationToggle() {
+      var isOn = document.getElementById('toggleSendNotification').checked;
+      var languageCard = document.getElementById('languageCard');
+      var customizeCard = document.getElementById('customizeCard');
+      var previewOffMsg = document.getElementById('previewOffMsg');
+      var isEmail = detectedMethod === 'email';
+
+      if (isOn) {
+        languageCard.style.display = 'block';
+        customizeCard.style.display = 'block';
+        document.getElementById('emailPreviewBody').style.display = isEmail ? 'block' : 'none';
+        document.getElementById('smsPreviewBody').style.display = isEmail ? 'none' : 'block';
+        previewOffMsg.style.display = 'none';
+      } else {
+        languageCard.style.display = 'none';
+        customizeCard.style.display = 'none';
+        document.getElementById('emailPreviewBody').style.display = 'none';
+        document.getElementById('smsPreviewBody').style.display = 'none';
+        previewOffMsg.style.display = 'block';
+      }
+      lucide.createIcons();
+    }
+
+    function switchLanguage(lang) {
+      currentLang = lang;
+      document.getElementById('langBtnEN').classList.toggle('active', lang === 'en');
+      document.getElementById('langBtnAR').classList.toggle('active', lang === 'ar');
+
+      document.getElementById('languageLabel').textContent =
+        lang === 'en' ? 'Notification will be sent in English' : 'سيتم إرسال الإشعار باللغة العربية';
+
+      var t = previewTexts[lang];
+      var isCustomizing = document.getElementById('toggleCustomize').checked;
+
+      // Email preview
+      document.getElementById('emailPreviewHeading').textContent = t.heading;
+      if (!isCustomizing) {
+        document.getElementById('emailPreviewText').innerHTML = t.email;
+        defaultEmailMsg = t.email;
+      }
+      document.getElementById('emailPreviewBtn').textContent = t.btn;
+
+      // SMS preview
+      if (!isCustomizing) {
+        document.getElementById('smsBubbleMsg').innerHTML = t.sms;
+        defaultSmsMsg = t.sms;
+      }
+      var smsLink = document.querySelector('.sms-bubble-link');
+      if (smsLink) smsLink.textContent = t.appLink;
+
+      // Direction
+      var emailContent = document.querySelector('.email-preview-content');
+      if (emailContent) emailContent.style.direction = lang === 'ar' ? 'rtl' : 'ltr';
+      var smsBubble = document.querySelector('.sms-bubble');
+      if (smsBubble) smsBubble.style.direction = lang === 'ar' ? 'rtl' : 'ltr';
+
+      updateExpiryPreview();
+    }
+
+    function handleCustomizeToggle() {
+      var isOn = document.getElementById('toggleCustomize').checked;
+      document.getElementById('customMessageBody').style.display = isOn ? 'block' : 'none';
+
+      if (isOn) {
+        var isEmail = detectedMethod === 'email';
+        document.getElementById('rteEditor').style.display = isEmail ? 'block' : 'none';
+        document.getElementById('smsTextarea').style.display = isEmail ? 'none' : 'block';
+      }
+
+      if (!isOn) {
+        document.getElementById('emailPreviewText').innerHTML = defaultEmailMsg;
+        document.getElementById('smsBubbleMsg').innerHTML = defaultSmsMsg;
+      }
+      lucide.createIcons();
+    }
+
+    function rteCommand(command) {
+      document.execCommand(command, false, null);
+      document.getElementById('rteBody').focus();
+      updatePreviewText();
+    }
+
+    function rteInsertLink() {
+      var url = prompt('Enter URL:', 'https://');
+      if (url) {
+        document.execCommand('createLink', false, url);
+        document.getElementById('rteBody').focus();
+        updatePreviewText();
+      }
+    }
+
+    function updatePreviewText() {
+      if (detectedMethod === 'email') {
+        var html = document.getElementById('rteBody').innerHTML.trim();
+        var temp = document.createElement('div');
+        temp.innerHTML = html;
+        var hasContent = temp.textContent.trim();
+        document.getElementById('emailPreviewText').innerHTML = hasContent ? html : defaultEmailMsg;
+      } else {
+        var text = document.getElementById('smsTextarea').value.trim();
+        document.getElementById('smsBubbleMsg').innerHTML = text ? text.replace(/\n/g, '<br>') : defaultSmsMsg;
+      }
+    }
+
+    function updateExpiryPreview() {
+      var dateVal = document.getElementById('expiryDateInput').value;
+      var emailExpiry = document.getElementById('emailExpiryText');
+      var smsExpiry = document.getElementById('smsExpiryText');
+
+      if (dateVal) {
+        var date = new Date(dateVal);
+        var options = { year: 'numeric', month: 'long', day: 'numeric' };
+
+        emailExpiry.style.display = 'block';
+        if (smsExpiry) smsExpiry.style.display = 'inline';
+
+        if (currentLang === 'en') {
+          var formatted = date.toLocaleDateString('en-US', options);
+          emailExpiry.textContent = 'This invitation expires on ' + formatted;
+          if (smsExpiry) smsExpiry.textContent = ' \u23F3 Expires on ' + formatted;
+        } else {
+          var formattedAr = date.toLocaleDateString('ar-SA', options);
+          emailExpiry.textContent = '\u062A\u0646\u062A\u0647\u064A \u0635\u0644\u0627\u062D\u064A\u0629 \u0627\u0644\u062F\u0639\u0648\u0629 \u0641\u064A ' + formattedAr;
+          if (smsExpiry) smsExpiry.textContent = ' \u23F3 \u062A\u0646\u062A\u0647\u064A \u0641\u064A ' + formattedAr;
+        }
+      } else {
+        emailExpiry.style.display = 'none';
+        if (smsExpiry) smsExpiry.style.display = 'none';
+      }
+    }
+
+    // ── Step Navigation ──
+    function goToStep2() {
+      // Setup notification panel for detected method
+      setupNotificationForMethod();
+
+      // Switch sections
+      document.getElementById('step1Section').style.display = 'none';
+      document.getElementById('step2Section').style.display = 'block';
+
+      // Update stepper: step 1 → completed, step 2 → active
+      document.getElementById('stepCircle1').classList.remove('active');
+      document.getElementById('stepCircle1').classList.add('completed');
+      document.getElementById('stepCircle1').innerHTML = '<i data-lucide="check" style="width: 18px; height: 18px;"></i>';
+      document.getElementById('stepLabel1').classList.add('completed');
+      document.getElementById('stepLine1').classList.add('completed');
+      document.getElementById('stepCircle2').classList.add('active');
+      document.getElementById('stepLabel2').classList.add('active');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    function goBackToStep1() {
+      document.getElementById('step1Section').style.display = 'block';
+      document.getElementById('step2Section').style.display = 'none';
+
+      // Reset stepper: step 1 → active, step 2 → inactive
+      document.getElementById('stepCircle1').classList.add('active');
+      document.getElementById('stepCircle1').classList.remove('completed');
+      document.getElementById('stepCircle1').textContent = '1';
+      document.getElementById('stepLabel1').classList.remove('completed');
+      document.getElementById('stepLine1').classList.remove('completed');
+      document.getElementById('stepCircle2').classList.remove('active');
+      document.getElementById('stepLabel2').classList.remove('active');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    // ── Review Step (Step 3) ──
+    function goToStep3() {
+      // Mock CSV data for review
+      var contactField = detectedMethod === 'email' ? 'email' : 'phone';
+      var mockData = detectedMethod === 'email' ? [
+        { name: 'Sarah Johnson', contact: 'sarah.johnson@company.com', dept: 'Marketing', status: 'valid' },
+        { name: 'Mohammed Al-Farsi', contact: 'mohammed.alfarsi@company.com', dept: 'Sales', status: 'valid' },
+        { name: 'John Smith', contact: 'john.smith@company.com', dept: 'IT', status: 'valid' },
+        { name: 'Noura Khalid', contact: 'noura.khalid@company.com', dept: 'Human Resources', status: 'valid' },
+        { name: 'Ali Hassan', contact: 'ali.hassan@company.com', dept: 'Finance', status: 'valid' },
+        { name: 'Fatima Omar', contact: 'fatima.omar@company.com', dept: 'Marketing', status: 'valid' },
+        { name: 'David Brown', contact: 'david.brown@company.com', dept: 'IT', status: 'valid' },
+        { name: 'Layla Ahmed', contact: 'layla.ahmed@company.com', dept: 'Sales', status: 'valid' },
+        { name: 'Omar Saeed', contact: 'omar.saeed@company.com', dept: 'Operations', status: 'valid' },
+        { name: 'Rania Mahmoud', contact: 'rania.mahmoud@company.com', dept: 'Human Resources', status: 'valid' },
+        { name: 'Khaled Ibrahim', contact: 'khaled.ibrahim@company.com', dept: 'Finance', status: 'valid' },
+        { name: 'James Wilson', contact: 'james.wilson@company.com', dept: 'IT', status: 'valid' },
+        { name: 'Mona Youssef', contact: 'mona.youssef@company.com', dept: 'Marketing', status: 'valid' },
+        { name: 'Tariq Nasser', contact: 'tariq.nasser@company.com', dept: 'Operations', status: 'valid' },
+        { name: 'Emily Clark', contact: 'emily.clark@company.com', dept: 'Sales', status: 'valid' },
+        { name: 'Hassan Mohamed', contact: 'hassan.mohamed@company.com', dept: 'IT', status: 'valid' },
+        { name: 'Lina Barakat', contact: 'lina.barakat@company.com', dept: 'Finance', status: 'valid' },
+        { name: 'Sami Qasim', contact: 'sami.qasim@company.com', dept: 'Operations', status: 'valid' },
+        { name: 'Nadia Haddad', contact: 'nadia.haddad@company.com', dept: 'Marketing', status: 'valid' },
+        { name: 'Yousef Mansour', contact: 'yousef.mansour@company.com', dept: 'Sales', status: 'valid' },
+        { name: 'Amira Saleh', contact: 'amira.saleh@company.com', dept: 'Human Resources', status: 'valid' },
+        { name: 'Faisal Othman', contact: 'faisal.othman@company.com', dept: 'IT', status: 'valid' },
+        { name: 'Dana Khoury', contact: 'dana.khoury@company.com', dept: 'Finance', status: 'valid' },
+        { name: '', contact: 'bad-email-format', dept: '', status: 'invalid' },
+        { name: 'Sarah Johnson', contact: 'sarah.johnson@company.com', dept: 'Marketing', status: 'duplicate' }
+      ] : [
+        { name: 'Sarah Johnson', contact: '+966 50 123 4567', dept: 'Marketing', status: 'valid' },
+        { name: 'Mohammed Al-Farsi', contact: '+966 55 234 5678', dept: 'Sales', status: 'valid' },
+        { name: 'John Smith', contact: '+966 50 345 6789', dept: 'IT', status: 'valid' },
+        { name: 'Noura Khalid', contact: '+966 55 456 7890', dept: 'Human Resources', status: 'valid' },
+        { name: 'Ali Hassan', contact: '+966 50 567 8901', dept: 'Finance', status: 'valid' },
+        { name: 'Fatima Omar', contact: '+966 55 678 9012', dept: 'Marketing', status: 'valid' },
+        { name: 'David Brown', contact: '+966 50 789 0123', dept: 'IT', status: 'valid' },
+        { name: 'Layla Ahmed', contact: '+966 55 890 1234', dept: 'Sales', status: 'valid' },
+        { name: 'Omar Saeed', contact: '+966 50 901 2345', dept: 'Operations', status: 'valid' },
+        { name: 'Rania Mahmoud', contact: '+966 55 012 3456', dept: 'Human Resources', status: 'valid' },
+        { name: 'Khaled Ibrahim', contact: '+966 50 111 2222', dept: 'Finance', status: 'valid' },
+        { name: 'James Wilson', contact: '+966 55 333 4444', dept: 'IT', status: 'valid' },
+        { name: 'Mona Youssef', contact: '+966 50 555 6666', dept: 'Marketing', status: 'valid' },
+        { name: 'Tariq Nasser', contact: '+966 55 777 8888', dept: 'Operations', status: 'valid' },
+        { name: 'Emily Clark', contact: '+966 50 999 0000', dept: 'Sales', status: 'valid' },
+        { name: 'Hassan Mohamed', contact: '+966 55 111 3333', dept: 'IT', status: 'valid' },
+        { name: 'Lina Barakat', contact: '+966 50 222 4444', dept: 'Finance', status: 'valid' },
+        { name: 'Sami Qasim', contact: '+966 55 333 5555', dept: 'Operations', status: 'valid' },
+        { name: 'Nadia Haddad', contact: '+966 50 444 6666', dept: 'Marketing', status: 'valid' },
+        { name: 'Yousef Mansour', contact: '+966 55 555 7777', dept: 'Sales', status: 'valid' },
+        { name: 'Amira Saleh', contact: '+966 50 666 8888', dept: 'Human Resources', status: 'valid' },
+        { name: 'Faisal Othman', contact: '+966 55 777 9999', dept: 'IT', status: 'valid' },
+        { name: 'Dana Khoury', contact: '+966 50 888 0000', dept: 'Finance', status: 'valid' },
+        { name: '', contact: '123-bad', dept: '', status: 'invalid' },
+        { name: 'Sarah Johnson', contact: '+966 50 123 4567', dept: 'Marketing', status: 'duplicate' }
+      ];
+
+      var statusLabels = {
+        valid: '<span class="review-badge valid">Valid</span>',
+        invalid: '<span class="review-badge invalid">Invalid Format</span>',
+        existing: '<span class="review-badge existing">Already Registered</span>',
+        duplicate: '<span class="review-badge duplicate">Duplicate</span>'
+      };
+
+      var validCount = mockData.filter(function(d) { return d.status === 'valid'; }).length;
+      var invalidCount = mockData.filter(function(d) { return d.status === 'invalid'; }).length;
+      var existingCount = mockData.filter(function(d) { return d.status === 'existing'; }).length;
+      var duplicateCount = mockData.filter(function(d) { return d.status === 'duplicate'; }).length;
+
+      // Update stat cards
+      document.getElementById('reviewValidCount').textContent = validCount;
+      document.getElementById('reviewInvalidCount').textContent = invalidCount;
+      document.getElementById('reviewExistingCount').textContent = existingCount;
+      document.getElementById('reviewDuplicateCount').textContent = duplicateCount;
+
+      // Update import settings summary
+      document.getElementById('reviewFileName').textContent = document.getElementById('fileName').textContent || '\u2014';
+      document.getElementById('reviewTotalRecords').textContent = mockData.length + ' records';
+
+      // Read toggle states from settings cards in step 2
+      var settingCards = document.querySelectorAll('#step2Section .setting-card');
+      var settingIds = ['reviewAutoCreate', 'reviewReminder'];
+      settingCards.forEach(function(card, i) {
+        if (settingIds[i]) {
+          var isOn = card.querySelector('input[type="checkbox"]').checked;
+          document.getElementById(settingIds[i]).innerHTML = isOn
+            ? '<span class="review-on">ON</span>'
+            : '<span class="review-off">OFF</span>';
+        }
+      });
+
+      // Expiry date
+      var expiryVal = document.getElementById('expiryDateInput').value;
+      document.getElementById('reviewExpiry').textContent = expiryVal || 'No expiry';
+
+      // Notification settings
+      var notifOn = document.getElementById('toggleSendNotification').checked;
+      var channelLabel = detectedMethod === 'email' ? 'Email' : 'SMS';
+      document.getElementById('reviewNotification').innerHTML = notifOn
+        ? '<span class="review-on">ON</span> \u2014 via ' + channelLabel
+        : '<span class="review-off">OFF</span> \u2014 No notification';
+
+      document.getElementById('reviewLanguage').textContent = currentLang === 'en' ? 'English' : 'Arabic (\u0627\u0644\u0639\u0631\u0628\u064A\u0629)';
+
+      var customOn = document.getElementById('toggleCustomize').checked;
+      if (customOn && notifOn) {
+        var plainText = '';
+        if (detectedMethod === 'email') {
+          var customHtml = document.getElementById('rteBody').innerHTML.trim();
+          var tempDiv = document.createElement('div');
+          tempDiv.innerHTML = customHtml;
+          plainText = tempDiv.textContent || tempDiv.innerText || '';
+        } else {
+          plainText = document.getElementById('smsTextarea').value.trim();
+        }
+        document.getElementById('reviewCustomMsg').textContent = plainText.length > 60 ? plainText.substring(0, 60) + '...' : (plainText || 'Standard template');
+      } else {
+        document.getElementById('reviewCustomMsg').textContent = notifOn ? 'Standard template' : '\u2014';
+      }
+
+      // Update the table header for email vs phone
+      var reviewTableHead = document.querySelector('#step3Section .review-table thead tr');
+      if (reviewTableHead) {
+        reviewTableHead.innerHTML = '<th>#</th><th>Name</th><th>' + (detectedMethod === 'email' ? 'Email' : 'Phone') + '</th><th>Department</th><th>Status</th>';
+      }
+
+      // Populate invitee table
+      var tbody = document.getElementById('reviewTableBody');
+      tbody.innerHTML = '';
+      mockData.forEach(function(entry, i) {
+        var row = '<tr>' +
+          '<td>' + (i + 1) + '</td>' +
+          '<td>' + (entry.name || '<span style="color:var(--color-neutral-400)">\u2014</span>') + '</td>' +
+          '<td>' + entry.contact + '</td>' +
+          '<td>' + (entry.dept || '<span style="color:var(--color-neutral-400)">\u2014</span>') + '</td>' +
+          '<td>' + statusLabels[entry.status] + '</td>' +
+          '</tr>';
+        tbody.innerHTML += row;
+      });
+
+      // Summary bar
+      var skippedCount = invalidCount + duplicateCount + existingCount;
+      document.getElementById('reviewSummaryMain').textContent = validCount + ' invitation(s) will be sent';
+      document.getElementById('reviewSummaryDetail').textContent = skippedCount > 0
+        ? skippedCount + ' invalid, duplicate, or existing entry(s) will be skipped'
+        : 'All entries are valid';
+      document.getElementById('reviewSendCount').textContent = validCount;
+
+      // Switch sections
+      document.getElementById('step2Section').style.display = 'none';
+      document.getElementById('step3Section').style.display = 'block';
+
+      // Update stepper: step 2 → completed, step 3 → active
+      document.getElementById('stepCircle2').classList.remove('active');
+      document.getElementById('stepCircle2').classList.add('completed');
+      document.getElementById('stepCircle2').innerHTML = '<i data-lucide="check" style="width: 18px; height: 18px;"></i>';
+      document.getElementById('stepLabel2').classList.remove('active');
+      document.getElementById('stepLabel2').classList.add('completed');
+      document.getElementById('stepLine2').classList.add('completed');
+      document.getElementById('stepCircle3').classList.add('active');
+      document.getElementById('stepLabel3').classList.add('active');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    function goBackToStep2() {
+      document.getElementById('step2Section').style.display = 'block';
+      document.getElementById('step3Section').style.display = 'none';
+
+      // Reset stepper: step 2 → active, step 3 → inactive
+      document.getElementById('stepCircle2').classList.add('active');
+      document.getElementById('stepCircle2').classList.remove('completed');
+      document.getElementById('stepCircle2').textContent = '2';
+      document.getElementById('stepLabel2').classList.add('active');
+      document.getElementById('stepLabel2').classList.remove('completed');
+      document.getElementById('stepLine2').classList.remove('completed');
+      document.getElementById('stepCircle3').classList.remove('active');
+      document.getElementById('stepLabel3').classList.remove('active');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    // Keep backward-compatible alias
+    function showReviewStep() { goToStep3(); }
+
+    // ── Send Confirmation ──
+    function confirmSendInvitations() {
+      var validCount = parseInt(document.getElementById('reviewValidCount').textContent);
+      if (validCount === 0) {
+        alert('No valid entries to send invitations to.');
+        return;
+      }
+      document.getElementById('successMessage').textContent = validCount + ' invitation(s) sent to employees';
+      document.getElementById('successModalOverlay').classList.add('open');
+      lucide.createIcons();
+    }
+
+    // ── Success Modal ──
+    function closeSuccessModal() {
+      document.getElementById('successModalOverlay').classList.remove('open');
+      window.location.href = 'invitations.html';
+    }
+
+    document.getElementById('successModalOverlay').addEventListener('click', function(e) {
+      if (e.target === this) closeSuccessModal();
+    });
+  </script>
+</body>
+</html>
+

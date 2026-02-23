@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WalaPlus - Page Not Found</title>
+  <script>(function(){if(localStorage.getItem("walaplus-theme")==="aramco"){document.documentElement.classList.add("aramco-theme");}})();</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .error-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100vh - 200px);
+      padding: 2rem;
+      text-align: center;
+    }
+    .error-illustration {
+      position: relative;
+      width: 200px;
+      height: 200px;
+      margin-bottom: 2rem;
+    }
+    .error-circle {
+      width: 180px;
+      height: 180px;
+      background: linear-gradient(135deg, var(--color-primary-100) 0%, var(--color-primary-50) 100%);
+      border-radius: 50%;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translate(-50%, -50%); }
+      50% { transform: translate(-50%, calc(-50% - 10px)); }
+    }
+    .error-code {
+      font-size: 5rem;
+      font-weight: 700;
+      color: var(--color-primary-500);
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      text-shadow: 2px 2px 0 var(--color-primary-200);
+    }
+    .error-icon {
+      width: 100px;
+      height: 100px;
+      background: linear-gradient(135deg, var(--color-warning-100) 0%, var(--color-warning-50) 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+    .error-icon i {
+      width: 48px;
+      height: 48px;
+      color: var(--color-warning-500);
+    }
+    .error-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--color-text-primary);
+      margin-bottom: 0.75rem;
+    }
+    .error-subtitle {
+      font-size: 1.125rem;
+      color: var(--color-neutral-600);
+      margin-bottom: 0.5rem;
+      max-width: 500px;
+    }
+    .error-description {
+      font-size: 0.9375rem;
+      color: var(--color-neutral-500);
+      margin-bottom: 2rem;
+      max-width: 450px;
+      line-height: 1.6;
+    }
+    .error-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 2rem;
+    }
+    .error-actions .btn-primary,
+    .error-actions .btn-secondary {
+      min-width: 160px;
+    }
+    .search-box {
+      display: flex;
+      gap: 0.5rem;
+      max-width: 400px;
+      width: 100%;
+      margin-bottom: 2rem;
+    }
+    .search-box input {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--color-neutral-300);
+      border-radius: var(--radius-lg);
+      font-size: 0.875rem;
+      font-family: inherit;
+    }
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--color-primary-500);
+      box-shadow: 0 0 0 3px var(--color-primary-100);
+    }
+    .search-box button {
+      padding: 0.75rem 1.25rem;
+      background: var(--color-primary-500);
+      color: white;
+      border: none;
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: inherit;
+    }
+    .search-box button:hover {
+      background: var(--color-primary-600);
+    }
+    .quick-links {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding-top: 2rem;
+      border-top: 1px solid var(--color-neutral-200);
+    }
+    .quick-link {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--color-neutral-600);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .quick-link:hover {
+      color: var(--color-primary-600);
+    }
+    .quick-link i {
+      width: 18px;
+      height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="homepage.html"><img src="https://cdn.prod.website-files.com/66316e2cfd2846d153e9c240/66586522e35f85e6bb5dbd8d_logow12.png" alt="WalaPlus" class="sidebar-logo"></a>
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+          <i data-lucide="chevron-left" style="width: 20px; height: 20px;"></i>
+        </button>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="homepage.html" class="nav-item"><i data-lucide="home" class="nav-item-icon"></i><span class="nav-item-label">Dashboard</span></a>
+        <a href="users/employees.html" class="nav-item"><i data-lucide="users" class="nav-item-icon"></i><span class="nav-item-label">Users</span></a>
+        <a href="departments.html" class="nav-item"><i data-lucide="building-2" class="nav-item-icon"></i><span class="nav-item-label">Departments</span></a>
+        <a href="Company Special Offers/offers.html" class="nav-item"><i data-lucide="tag" class="nav-item-icon"></i><span class="nav-item-label">Company Offers</span></a>
+        <a href="settings.html" class="nav-item"><i data-lucide="settings" class="nav-item-icon"></i><span class="nav-item-label">Settings</span></a>
+      </nav>
+    </aside>
+
+    <div class="main-content">
+      <header class="header">
+        <div class="header-user">
+          <img src="https://companieslogo.com/img/orig/2222.SR-99009d53.png?t=1720244490" alt="Saudi Aramco" class="header-company-logo">
+          <p class="header-user-greeting">Good evening, Mohammed Ahmed</p>
+        </div>
+        <div class="header-actions">
+          <a href="notifications.html" class="header-icon-btn"><i data-lucide="bell" style="width: 20px; height: 20px;"></i><span class="notification-badge">2</span></a>
+          <a href="profile.html" class="header-avatar"><div class="avatar-circle"><i data-lucide="user" style="width: 16px; height: 16px;"></i></div></a>
+        </div>
+      </header>
+
+      <div class="page-container">
+        <div class="error-container">
+          <div class="error-illustration">
+            <div class="error-circle"></div>
+            <span class="error-code">404</span>
+          </div>
+
+          <div class="error-icon">
+            <i data-lucide="file-question"></i>
+          </div>
+
+          <h1 class="error-title">Page Not Found</h1>
+          <p class="error-subtitle">Oops! The page you're looking for doesn't exist.</p>
+          <p class="error-description">
+            The page might have been moved, deleted, or you may have mistyped the URL. 
+            Try searching for what you need or go back to the dashboard.
+          </p>
+
+          <div class="search-box">
+            <input type="text" placeholder="Search for pages, employees, offers...">
+            <button type="button">
+              <i data-lucide="search" style="width: 18px; height: 18px;"></i>
+              Search
+            </button>
+          </div>
+
+          <div class="error-actions">
+            <a href="homepage.html" class="btn-primary">
+              <i data-lucide="home" style="width: 18px; height: 18px;"></i>
+              Go to Dashboard
+            </a>
+            <a href="javascript:history.back()" class="btn-secondary">
+              <i data-lucide="arrow-left" style="width: 18px; height: 18px;"></i>
+              Go Back
+            </a>
+          </div>
+
+          <div class="quick-links">
+            <a href="users/employees.html" class="quick-link">
+              <i data-lucide="users"></i>
+              Employees
+            </a>
+            <a href="Company Special Offers/offers.html" class="quick-link">
+              <i data-lucide="tag"></i>
+              Offers
+            </a>
+            <a href="reports.html" class="quick-link">
+              <i data-lucide="bar-chart-3"></i>
+              Reports
+            </a>
+            <a href="help.html" class="quick-link">
+              <i data-lucide="help-circle"></i>
+              Help Center
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    function toggleSubmenu(button) {
+      const submenu = button.nextElementSibling;
+      const chevron = button.querySelector('.nav-item-chevron');
+      if (submenu && submenu.classList.contains('nav-submenu')) {
+        submenu.classList.toggle('show');
+        chevron.classList.toggle('open');
+      }
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.querySelector('.sidebar');
+      sidebar.classList.toggle('collapsed');
+      localStorage.setItem('sidebar-collapsed', sidebar.classList.contains('collapsed'));
+    }
+
+    // Restore sidebar state
+    if (localStorage.getItem('sidebar-collapsed') === 'true') {
+      document.querySelector('.sidebar').classList.add('collapsed');
+    }
+  </script>
+</body>
+</html>
+

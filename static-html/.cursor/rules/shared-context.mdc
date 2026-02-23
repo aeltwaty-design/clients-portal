@@ -1,0 +1,155 @@
+---
+description: "Shared WalaPlus domain knowledge — entity hierarchy, glossary, cross-cutting business rules. DO NOT EDIT IN WORKSPACE — edit source at shared/cursor-rules/ and run sync.sh"
+alwaysApply: true
+---
+
+# WalaPlus Shared Domain Context
+
+> **Managed file**: This rule is synced from `WalaPlus Rebuild/shared/cursor-rules/`. Do not edit it directly in the workspace. Edit the source and run `sync.sh`.
+
+## Platform Overview
+
+WalaPlus is a Saudi loyalty and rewards platform with three interrelated applications being rebuilt:
+
+| Application | Purpose | Design Source |
+|-------------|---------|---------------|
+| **Admin Portal** | Internal admin system for WalaPlus operations team | HTML prototypes |
+| **Client Portal** | Web portal for corporate clients (B2B companies) | HTML prototypes |
+| **Mobile App** | End-user app for employees and family members | Figma designs |
+
+The three applications share the same backend, the same entities, and the same business rules. A change in business logic affects all three.
+
+## Entity Hierarchy
+
+```
+WalaPlus Platform
+├── B2B Side (Corporate Clients)
+│   └── Company (e.g., Aramco, STC) — our paying B2B client
+│       ├── Departments
+│       │   └── Employees → Family Members
+│       └── Client Portal Managers (access Client Portal)
+│
+├── B2C Side (Retailers/Catalog)
+│   └── Corporate (e.g., Starbucks, Noon) — retailer/merchant parent
+│       └── Retailer → Store → Offers + Vouchers
+│
+└── Admin Side
+    ├── Admin Panel Managers (access Admin Portal)
+    └── Account Managers (data entity — NO portal login)
+```
+
+**Critical**: "Company" (B2B client) and "Corporate" (retailer/merchant) are DIFFERENT entities. Never confuse them.
+
+## Glossary
+
+| Term | Definition |
+|------|-----------|
+| **Company** | B2B corporate client that pays for WalaPlus services |
+| **Corporate** | Retailer/merchant parent entity in the catalog (provides offers) |
+| **Employee** | End-user who works at a Company and benefits from offers/points |
+| **Family Member** | Person linked to an employee account who can also benefit from offers |
+| **Retailer** | Merchant under a Corporate that provides offers and vouchers |
+| **Store** | Physical or online location belonging to a Retailer |
+| **Points** | Virtual loyalty currency granted by companies, redeemable for offers/vouchers |
+| **Wallet** | Company's balance container for distributing points |
+| **Offer** | General term for any discount or promotion on the platform. Two types exist: Company Special Offer and Marketplace Offer |
+| **Company Special Offer** | Discount or promotion created by a client Company, managed via the Client Portal or Admin Portal. Scoped to that company's employees |
+| **Marketplace Offer** | Discount or promotion from a retailer, sourced via Seller Center integration. Appears in the mobile app's marketplace section. Available to all platform users |
+| **Voucher** | Prepaid gift card purchasable with points |
+| **Sponsored** | Paid/featured placement for a retailer in the catalog |
+| **OTP** | One-Time Password — a 6-digit verification code sent via email or SMS |
+| **2FA** | Two-Factor Authentication (SMS code or Authenticator App) |
+| **Invitation** | Email-based invite to onboard users to the platform |
+| **Subscription Plan** | Tier level (Platinum/Gold/Silver/Bronze) determining features for a Company |
+| **Account Manager** | WalaPlus staff assigned to manage client company relationships (NOT a portal login) |
+| **Admin Panel Manager** | WalaPlus staff with Admin Portal access |
+| **Client Portal Manager** | Person at a client Company granted access to the Client Portal |
+| **Seller Center** | External system where retailers manage their offers (syncs to catalog) |
+| **Bank Transfer** | Manual approval workflow for processing employee point withdrawal to bank account |
+| **Welcome Points** | Optional points granted to employees when they accept an invitation. Configurable per invitation |
+| **Blocked Domains** | Email domains blocked per company — prevents invitations and employee registration from those domains |
+| **Allowed Domains** | Email domains that enable self-registration for a company (unique across all companies) |
+| **Trust Token** | Device recognition cookie allowing 2FA skip for 30 days. Bound to device fingerprint (SHA-256 of user-agent) |
+| **Soft Delete** | Record marked as deleted (with actor, timestamp, reason) but retained in database for audit. Excluded from UI lists |
+
+## Cross-Cutting Business Rules
+
+These rules apply across all three applications:
+
+| Category | Rule |
+|----------|------|
+| **Auth** | OTP expires after 5 minutes. Progressive lockout after 5 failed attempts: 1st = 15 min, 2nd = 60 min, 3rd = permanent (admin unlock). |
+| **Auth** | Session timeout: 30 min default, 7 days with "Remember Me". |
+| **Companies** | Short name must be unique (used in URL: `{shortname}.walaplus.com`). |
+| **Companies** | New companies get 14-day free trial. Access disabled 7 days after expiry. |
+| **Companies** | Deactivating a company suspends all employee access. |
+| **Employees** | Email must be unique within the same company. |
+| **Employees** | Family member limits by plan: Bronze=0, Silver=2, Gold=4, Platinum=6. |
+| **Points** | Points expire after 12 months of no activity. Minimum 100 points for withdrawal. |
+| **Points** | Maximum 100,000 points per company per day. Withdrawal processed within 5 business days. |
+| **Bulk Ops** | All bulk operations: CSV only, max 3MB file size, max 1,000 rows per file. |
+| **Bulk Ops** | Global rate limit: max 5 bulk operations per admin per hour (Admin Portal + Client Portal). Error: "لقد وصلت للحد الأقصى للاستخدام للساعة". |
+| **Bulk Ops** | Configurable thresholds per operation type (record count / point value). Exceeding threshold triggers re-authentication + Slack alert. Thresholds defined in PRD-00 §15.7.1. |
+| **Bulk Ops** | Anomaly detection with Slack alerts: unusual volume, large-scope ops, high-value points, first-time ops, after-hours activity, multi-company activity. Criteria in PRD-00 §15.7.2. |
+| **Bulk Ops** | Full maker-checker (dual-approval) deferred to Phase 2. Phase 1 mitigations: thresholds, rate limits, anomaly alerts, re-authentication. |
+| **Invitations** | Three types with different expiry: Employee = configurable (default: no expiry); Client Portal Manager = fixed 30 days; Admin Panel Manager = fixed 30 days. |
+| **Invitations** | Single reminder sent 72 hours after original. Same channel. Not sent if already expired or accepted. |
+| **Deletions** | All deletions across all apps are soft deletes. Records retained for audit, compliance, and historical reporting. |
+| **Domains** | Blocked and Allowed domains are independent features. Blocked prevents invitations; Allowed enables self-registration. They do not conflict. |
+| **Auth** | OTP resend cooldown: 30 seconds for SMS (portals); 2 minutes for SMS/email (mobile app — see PRD-01 §7.2). No resend for Authenticator App (user generates codes locally). |
+| **Auth** | Trust token invalidation triggers: password change, 2FA reset, account disabled, admin unlock after permanent lockout. Logout does NOT invalidate. |
+| **Catalog** | Sponsored retailers appear first. Lower rank number = higher priority. |
+| **Catalog** | Disabling a store removes it from the mobile app immediately. |
+
+## Security Standards (All Applications)
+
+These security requirements apply across all three applications. Each app's PRD-00 Section 15 has full details. Finding IDs (WA-XX, SF-XX, BL-XX) reference the original security review document.
+
+| Category | Rule |
+|----------|------|
+| **Auth** | Lockout events (all tiers) must be logged with full context: actor_id, trigger, lockout_tier, duration, ip_address, device_info. |
+| **Auth** | After permanent lockout (Tier 3) is unlocked by admin, user's password is invalidated — forced password reset required on next login. |
+| **Auth** | Max 2 concurrent sessions per admin (portals). Oldest session terminated when limit reached. |
+| **Auth** | Logout must include server-side session token revocation. Client-side clearing alone is insufficient. |
+| **Auth** | Trust tokens: bound to device fingerprint (SHA-256 of user-agent), generated via CSPRNG (256-bit), stored as SHA-256 hash, HttpOnly/Secure/SameSite=Strict cookies, 30-day expiry. |
+| **Auth** | Generic error messages on login failure — no user enumeration. No name reveal before full authentication. |
+| **Auth** | Invitation tokens: strict single-use, CSPRNG 256-bit, stored as SHA-256 hash (raw token only in email link). |
+| **Auth** | Re-authentication for critical actions (admin accounts, role changes, bulk threshold breaches) must be via 2FA only — password alone is insufficient. |
+| **API** | Platform-wide API standard: OAuth 2.0, JWT validation on every request (signature, expiry, issuer), API gateway for all external traffic, global rate limiting, input/output schema validation. |
+| **API** | Internal microservice calls must use mTLS (mutual TLS). |
+| **API** | API error responses must not leak stack traces, database errors, or system paths. |
+| **IDs** | All API/URL-exposed entity IDs must use UUIDs (v4) — no sequential integers. Prevents IDOR enumeration. |
+| **IDs** | Object-level authorization on every API request — verify the user has access to the specific object, not just the resource type. |
+| **Headers** | Required HTTP headers: HSTS (1-year, includeSubDomains, preload), CSP (strict, no unsafe-inline/unsafe-eval), X-Frame-Options (DENY), X-Content-Type-Options (nosniff), Referrer-Policy (strict-origin-when-cross-origin). |
+| **Input** | All user-provided content sanitized server-side before storage. Context-aware output encoding (HTML/JS/URL). Frameworks must auto-escape by default. |
+| **Upload** | Direct file uploads only (multipart/form-data). No URL-based fetching (SSRF prevention). Magic byte validation, not just file extension. |
+| **Export** | CSV injection prevention: prepend `'` to cells starting with `=`, `+`, `-`, `@`. Rate limit: max 10 exports per admin per hour. |
+| **Export** | Exports are permission-scoped (all data within admin's authorization boundary), NOT limited by UI-level filters. |
+| **Search** | All search, filtering, and pagination must be server-side. No full dataset loading to browser. |
+| **Financial** | All wallet operations must use atomic transactions, pessimistic/optimistic locking on balances, and idempotency keys on every request. |
+| **Compliance** | KSA PDPL compliance: deferred to dedicated workstream. Requires gap analysis, consent framework, data subject rights, retention policy, and DPIA. |
+
+## Localization (All Applications)
+
+- Arabic is the **primary** language (RTL). English is secondary (LTR).
+- All UI text, error messages, and emails must support both Arabic and English.
+- Content fields (names, descriptions) need separate Arabic and English inputs.
+- Currency: Saudi Riyal (SAR / ر.س).
+- Numbers: Latin numerals (0-9) in both languages with comma as thousand separator.
+- Gregorian calendar. Day names in Arabic when Arabic locale is active.
+
+## Audit Log Schema (All Applications)
+
+All three applications must log events using the same schema (see each app's PRD-00 for details):
+- `product` field identifies the source: `admin_panel`, `client_portal`, `mobile_app`
+- Events: `create`, `update`, `delete`, `login`, `logout`, `export`, `status_change`, `assignment_change`
+- Retention: minimum 2 years, queryable by actor, action, entity, date range
+
+## Document Structure (Per Application)
+
+Each application workspace follows this structure:
+- `docs/PRD-00-*.md` — Generic/parent PRD (system-level)
+- `docs/PRD-XX-*.md` — Feature PRDs (one per module)
+- `docs/User-stories/` or `docs/stories/` — User stories broken down from PRDs
+- `docs/templates/` — Templates for PRDs, stories, and review comments
+- `docs/PROCESS.md` — The iteration workflow

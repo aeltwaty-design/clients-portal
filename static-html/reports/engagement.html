@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WalaPlus - Engagement Report</title>
+  <script>(function(){if(localStorage.getItem("walaplus-theme")==="aramco"){document.documentElement.classList.add("aramco-theme");}})();</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    .report-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+    .report-title { font-size: 1.5rem; font-weight: 700; color: var(--color-text-primary); }
+    .report-actions { display: flex; gap: 0.75rem; }
+    .filters-bar { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .filter-group { display: flex; align-items: center; gap: 0.5rem; }
+    .filter-label { font-size: 0.875rem; color: var(--color-neutral-500); }
+    .filter-select, .filter-input { padding: 0.5rem 1rem; border: 1px solid var(--color-neutral-300); border-radius: var(--radius-lg); font-size: 0.875rem; font-family: inherit; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+    @media (max-width: 768px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stat-card { background: var(--color-base-white); border: 1px solid var(--color-neutral-200); border-radius: var(--radius-xl); padding: 1.25rem; }
+    .stat-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+    .stat-card-icon { width: 40px; height: 40px; border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; }
+    .stat-card-icon.primary { background: var(--color-primary-100); color: var(--color-primary-600); }
+    .stat-card-icon.success { background: var(--color-green-100); color: var(--color-green-600); }
+    .stat-card-icon.warning { background: var(--color-warning-100); color: var(--color-warning-600); }
+    .stat-card-value { font-size: 1.5rem; font-weight: 700; color: var(--color-text-primary); }
+    .stat-card-label { font-size: 0.875rem; color: var(--color-neutral-500); }
+    .chart-container { height: 280px; background: var(--color-neutral-50); border-radius: var(--radius-lg); padding: 1.5rem; display: flex; align-items: flex-end; justify-content: space-around; }
+    .chart-bar { width: 30px; border-radius: var(--radius-md) var(--radius-md) 0 0; position: relative; }
+    .chart-bar.primary { background: var(--color-primary-500); }
+    .chart-bar.secondary { background: var(--color-primary-300); }
+    .chart-bar .chart-label { position: absolute; bottom: -24px; left: 50%; transform: translateX(-50%); font-size: 0.7rem; color: var(--color-neutral-500); white-space: nowrap; }
+    .engagement-list { display: flex; flex-direction: column; gap: 0.75rem; }
+    .engagement-item { display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--color-neutral-50); border-radius: var(--radius-lg); }
+    .engagement-rank { width: 32px; height: 32px; border-radius: 50%; background: var(--color-primary-100); color: var(--color-primary-700); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.875rem; }
+    .engagement-info { flex: 1; }
+    .engagement-name { font-weight: 500; color: var(--color-text-primary); }
+    .engagement-dept { font-size: 0.875rem; color: var(--color-neutral-500); }
+    .engagement-score { font-weight: 600; color: var(--color-primary-600); }
+    .progress-bar { height: 8px; background: var(--color-neutral-200); border-radius: var(--radius-full); overflow: hidden; flex: 1; max-width: 150px; }
+    .progress-fill { height: 100%; background: var(--color-primary-500); border-radius: var(--radius-full); }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="sidebar-header"><a href="../homepage.html"><img src="https://cdn.prod.website-files.com/66316e2cfd2846d153e9c240/66586522e35f85e6bb5dbd8d_logow12.png" alt="WalaPlus" class="sidebar-logo"></a><button class="sidebar-toggle" onclick="toggleSidebar()"><i data-lucide="chevron-left" style="width: 20px; height: 20px;"></i></button></div>
+      <nav class="sidebar-nav">
+        <a href="../homepage.html" class="nav-item"><i data-lucide="home" class="nav-item-icon"></i><span class="nav-item-label">Dashboard</span></a>
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)"><i data-lucide="users" class="nav-item-icon"></i><span class="nav-item-label">Users</span><i data-lucide="chevron-down" class="nav-item-chevron"></i></button>
+          <div class="nav-submenu">
+            <a href="../users/employees.html" class="nav-submenu-item">Employees</a>
+            <a href="../users/family-accounts.html" class="nav-submenu-item">Family Accounts</a>
+            <a href="../users/invitations.html" class="nav-submenu-item">Invitations</a>
+          </div>
+        </div>
+        <a href="../departments.html" class="nav-item"><i data-lucide="building-2" class="nav-item-icon"></i><span class="nav-item-label">Departments</span></a>
+        <a href="../Company Special Offers/offers.html" class="nav-item"><i data-lucide="tag" class="nav-item-icon"></i><span class="nav-item-label">Company Offers</span></a>
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)"><i data-lucide="coins" class="nav-item-icon"></i><span class="nav-item-label">Points & Rewards</span><i data-lucide="chevron-down" class="nav-item-chevron"></i></button>
+          <div class="nav-submenu">
+            <a href="../grant-points.html" class="nav-submenu-item">Grant Points</a>
+            <a href="../charge-points.html" class="nav-submenu-item">Charge Points</a>
+            <a href="../wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="../rewards.html" class="nav-submenu-item">Rewards</a>
+            <a href="../reward-requests.html" class="nav-submenu-item">Reward Requests</a>
+            <a href="../points-history.html" class="nav-submenu-item">Points History</a>
+          </div>
+        </div>
+        <div class="nav-group show">
+          <button class="nav-item" onclick="toggleSubmenu(this)"><i data-lucide="bar-chart-3" class="nav-item-icon"></i><span class="nav-item-label">Reports</span><i data-lucide="chevron-down" class="nav-item-chevron"></i></button>
+          <div class="nav-submenu show">
+            <a href="../reports.html" class="nav-submenu-item">All Reports</a>
+            <a href="users.html" class="nav-submenu-item">Users</a>
+            <a href="engagement.html" class="nav-submenu-item active">Engagement</a>
+            <a href="transactions.html" class="nav-submenu-item">Transactions</a>
+            <a href="points.html" class="nav-submenu-item">Points</a>
+            <a href="departments.html" class="nav-submenu-item">Departments</a>
+            <a href="offers.html" class="nav-submenu-item">Offers</a>
+          </div>
+        </div>
+        <a href="../api-integration.html" class="nav-item"><i data-lucide="plug" class="nav-item-icon"></i><span class="nav-item-label">API Integration</span></a>
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)"><i data-lucide="gift" class="nav-item-icon"></i><span class="nav-item-label">Bravo Plus</span><span class="nav-item-badge">New</span><i data-lucide="chevron-down" class="nav-item-chevron"></i></button>
+          <div class="nav-submenu">
+            <a href="../bravoplus/dashboard.html" class="nav-submenu-item">Dashboard</a>
+            <a href="../bravoplus/send-rewards.html" class="nav-submenu-item">Send Rewards</a>
+            <a href="../bravoplus/recipients.html" class="nav-submenu-item">Recipients</a>
+            <a href="../bravoplus/wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="../bravoplus/reports.html" class="nav-submenu-item">Reports</a>
+            <a href="../bravoplus/integrations.html" class="nav-submenu-item">Integrations</a>
+            <a href="../bravoplus/settings.html" class="nav-submenu-item">Settings</a>
+          </div>
+        </div>
+        <a href="../settings.html" class="nav-item"><i data-lucide="settings" class="nav-item-icon"></i><span class="nav-item-label">Settings</span></a>
+      </nav>
+    </aside>
+
+    <div class="main-content">
+      <header class="header">
+        <div class="header-user">
+          <img src="https://companieslogo.com/img/orig/2222.SR-99009d53.png?t=1720244490" alt="Saudi Aramco" class="header-company-logo">
+          <p class="header-user-greeting">Good evening, Mohammed Ahmed</p>
+        </div>
+        <div class="header-actions">
+          <a href="../notifications.html" class="header-icon-btn"><i data-lucide="bell" style="width: 20px; height: 20px;"></i></a>
+          <a href="../profile.html" class="header-avatar"><div class="avatar-circle"><i data-lucide="user" style="width: 16px; height: 16px;"></i></div></a>
+        </div>
+      </header>
+
+      <div class="page-container">
+        <nav class="breadcrumb">
+          <a href="../homepage.html" class="breadcrumb-item">Dashboard</a>
+          <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+          <a href="../reports.html" class="breadcrumb-item">Reports</a>
+          <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+          <span class="breadcrumb-item active">Engagement Report</span>
+        </nav>
+
+        <div class="report-header">
+          <h1 class="report-title">Engagement Report</h1>
+          <div class="report-actions">
+            <button class="btn-secondary"><i data-lucide="download" style="width: 16px; height: 16px;"></i>Export CSV</button>
+            <button class="btn-primary"><i data-lucide="file-text" style="width: 16px; height: 16px;"></i>Export PDF</button>
+          </div>
+        </div>
+
+        <div class="filters-bar">
+          <div class="filter-group">
+            <span class="filter-label">Period:</span>
+            <select class="filter-select">
+              <option>Last 7 days</option>
+              <option selected>Last 30 days</option>
+              <option>Last 90 days</option>
+              <option>This Year</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">Department:</span>
+            <select class="filter-select"><option>All Departments</option></select>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-card-header"><div class="stat-card-icon primary"><i data-lucide="activity" style="width: 20px; height: 20px;"></i></div></div>
+            <div class="stat-card-value">78%</div>
+            <div class="stat-card-label">Overall Engagement Rate</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-header"><div class="stat-card-icon success"><i data-lucide="zap" style="width: 20px; height: 20px;"></i></div></div>
+            <div class="stat-card-value">245</div>
+            <div class="stat-card-label">Active Users This Week</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-header"><div class="stat-card-icon warning"><i data-lucide="shopping-bag" style="width: 20px; height: 20px;"></i></div></div>
+            <div class="stat-card-value">1,456</div>
+            <div class="stat-card-label">Offer Redemptions</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-header"><div class="stat-card-icon primary"><i data-lucide="clock" style="width: 20px; height: 20px;"></i></div></div>
+            <div class="stat-card-value">4.2</div>
+            <div class="stat-card-label">Avg. Sessions/User</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: 1rem;">Daily Active Users</h3>
+            <div class="chart-container">
+              <div class="chart-bar primary" style="height: 65%;"><span class="chart-label">Mon</span></div>
+              <div class="chart-bar primary" style="height: 75%;"><span class="chart-label">Tue</span></div>
+              <div class="chart-bar primary" style="height: 60%;"><span class="chart-label">Wed</span></div>
+              <div class="chart-bar primary" style="height: 80%;"><span class="chart-label">Thu</span></div>
+              <div class="chart-bar primary" style="height: 45%;"><span class="chart-label">Fri</span></div>
+              <div class="chart-bar primary" style="height: 35%;"><span class="chart-label">Sat</span></div>
+              <div class="chart-bar primary" style="height: 50%;"><span class="chart-label">Sun</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: 1rem;">Top Engaged Employees</h3>
+            <div class="engagement-list">
+              <div class="engagement-item">
+                <div class="engagement-rank">1</div>
+                <div class="engagement-info"><div class="engagement-name">Ahmed Hassan</div><div class="engagement-dept">Marketing</div></div>
+                <div class="progress-bar"><div class="progress-fill" style="width: 95%;"></div></div>
+                <div class="engagement-score">95%</div>
+              </div>
+              <div class="engagement-item">
+                <div class="engagement-rank">2</div>
+                <div class="engagement-info"><div class="engagement-name">Sara Abdullah</div><div class="engagement-dept">Sales</div></div>
+                <div class="progress-bar"><div class="progress-fill" style="width: 89%;"></div></div>
+                <div class="engagement-score">89%</div>
+              </div>
+              <div class="engagement-item">
+                <div class="engagement-rank">3</div>
+                <div class="engagement-info"><div class="engagement-name">Omar Ali</div><div class="engagement-dept">IT</div></div>
+                <div class="progress-bar"><div class="progress-fill" style="width: 85%;"></div></div>
+                <div class="engagement-score">85%</div>
+              </div>
+              <div class="engagement-item">
+                <div class="engagement-rank">4</div>
+                <div class="engagement-info"><div class="engagement-name">Fatima Al-Rashid</div><div class="engagement-dept">HR</div></div>
+                <div class="progress-bar"><div class="progress-fill" style="width: 82%;"></div></div>
+                <div class="engagement-score">82%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    function toggleSubmenu(button) {
+      const submenu = button.nextElementSibling;
+      const chevron = button.querySelector('.nav-item-chevron');
+      if (submenu && submenu.classList.contains('nav-submenu')) {
+        submenu.classList.toggle('show');
+        chevron.classList.toggle('open');
+      }
+    }
+    function toggleSidebar() {
+      const sidebar = document.querySelector('.sidebar');
+      sidebar.classList.toggle('collapsed');
+      localStorage.setItem('sidebar-collapsed', sidebar.classList.contains('collapsed'));
+    }
+
+    // Restore sidebar state
+    if (localStorage.getItem('sidebar-collapsed') === 'true') {
+      document.querySelector('.sidebar').classList.add('collapsed');
+    }
+  </script>
+</body>
+</html>
+

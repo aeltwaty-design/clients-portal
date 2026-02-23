@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>(function(){if(localStorage.getItem("walaplus-theme")==="aramco"){document.documentElement.classList.add("aramco-theme");}})();</script>
+  <title>WalaPlus - Contact Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    body {
+      background: linear-gradient(135deg, var(--color-primary-50) 0%, var(--color-neutral-100) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 1rem;
+    }
+    .auth-container {
+      width: 100%;
+      max-width: 480px;
+    }
+    .auth-card {
+      background: var(--color-base-white);
+      border-radius: var(--radius-2xl);
+      padding: 2.5rem;
+      box-shadow: var(--shadow-xl);
+    }
+    .auth-logo {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 2rem;
+    }
+    .auth-logo img {
+      height: 56px;
+    }
+    .auth-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--color-primary-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+      color: var(--color-primary-600);
+    }
+    .auth-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--color-text-primary);
+      text-align: center;
+      margin-bottom: 0.5rem;
+    }
+    .auth-subtitle {
+      font-size: 0.875rem;
+      color: var(--color-neutral-500);
+      text-align: center;
+      margin-bottom: 2rem;
+      line-height: 1.5;
+    }
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-text-primary);
+      margin-bottom: 0.5rem;
+    }
+    .form-label .required {
+      color: var(--color-danger-500);
+    }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--color-neutral-300);
+      border-radius: var(--radius-lg);
+      font-size: 1rem;
+      font-family: inherit;
+      transition: all 0.2s ease;
+      background: var(--color-base-white);
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--color-primary-500);
+      box-shadow: 0 0 0 3px var(--color-primary-100);
+    }
+    .form-input::placeholder, .form-textarea::placeholder {
+      color: var(--color-neutral-400);
+    }
+    .form-textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 480px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+    .input-with-icon {
+      position: relative;
+    }
+    .input-icon {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--color-neutral-400);
+    }
+    .input-with-icon .form-input {
+      padding-left: 2.75rem;
+    }
+    .submit-btn {
+      width: 100%;
+      padding: 0.875rem;
+      background: var(--color-primary-600);
+      color: white;
+      border: none;
+      border-radius: var(--radius-lg);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    .submit-btn:hover {
+      background: var(--color-primary-700);
+    }
+    .submit-btn:active {
+      transform: scale(0.98);
+    }
+    .back-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 1.5rem;
+      font-size: 0.875rem;
+      color: var(--color-neutral-600);
+      text-decoration: none;
+    }
+    .back-link:hover {
+      color: var(--color-primary-600);
+    }
+    .contact-info {
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--color-neutral-200);
+    }
+    .contact-info-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--color-neutral-600);
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+    .contact-methods {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+    }
+    .contact-method {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--color-neutral-600);
+    }
+    .contact-method i {
+      color: var(--color-primary-500);
+    }
+    .success-message {
+      display: none;
+      text-align: center;
+      padding: 1.5rem;
+    }
+    .success-message.show {
+      display: block;
+    }
+    .success-icon {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: var(--color-green-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+      color: var(--color-green-600);
+    }
+    .success-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      margin-bottom: 0.5rem;
+    }
+    .success-text {
+      font-size: 0.875rem;
+      color: var(--color-neutral-600);
+      line-height: 1.5;
+      margin-bottom: 1.5rem;
+    }
+    .login-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      background: var(--color-primary-600);
+      color: white;
+      border: none;
+      border-radius: var(--radius-lg);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+      text-decoration: none;
+    }
+    .login-btn:hover {
+      background: var(--color-primary-700);
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <a href="login.html">
+          <img src="https://cdn.prod.website-files.com/66316e2cfd2846d153e9c240/66586522e35f85e6bb5dbd8d_logow12.png" alt="WalaPlus">
+        </a>
+      </div>
+      
+      <div id="contactForm">
+        <div class="auth-icon">
+          <i data-lucide="headphones" style="width: 32px; height: 32px;"></i>
+        </div>
+        
+        <h1 class="auth-title">Contact Admin</h1>
+        <p class="auth-subtitle">Need an account? Fill out the form below and our admin team will get back to you within 24 hours.</p>
+        
+        <form onsubmit="handleSubmit(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">First Name <span class="required">*</span></label>
+              <input type="text" class="form-input" placeholder="Your first name" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Last Name <span class="required">*</span></label>
+              <input type="text" class="form-input" placeholder="Your last name" required>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Email Address <span class="required">*</span></label>
+            <div class="input-with-icon">
+              <i data-lucide="mail" class="input-icon" style="width: 20px; height: 20px;"></i>
+              <input type="email" class="form-input" placeholder="your.email@company.com" required>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Company Name <span class="required">*</span></label>
+            <div class="input-with-icon">
+              <i data-lucide="building" class="input-icon" style="width: 20px; height: 20px;"></i>
+              <input type="text" class="form-input" placeholder="Your company name" required>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Request Type <span class="required">*</span></label>
+            <select class="form-select" required>
+              <option value="">Select a request type...</option>
+              <option value="new-account">Request New Account</option>
+              <option value="access-issue">Access Issues</option>
+              <option value="account-recovery">Account Recovery</option>
+              <option value="general">General Inquiry</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Message <span class="required">*</span></label>
+            <textarea class="form-textarea" placeholder="Please describe your request in detail..." required></textarea>
+          </div>
+          
+          <button type="submit" class="submit-btn">
+            <i data-lucide="send" style="width: 18px; height: 18px;"></i>
+            Send Request
+          </button>
+        </form>
+        
+        <a href="login.html" class="back-link">
+          <i data-lucide="arrow-left" style="width: 18px; height: 18px;"></i>
+          Back to Login
+        </a>
+        
+        <div class="contact-info">
+          <div class="contact-info-title">Other ways to reach us</div>
+          <div class="contact-methods">
+            <div class="contact-method">
+              <i data-lucide="mail" style="width: 16px; height: 16px;"></i>
+              support@walaplus.com
+            </div>
+            <div class="contact-method">
+              <i data-lucide="phone" style="width: 16px; height: 16px;"></i>
+              +966 11 XXX XXXX
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div id="successMessage" class="success-message">
+        <div class="success-icon">
+          <i data-lucide="check-circle" style="width: 40px; height: 40px;"></i>
+        </div>
+        <h2 class="success-title">Request Submitted!</h2>
+        <p class="success-text">Thank you for contacting us. Our admin team will review your request and get back to you within 24 hours.</p>
+        <a href="login.html" class="login-btn">
+          <i data-lucide="arrow-left" style="width: 18px; height: 18px;"></i>
+          Back to Login
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+    
+    function handleSubmit(event) {
+      event.preventDefault();
+      document.getElementById('contactForm').style.display = 'none';
+      document.getElementById('successMessage').classList.add('show');
+      lucide.createIcons();
+    }
+  </script>
+</body>
+</html>
+

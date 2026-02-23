@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Theme Loader -->
+  <script>(function(){if(localStorage.getItem("walaplus-theme")==="aramco"){document.documentElement.classList.add("aramco-theme");}})();</script>
+  <title>WalaPlus - Employees</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    /* Selection Action Bar */
+    .selection-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1.25rem;
+      background: var(--color-base-white);
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-lg);
+      margin-bottom: 1rem;
+    }
+    .selection-bar.active {
+      display: flex;
+    }
+    .selection-bar-info {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--color-text-primary);
+    }
+    .selection-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .selection-btn-delete {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.5rem 1rem;
+      background: #dc2626;
+      color: white;
+      border: none;
+      border-radius: var(--radius-lg);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s;
+    }
+    .selection-btn-delete:hover {
+      background: #b91c1c;
+    }
+    .selection-btn-points {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.5rem 1rem;
+      background: var(--color-base-white);
+      color: var(--color-primary-500);
+      border: 1px solid var(--color-primary-500);
+      border-radius: var(--radius-lg);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .selection-btn-points:hover {
+      background: var(--color-primary-50);
+    }
+
+    /* Modal Overlay */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.active {
+      display: flex;
+    }
+    .modal-dialog {
+      background: white;
+      border-radius: var(--radius-xl);
+      width: 90%;
+      max-width: 480px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 1.5rem;
+    }
+    .modal-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--color-text-primary);
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--color-neutral-500);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+    }
+    .modal-close:hover {
+      color: var(--color-text-primary);
+    }
+    .modal-body {
+      padding: 0 1.5rem 1.5rem;
+    }
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0 1.5rem 1.5rem;
+    }
+    .modal-footer .btn-cancel {
+      background: none;
+      border: none;
+      color: var(--color-neutral-600);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 0.5rem 0;
+    }
+    .modal-footer .btn-cancel:hover {
+      color: var(--color-text-primary);
+    }
+
+    /* Delete Modal */
+    .delete-warning-box {
+      display: flex;
+      align-items: start;
+      gap: 0.75rem;
+      padding: 1rem;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: var(--radius-lg);
+      margin-bottom: 1.25rem;
+    }
+    .delete-warning-box-icon {
+      color: #ea580c;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .delete-warning-box-content {
+      flex: 1;
+    }
+    .delete-warning-box-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #9a3412;
+      margin-bottom: 0.125rem;
+    }
+    .delete-warning-box-text {
+      font-size: 0.8125rem;
+      color: #9a3412;
+    }
+    .delete-names-list {
+      font-size: 0.875rem;
+      color: var(--color-text-primary);
+      line-height: 1.6;
+      margin-bottom: 0.5rem;
+    }
+    .modal-footer .btn-delete {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.5rem 1.25rem;
+      background: #dc2626;
+      color: white;
+      border: none;
+      border-radius: var(--radius-lg);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s;
+    }
+    .modal-footer .btn-delete:hover {
+      background: #b91c1c;
+    }
+
+    .modal-footer .btn-send {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.5rem 1.25rem;
+      background: var(--color-primary-500);
+      color: white;
+      border: none;
+      border-radius: var(--radius-lg);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s;
+    }
+    .modal-footer .btn-send:hover {
+      background: var(--color-primary-600);
+    }
+
+    /* Kebab Menu */
+    .kebab-wrapper {
+      position: relative;
+    }
+    .kebab-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--color-neutral-500);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-md);
+      transition: background 0.2s;
+    }
+    .kebab-btn:hover {
+      background: var(--color-neutral-100);
+      color: var(--color-text-primary);
+    }
+    .kebab-menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      z-index: 100;
+      min-width: 180px;
+      background: var(--color-base-white);
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      padding: 0.375rem 0;
+      margin-top: 4px;
+    }
+    .kebab-menu.open {
+      display: block;
+    }
+    .kebab-menu-item {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      width: 100%;
+      padding: 0.5rem 1rem;
+      background: none;
+      border: none;
+      font-size: 0.8125rem;
+      color: var(--color-text-primary);
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s;
+      text-align: left;
+    }
+    .kebab-menu-item:hover {
+      background: var(--color-neutral-50);
+    }
+    .kebab-menu-item.danger {
+      color: #dc2626;
+    }
+    .kebab-menu-item.danger:hover {
+      background: #fef2f2;
+    }
+    .kebab-menu-item i {
+      flex-shrink: 0;
+    }
+
+    /* Invite Dropdown */
+    .invite-dropdown-wrapper {
+      position: relative;
+    }
+    .invite-dropdown-wrapper .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .invite-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      background: var(--color-base-white);
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      min-width: 180px;
+      z-index: 100;
+      overflow: hidden;
+    }
+    .invite-dropdown.show {
+      display: block;
+    }
+    .invite-dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      padding: 0.75rem 1rem;
+      font-size: 0.875rem;
+      color: var(--color-text-primary);
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+    .invite-dropdown-item:hover {
+      background: var(--color-neutral-50);
+    }
+    .invite-dropdown-item i {
+      color: var(--color-neutral-500);
+    }
+
+    /* Filter & Export toolbar buttons */
+    .toolbar-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.5rem 1rem;
+      background: var(--color-base-white);
+      color: var(--color-primary-500);
+      border: 1px solid var(--color-primary-500);
+      border-radius: var(--radius-full);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .toolbar-btn:hover {
+      background: var(--color-primary-50);
+    }
+
+    /* Filter Drawer Overlay */
+    .filter-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      z-index: 9998;
+    }
+    .filter-overlay.active {
+      display: block;
+    }
+
+    /* Filter Drawer */
+    .filter-drawer {
+      position: fixed;
+      top: 0;
+      right: -340px;
+      width: 320px;
+      height: 100vh;
+      background: var(--color-base-white);
+      z-index: 9999;
+      box-shadow: -4px 0 24px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      transition: right 0.3s ease;
+      overflow-y: auto;
+    }
+    .filter-drawer.open {
+      right: 0;
+    }
+    .filter-drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--color-neutral-200);
+    }
+    .filter-drawer-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--color-text-primary);
+    }
+    .filter-drawer-close {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--color-neutral-500);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+    }
+    .filter-drawer-close:hover {
+      color: var(--color-text-primary);
+    }
+    .filter-drawer-body {
+      flex: 1;
+      padding: 1.5rem;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .filter-label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--color-text-primary);
+    }
+    .filter-select {
+      width: 100%;
+      padding: 0.625rem 0.75rem;
+      border: 1px solid var(--color-neutral-300);
+      border-radius: var(--radius-lg);
+      font-size: 0.875rem;
+      color: var(--color-text-primary);
+      background: var(--color-base-white);
+      font-family: inherit;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: left 0.75rem center;
+      padding-left: 2rem;
+    }
+    .filter-select:focus {
+      outline: none;
+      border-color: var(--color-primary-500);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    }
+    .filter-date-input {
+      width: 100%;
+      padding: 0.625rem 0.75rem;
+      border: 1px solid var(--color-neutral-300);
+      border-radius: var(--radius-lg);
+      font-size: 0.875rem;
+      color: var(--color-text-primary);
+      background: var(--color-base-white);
+      font-family: inherit;
+    }
+    .filter-date-input:focus {
+      outline: none;
+      border-color: var(--color-primary-500);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    }
+    .filter-range-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .filter-range-input {
+      flex: 1;
+      min-width: 0;
+      padding: 0.625rem 0.75rem;
+      border: 1px solid var(--color-neutral-300);
+      border-radius: var(--radius-lg);
+      font-size: 0.875rem;
+      color: var(--color-text-primary);
+      background: var(--color-base-white);
+      font-family: inherit;
+      text-align: center;
+      box-sizing: border-box;
+    }
+    .filter-range-input::placeholder {
+      color: var(--color-neutral-400);
+    }
+    .filter-range-input:focus {
+      outline: none;
+      border-color: var(--color-primary-500);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    }
+    .filter-range-separator {
+      font-size: 0.8125rem;
+      color: var(--color-neutral-500);
+      font-weight: 500;
+    }
+    .filter-drawer-footer {
+      padding: 1.25rem 1.5rem;
+      border-top: 1px solid var(--color-neutral-200);
+      display: flex;
+      gap: 0.75rem;
+    }
+    .filter-apply-btn {
+      flex: 1;
+      padding: 0.625rem 1rem;
+      background: var(--color-primary-500);
+      color: white;
+      border: none;
+      border-radius: var(--radius-lg);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.2s;
+    }
+    .filter-apply-btn:hover {
+      background: var(--color-primary-600);
+    }
+    .filter-reset-btn {
+      flex: 1;
+      padding: 0.625rem 1rem;
+      background: var(--color-base-white);
+      color: var(--color-primary-500);
+      border: 1px solid var(--color-primary-500);
+      border-radius: var(--radius-lg);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .filter-reset-btn:hover {
+      background: var(--color-primary-50);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="../homepage.html">
+          <img src="https://cdn.prod.website-files.com/66316e2cfd2846d153e9c240/66586522e35f85e6bb5dbd8d_logow12.png" alt="WalaPlus" class="sidebar-logo">
+        </a>
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+          <i data-lucide="chevron-left" style="width: 20px; height: 20px;"></i>
+        </button>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="../homepage.html" class="nav-item" data-tooltip="Dashboard">
+          <i data-lucide="home" class="nav-item-icon"></i>
+          <span class="nav-item-label">Dashboard</span>
+        </a>
+        <div class="nav-group">
+          <button class="nav-item" data-tooltip="Users" onclick="toggleSubmenu(this)">
+            <i data-lucide="users" class="nav-item-icon"></i>
+            <span class="nav-item-label">Users</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="employees.html" class="nav-submenu-item">Employees</a>
+            <a href="family-accounts.html" class="nav-submenu-item">Family Accounts</a>
+            <a href="invitations.html" class="nav-submenu-item">Invitations</a>
+          </div>
+        </div>
+        <a href="../departments.html" class="nav-item" data-tooltip="Departments">
+          <i data-lucide="building-2" class="nav-item-icon"></i>
+          <span class="nav-item-label">Departments</span>
+        </a>
+        <a href="../Company Special Offers/offers.html" class="nav-item" data-tooltip="Company Offers">
+          <i data-lucide="tag" class="nav-item-icon"></i>
+          <span class="nav-item-label">Company Offers</span>
+        </a>
+        <div class="nav-group">
+          <button class="nav-item" data-tooltip="Points &amp; Rewards" onclick="toggleSubmenu(this)">
+            <i data-lucide="coins" class="nav-item-icon"></i>
+            <span class="nav-item-label">Points &amp; Rewards</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="../grant-points.html" class="nav-submenu-item">Grant Points</a>
+            <a href="../charge-points.html" class="nav-submenu-item">Charge Points</a>
+            <a href="../wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="../rewards.html" class="nav-submenu-item">Rewards</a>
+            <a href="../reward-requests.html" class="nav-submenu-item">Reward Requests</a>
+            <a href="../points-history.html" class="nav-submenu-item">Points History</a>
+          </div>
+        </div>
+        <div class="nav-group">
+          <button class="nav-item" data-tooltip="Reports" onclick="toggleSubmenu(this)">
+            <i data-lucide="bar-chart-3" class="nav-item-icon"></i>
+            <span class="nav-item-label">Reports</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="../reports.html" class="nav-submenu-item">All Reports</a>
+            <a href="../reports/users.html" class="nav-submenu-item">Users</a>
+            <a href="../reports/engagement.html" class="nav-submenu-item">Engagement</a>
+            <a href="../reports/transactions.html" class="nav-submenu-item">Transactions</a>
+            <a href="../reports/points.html" class="nav-submenu-item">Points</a>
+            <a href="../reports/departments.html" class="nav-submenu-item">Departments</a>
+            <a href="../reports/offers.html" class="nav-submenu-item">Offers</a>
+          </div>
+        </div>
+        <a href="../api-integration.html" class="nav-item" data-tooltip="API Integration">
+          <i data-lucide="plug" class="nav-item-icon"></i>
+          <span class="nav-item-label">API Integration</span>
+        </a>
+        <div class="nav-group">
+          <button class="nav-item" data-tooltip="Bravo Plus" onclick="toggleSubmenu(this)">
+            <i data-lucide="gift" class="nav-item-icon"></i>
+            <span class="nav-item-label">Bravo Plus</span>
+            <span class="nav-item-badge">New</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="../bravoplus/dashboard.html" class="nav-submenu-item">Dashboard</a>
+            <a href="../bravoplus/send-rewards.html" class="nav-submenu-item">Send Rewards</a>
+            <a href="../bravoplus/recipients.html" class="nav-submenu-item">Recipients</a>
+            <a href="../bravoplus/wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="../bravoplus/reports.html" class="nav-submenu-item">Reports</a>
+            <a href="../bravoplus/integrations.html" class="nav-submenu-item">Integrations</a>
+            <a href="../bravoplus/settings.html" class="nav-submenu-item">Settings</a>
+          </div>
+        </div>
+        <a href="../settings.html" class="nav-item" data-tooltip="Settings">
+          <i data-lucide="settings" class="nav-item-icon"></i>
+          <span class="nav-item-label">Settings</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <header class="header">
+        <div class="header-user">
+          <img src="https://companieslogo.com/img/orig/2222.SR-99009d53.png?t=1720244490" alt="Saudi Aramco" class="header-company-logo">
+          <div class="header-user-info">
+            <p class="header-user-greeting">Good evening, Mohammed Ahmed</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="header-lang-btn">
+            <span>English</span>
+            <i data-lucide="chevron-down" style="width: 16px; height: 16px;"></i>
+          </button>
+          <a href="../settings.html" class="header-icon-btn" title="Settings">
+            <i data-lucide="settings" style="width: 20px; height: 20px;"></i>
+          </a>
+          <a href="../notifications.html" class="header-icon-btn">
+            <i data-lucide="bell" style="width: 20px; height: 20px;"></i>
+            <span class="notification-badge">2</span>
+          </a>
+          <a href="../profile.html" class="header-avatar">
+            <div class="avatar-circle">
+              <i data-lucide="user" style="width: 16px; height: 16px;"></i>
+            </div>
+          </a>
+        </div>
+      </header>
+
+      <div class="page-container">
+        <div class="breadcrumbs">
+          <a href="../homepage.html" class="breadcrumb-item">Dashboard</a>
+          <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+          <a href="#" class="breadcrumb-item">Users</a>
+          <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+          <span class="breadcrumb-item current">Employees</span>
+        </div>
+
+        <div class="page-header">
+          <div class="page-header-content">
+            <h1 class="page-title">Employees</h1>
+            <p class="page-subtitle">Manage your company employees and their points</p>
+          </div>
+          <div class="page-header-actions">
+            <a href="employee-delete-multiple.html" class="btn-danger">
+              <i data-lucide="trash-2" style="width: 18px; height: 18px;"></i>
+              Delete Multiple
+            </a>
+            <div class="invite-dropdown-wrapper">
+              <button class="btn-primary" onclick="toggleInviteDropdown()">
+                <i data-lucide="user-plus" style="width: 18px; height: 18px;"></i>
+                Invite Employee
+                <i data-lucide="chevron-down" style="width: 16px; height: 16px;"></i>
+              </button>
+              <div class="invite-dropdown" id="inviteDropdown">
+                <a href="invitation-send.html" class="invite-dropdown-item">
+                  <i data-lucide="edit" style="width: 16px; height: 16px;"></i>
+                  Manually
+                </a>
+                <a href="invitation-bulk-send.html" class="invite-dropdown-item">
+                  <i data-lucide="upload" style="width: 16px; height: 16px;"></i>
+                  Upload File
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+          <div class="stat-mini-card">
+            <div class="stat-mini-icon blue">
+              <i data-lucide="users" style="width: 20px; height: 20px;"></i>
+            </div>
+            <div class="stat-mini-content">
+              <span class="stat-mini-value">200</span>
+              <span class="stat-mini-label">Total Employees</span>
+            </div>
+          </div>
+          <div class="stat-mini-card">
+            <div class="stat-mini-icon green">
+              <i data-lucide="user-check" style="width: 20px; height: 20px;"></i>
+            </div>
+            <div class="stat-mini-content">
+              <span class="stat-mini-value">185</span>
+              <span class="stat-mini-label">Active</span>
+            </div>
+          </div>
+          <div class="stat-mini-card">
+            <div class="stat-mini-icon orange">
+              <i data-lucide="user-x" style="width: 20px; height: 20px;"></i>
+            </div>
+            <div class="stat-mini-content">
+              <span class="stat-mini-value">15</span>
+              <span class="stat-mini-label">Inactive</span>
+            </div>
+          </div>
+          <div class="stat-mini-card">
+            <div class="stat-mini-icon purple">
+              <i data-lucide="mail" style="width: 20px; height: 20px;"></i>
+            </div>
+            <div class="stat-mini-content">
+              <span class="stat-mini-value">12</span>
+              <span class="stat-mini-label">Pending Invitations</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Selection Action Bar -->
+        <div class="selection-bar" id="selectionBar">
+          <div class="selection-bar-info">
+            <span id="selectedCount">0</span> employees selected
+          </div>
+          <div class="selection-bar-actions">
+            <button class="selection-btn-delete" onclick="openDeleteModal()">
+              <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i>
+              Delete
+            </button>
+            <button class="selection-btn-points">
+              <i data-lucide="send" style="width: 16px; height: 16px;"></i>
+              Grant Points
+            </button>
+          </div>
+        </div>
+
+        <!-- Table Card -->
+        <div class="card">
+          <div class="table-toolbar">
+            <div class="table-toolbar-right">
+              <div class="search-input-wrapper">
+                <i data-lucide="search" class="search-icon"></i>
+                <input type="text" class="search-input" placeholder="Search by name, email, or employee number...">
+              </div>
+            </div>
+            <div class="table-toolbar-left" style="display: flex; gap: 0.5rem;">
+              <button class="toolbar-btn" onclick="openFilterDrawer()">
+                <i data-lucide="filter" style="width: 16px; height: 16px;"></i>
+                Filter
+              </button>
+              <button class="toolbar-btn" onclick="exportEmployees()">
+                <i data-lucide="share" style="width: 16px; height: 16px;"></i>
+                Export
+              </button>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th><input type="checkbox" class="table-checkbox"></th>
+                  <th>Employee</th>
+                  <th>Employee ID</th>
+                  <th>Department</th>
+                  <th>Points Balance</th>
+                  <th>Status</th>
+                  <th>Join Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><input type="checkbox" class="table-checkbox"></td>
+                  <td>
+                    <div class="user-cell">
+                      <div class="user-avatar blue">MA</div>
+                      <div class="user-info">
+                        <a href="employee-details.html" class="user-name">Mohammed Ahmed</a>
+                        <span class="user-email">mohammed@company.com</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td>EMP-001</td>
+                  <td>Sales</td>
+                  <td><span class="points-value">2,500</span></td>
+                  <td><span class="status-badge success">Active</span></td>
+                  <td>15/01/2023</td>
+                  <td>
+                    <div class="kebab-wrapper">
+                      <button class="kebab-btn" onclick="toggleKebab(this)"><i data-lucide="more-vertical" style="width: 18px; height: 18px;"></i></button>
+                      <div class="kebab-menu">
+                        <button class="kebab-menu-item" onclick="viewEmployee('Mohammed Ahmed')"><i data-lucide="eye" style="width: 16px; height: 16px;"></i> View Details</button>
+                        <button class="kebab-menu-item"><i data-lucide="send" style="width: 16px; height: 16px;"></i> Grant Points</button>
+                        <button class="kebab-menu-item danger" onclick="deleteEmployee('Mohammed Ahmed')"><i data-lucide="trash-2" style="width: 16px; height: 16px;"></i> Delete</button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox" class="table-checkbox"></td>
+                  <td>
+                    <div class="user-cell">
+                      <div class="user-avatar purple">SA</div>
+                      <div class="user-info">
+                        <a href="employee-details.html" class="user-name">Sara Al-Harbi</a>
+                        <span class="user-email">sara@company.com</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td>EMP-002</td>
+                  <td>Marketing</td>
+                  <td><span class="points-value">1,800</span></td>
+                  <td><span class="status-badge success">Active</span></td>
+                  <td>20/02/2023</td>
+                  <td>
+                    <div class="kebab-wrapper">
+                      <button class="kebab-btn" onclick="toggleKebab(this)"><i data-lucide="more-vertical" style="width: 18px; height: 18px;"></i></button>
+                      <div class="kebab-menu">
+                        <button class="kebab-menu-item" onclick="viewEmployee('Sara Al-Harbi')"><i data-lucide="eye" style="width: 16px; height: 16px;"></i> View Details</button>
+                        <button class="kebab-menu-item"><i data-lucide="send" style="width: 16px; height: 16px;"></i> Grant Points</button>
+                        <button class="kebab-menu-item danger" onclick="deleteEmployee('Sara Al-Harbi')"><i data-lucide="trash-2" style="width: 16px; height: 16px;"></i> Delete</button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox" class="table-checkbox"></td>
+                  <td>
+                    <div class="user-cell">
+                      <div class="user-avatar green">AS</div>
+                      <div class="user-info">
+                        <a href="employee-details.html" class="user-name">Ahmed Saeed</a>
+                        <span class="user-email">ahmed.s@company.com</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td>EMP-003</td>
+                  <td>IT</td>
+                  <td><span class="points-value">3,200</span></td>
+                  <td><span class="status-badge success">Active</span></td>
+                  <td>10/03/2023</td>
+                  <td>
+                    <div class="kebab-wrapper">
+                      <button class="kebab-btn" onclick="toggleKebab(this)"><i data-lucide="more-vertical" style="width: 18px; height: 18px;"></i></button>
+                      <div class="kebab-menu">
+                        <button class="kebab-menu-item" onclick="viewEmployee('Ahmed Saeed')"><i data-lucide="eye" style="width: 16px; height: 16px;"></i> View Details</button>
+                        <button class="kebab-menu-item"><i data-lucide="send" style="width: 16px; height: 16px;"></i> Grant Points</button>
+                        <button class="kebab-menu-item danger" onclick="deleteEmployee('Ahmed Saeed')"><i data-lucide="trash-2" style="width: 16px; height: 16px;"></i> Delete</button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox" class="table-checkbox"></td>
+                  <td>
+                    <div class="user-cell">
+                      <div class="user-avatar orange">KO</div>
+                      <div class="user-info">
+                        <a href="employee-details.html" class="user-name">Khaled Omar</a>
+                        <span class="user-email">khaled@company.com</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td>EMP-004</td>
+                  <td>Accounting</td>
+                  <td><span class="points-value">950</span></td>
+                  <td><span class="status-badge warning">Inactive</span></td>
+                  <td>05/04/2023</td>
+                  <td>
+                    <div class="kebab-wrapper">
+                      <button class="kebab-btn" onclick="toggleKebab(this)"><i data-lucide="more-vertical" style="width: 18px; height: 18px;"></i></button>
+                      <div class="kebab-menu">
+                        <button class="kebab-menu-item" onclick="viewEmployee('Khaled Omar')"><i data-lucide="eye" style="width: 16px; height: 16px;"></i> View Details</button>
+                        <button class="kebab-menu-item"><i data-lucide="send" style="width: 16px; height: 16px;"></i> Grant Points</button>
+                        <button class="kebab-menu-item danger" onclick="deleteEmployee('Khaled Omar')"><i data-lucide="trash-2" style="width: 16px; height: 16px;"></i> Delete</button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox" class="table-checkbox"></td>
+                  <td>
+                    <div class="user-cell">
+                      <div class="user-avatar">FA</div>
+                      <div class="user-info">
+                        <a href="employee-details.html" class="user-name">Fatima Abdullah</a>
+                        <span class="user-email">fatima@company.com</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td>EMP-005</td>
+                  <td>HR</td>
+                  <td><span class="points-value">1,500</span></td>
+                  <td><span class="status-badge success">Active</span></td>
+                  <td>15/05/2023</td>
+                  <td>
+                    <div class="kebab-wrapper">
+                      <button class="kebab-btn" onclick="toggleKebab(this)"><i data-lucide="more-vertical" style="width: 18px; height: 18px;"></i></button>
+                      <div class="kebab-menu">
+                        <button class="kebab-menu-item" onclick="viewEmployee('Fatima Abdullah')"><i data-lucide="eye" style="width: 16px; height: 16px;"></i> View Details</button>
+                        <button class="kebab-menu-item"><i data-lucide="send" style="width: 16px; height: 16px;"></i> Grant Points</button>
+                        <button class="kebab-menu-item danger" onclick="deleteEmployee('Fatima Abdullah')"><i data-lucide="trash-2" style="width: 16px; height: 16px;"></i> Delete</button>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pagination">
+            <div class="pagination-info">
+              Showing <strong>1-5</strong> of <strong>200</strong> employees
+            </div>
+            <div class="pagination-controls">
+              <button class="pagination-btn" disabled>
+                <i data-lucide="chevron-left" style="width: 18px; height: 18px;"></i>
+              </button>
+              <button class="pagination-btn active">1</button>
+              <button class="pagination-btn">2</button>
+              <button class="pagination-btn">3</button>
+              <span class="pagination-dots">...</span>
+              <button class="pagination-btn">40</button>
+              <button class="pagination-btn">
+                <i data-lucide="chevron-right" style="width: 18px; height: 18px;"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-overlay" id="deleteModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title">Confirm Deletion</h2>
+        <button class="modal-close" onclick="closeDeleteModal()">
+          <i data-lucide="x" style="width: 20px; height: 20px;"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="delete-warning-box">
+          <i data-lucide="alert-circle" class="delete-warning-box-icon" style="width: 22px; height: 22px;"></i>
+          <div class="delete-warning-box-content">
+            <div class="delete-warning-box-title">Are you sure?</div>
+            <div class="delete-warning-box-text">This action cannot be undone.</div>
+          </div>
+        </div>
+        <div class="delete-names-list" id="deleteNamesList"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-delete" onclick="confirmBulkDelete()">Delete</button>
+        <button class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter Drawer Overlay -->
+  <div class="filter-overlay" id="filterOverlay" onclick="closeFilterDrawer()"></div>
+
+  <!-- Filter Drawer -->
+  <div class="filter-drawer" id="filterDrawer">
+    <div class="filter-drawer-header">
+      <h2 class="filter-drawer-title">Filter</h2>
+      <button class="filter-drawer-close" onclick="closeFilterDrawer()">
+        <i data-lucide="x" style="width: 20px; height: 20px;"></i>
+      </button>
+    </div>
+    <div class="filter-drawer-body">
+      <div class="filter-group">
+        <label class="filter-label">Status</label>
+        <select class="filter-select" id="filterStatus">
+          <option value="">All Statuses</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Department</label>
+        <select class="filter-select" id="filterDepartment">
+          <option value="">All Departments</option>
+          <option value="sales">Sales</option>
+          <option value="marketing">Marketing</option>
+          <option value="it">IT</option>
+          <option value="hr">HR</option>
+          <option value="accounting">Accounting</option>
+          <option value="finance">Finance</option>
+          <option value="operations">Operations</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Join Date</label>
+        <div class="filter-range-row">
+          <input type="date" class="filter-date-input" id="filterDateFrom" style="flex: 1; min-width: 0;">
+          <span class="filter-range-separator">To</span>
+          <input type="date" class="filter-date-input" id="filterDateTo" style="flex: 1; min-width: 0;">
+        </div>
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Points Balance</label>
+        <div class="filter-range-row">
+          <input type="number" class="filter-range-input" id="filterPointsFrom" placeholder="From">
+          <span class="filter-range-separator">To</span>
+          <input type="number" class="filter-range-input" id="filterPointsTo" placeholder="To">
+        </div>
+      </div>
+    </div>
+    <div class="filter-drawer-footer">
+      <button class="filter-apply-btn" onclick="applyFilters()">Apply</button>
+      <button class="filter-reset-btn" onclick="resetFilters()">Reset</button>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+    
+    function toggleSubmenu(button) {
+      const submenu = button.nextElementSibling;
+      const chevron = button.querySelector('.nav-item-chevron');
+      if (submenu && submenu.classList.contains('nav-submenu')) {
+        submenu.classList.toggle('show');
+        chevron.classList.toggle('open');
+      }
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.querySelector('.sidebar');
+      sidebar.classList.toggle('collapsed');
+      localStorage.setItem('sidebar-collapsed', sidebar.classList.contains('collapsed'));
+    }
+
+    // Restore sidebar state
+    if (localStorage.getItem('sidebar-collapsed') === 'true') {
+      document.querySelector('.sidebar').classList.add('collapsed');
+    }
+    
+    function showNotification(message) {
+      alert(message);
+    }
+    
+    function viewEmployee(name) {
+      window.location.href = 'employee-details.html';
+    }
+    
+    function deleteEmployee(name) {
+      if(confirm('Are you sure you want to delete ' + name + '?')) {
+        alert(name + ' has been deleted.');
+      }
+    }
+
+    // ── Kebab Menu ──
+    function toggleKebab(btn) {
+      const menu = btn.nextElementSibling;
+      const isOpen = menu.classList.contains('open');
+      // Close all other menus first
+      document.querySelectorAll('.kebab-menu.open').forEach(m => m.classList.remove('open'));
+      if (!isOpen) {
+        menu.classList.add('open');
+      }
+    }
+
+    // Close kebab menus when clicking outside
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.kebab-wrapper')) {
+        document.querySelectorAll('.kebab-menu.open').forEach(m => m.classList.remove('open'));
+      }
+    });
+
+    // ── Checkbox Selection ──
+    function initCheckboxes() {
+      const headerCheckbox = document.querySelector('thead .table-checkbox');
+      const rowCheckboxes = document.querySelectorAll('tbody .table-checkbox');
+
+      headerCheckbox.addEventListener('change', function() {
+        rowCheckboxes.forEach(cb => { cb.checked = this.checked; });
+        updateSelectionBar();
+      });
+
+      rowCheckboxes.forEach(cb => {
+        cb.addEventListener('change', function() {
+          const allChecked = [...rowCheckboxes].every(c => c.checked);
+          const someChecked = [...rowCheckboxes].some(c => c.checked);
+          headerCheckbox.checked = allChecked;
+          headerCheckbox.indeterminate = someChecked && !allChecked;
+          updateSelectionBar();
+        });
+      });
+    }
+
+    function getSelectedEmployees() {
+      const rows = document.querySelectorAll('tbody tr');
+      const selected = [];
+      rows.forEach(row => {
+        const cb = row.querySelector('.table-checkbox');
+        if (cb && cb.checked) {
+          const nameEl = row.querySelector('.user-name');
+          if (nameEl) selected.push(nameEl.textContent.trim());
+        }
+      });
+      return selected;
+    }
+
+    function updateSelectionBar() {
+      const selected = getSelectedEmployees();
+      const bar = document.getElementById('selectionBar');
+      const count = document.getElementById('selectedCount');
+
+      if (selected.length > 0) {
+        bar.classList.add('active');
+        count.textContent = selected.length;
+      } else {
+        bar.classList.remove('active');
+      }
+      lucide.createIcons();
+    }
+
+    // ── Delete Modal ──
+    function openDeleteModal() {
+      const names = getSelectedEmployees();
+      if (names.length === 0) return;
+      document.getElementById('deleteNamesList').textContent = names.join(', ');
+      document.getElementById('deleteModal').classList.add('active');
+      lucide.createIcons();
+    }
+
+    function closeDeleteModal() {
+      document.getElementById('deleteModal').classList.remove('active');
+    }
+
+    function confirmBulkDelete() {
+      const names = getSelectedEmployees();
+      closeDeleteModal();
+      // Uncheck all
+      document.querySelectorAll('.table-checkbox').forEach(cb => { cb.checked = false; cb.indeterminate = false; });
+      updateSelectionBar();
+      alert(names.length + ' employee(s) deleted successfully.');
+    }
+
+    // Init checkboxes on load
+    initCheckboxes();
+
+    // Filter Drawer
+    function openFilterDrawer() {
+      document.getElementById('filterDrawer').classList.add('open');
+      document.getElementById('filterOverlay').classList.add('active');
+      lucide.createIcons();
+    }
+
+    function closeFilterDrawer() {
+      document.getElementById('filterDrawer').classList.remove('open');
+      document.getElementById('filterOverlay').classList.remove('active');
+    }
+
+    function applyFilters() {
+      // In a real app, this would filter the table data
+      closeFilterDrawer();
+      showNotification('Filters applied successfully.');
+    }
+
+    function resetFilters() {
+      document.getElementById('filterStatus').value = '';
+      document.getElementById('filterDepartment').value = '';
+      document.getElementById('filterDateFrom').value = '';
+      document.getElementById('filterDateTo').value = '';
+      document.getElementById('filterPointsFrom').value = '';
+      document.getElementById('filterPointsTo').value = '';
+    }
+
+    function exportEmployees() {
+      showNotification('Export started! The file will be downloaded shortly.');
+    }
+
+    // ── Invite Dropdown ──
+    function toggleInviteDropdown() {
+      document.getElementById('inviteDropdown').classList.toggle('show');
+    }
+
+    document.addEventListener('click', function(e) {
+      const wrapper = document.querySelector('.invite-dropdown-wrapper');
+      if (wrapper && !wrapper.contains(e.target)) {
+        document.getElementById('inviteDropdown').classList.remove('show');
+      }
+    });
+  </script>
+</body>
+</html>

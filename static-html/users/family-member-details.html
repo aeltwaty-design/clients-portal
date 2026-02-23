@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WalaPlus Client Portal - Family Member Details</title>
+  
+  <script>
+    (function() {
+      var theme = localStorage.getItem('walaplus-theme');
+      if (theme === 'aramco') {
+        document.documentElement.classList.add('aramco-theme');
+      }
+    })();
+  </script>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="../styles.css">
+  
+  <style>
+    .detail-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+    .detail-header-left {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+    .detail-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: var(--color-primary-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-primary-600);
+    }
+    .detail-info h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--color-text-primary);
+      margin-bottom: 0.25rem;
+    }
+    .detail-subtitle {
+      font-size: 0.875rem;
+      color: var(--color-neutral-500);
+      margin-bottom: 0.5rem;
+    }
+    .detail-badges {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .detail-badge {
+      padding: 0.25rem 0.75rem;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    .detail-badge.active {
+      background: var(--color-green-100);
+      color: var(--color-green-700);
+    }
+    .detail-badge.relation {
+      background: var(--color-primary-100);
+      color: var(--color-primary-700);
+    }
+    .detail-actions {
+      display: flex;
+      gap: 0.75rem;
+    }
+    .linked-employee-card {
+      background: var(--color-primary-50);
+      border: 1px solid var(--color-primary-200);
+      border-radius: var(--radius-xl);
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .linked-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--color-primary-200);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-primary-600);
+    }
+    .linked-info {
+      flex: 1;
+    }
+    .linked-label {
+      font-size: 0.75rem;
+      color: var(--color-primary-600);
+      margin-bottom: 0.125rem;
+    }
+    .linked-name {
+      font-weight: 600;
+      color: var(--color-text-primary);
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 768px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat-card {
+      background: var(--color-base-white);
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-xl);
+      padding: 1.25rem;
+    }
+    .stat-card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.75rem;
+    }
+    .stat-card-icon.primary {
+      background: var(--color-primary-100);
+      color: var(--color-primary-600);
+    }
+    .stat-card-icon.success {
+      background: var(--color-green-100);
+      color: var(--color-green-600);
+    }
+    .stat-card-icon.warning {
+      background: var(--color-warning-100);
+      color: var(--color-warning-600);
+    }
+    .stat-card-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--color-text-primary);
+    }
+    .stat-card-label {
+      font-size: 0.875rem;
+      color: var(--color-neutral-500);
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+    }
+    @media (max-width: 768px) {
+      .info-grid { grid-template-columns: 1fr; }
+    }
+    .info-section {
+      margin-bottom: 1.5rem;
+    }
+    .info-section-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--color-text-primary);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .info-section-title i {
+      color: var(--color-primary-500);
+    }
+    .info-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--color-neutral-100);
+    }
+    .info-item:last-child {
+      border-bottom: none;
+    }
+    .info-label {
+      font-size: 0.875rem;
+      color: var(--color-neutral-500);
+    }
+    .info-value {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-text-primary);
+    }
+    .usage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .usage-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem;
+      background: var(--color-neutral-50);
+      border-radius: var(--radius-lg);
+    }
+    .usage-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-lg);
+      background: var(--color-green-100);
+      color: var(--color-green-600);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .usage-info {
+      flex: 1;
+    }
+    .usage-title {
+      font-weight: 500;
+      color: var(--color-text-primary);
+    }
+    .usage-details {
+      font-size: 0.875rem;
+      color: var(--color-neutral-500);
+    }
+    .usage-amount {
+      font-weight: 600;
+      color: var(--color-text-primary);
+    }
+
+    /* Delete Confirmation Modal */
+    .delete-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    .delete-modal-overlay.open {
+      display: flex;
+    }
+    .delete-modal {
+      background: var(--color-base-white);
+      border-radius: var(--radius-xl, 12px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+      width: 100%;
+      max-width: 440px;
+      overflow: hidden;
+    }
+    .delete-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--color-neutral-100);
+    }
+    .delete-modal-header h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #dc2626;
+      margin: 0;
+    }
+    .delete-modal-close {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--color-neutral-400);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      border-radius: var(--radius-md);
+      transition: all 0.2s;
+    }
+    .delete-modal-close:hover {
+      color: var(--color-text-primary);
+      background: var(--color-neutral-100);
+    }
+    .delete-modal-body {
+      padding: 2rem 1.5rem;
+      text-align: center;
+    }
+    .delete-modal-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #fef2f2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+    }
+    .delete-modal-body p {
+      margin: 0;
+    }
+    .delete-modal-body .modal-msg {
+      font-size: 0.9375rem;
+      color: var(--color-text-primary);
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+    }
+    .delete-modal-body .modal-sub {
+      font-size: 0.8125rem;
+      color: var(--color-neutral-500);
+    }
+    .delete-modal-body .modal-sub strong {
+      color: var(--color-text-primary);
+    }
+    .delete-modal-footer {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--color-neutral-100);
+    }
+    .delete-modal-footer .btn-cancel {
+      padding: 0.5rem 1.25rem;
+      background: var(--color-base-white);
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-lg);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--color-text-primary);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .delete-modal-footer .btn-cancel:hover {
+      background: var(--color-neutral-50);
+    }
+    .delete-modal-footer .btn-confirm-delete {
+      padding: 0.5rem 1.25rem;
+      background: #dc2626;
+      border: none;
+      border-radius: var(--radius-lg);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: white;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      transition: all 0.2s;
+    }
+    .delete-modal-footer .btn-confirm-delete:hover {
+      background: #b91c1c;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="../homepage.html">
+          <img src="https://cdn.prod.website-files.com/66316e2cfd2846d153e9c240/66586522e35f85e6bb5dbd8d_logow12.png" alt="WalaPlus" class="sidebar-logo">
+        </a>
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+          <i data-lucide="chevron-left" style="width: 20px; height: 20px;"></i>
+        </button>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="../homepage.html" class="nav-item">
+          <i data-lucide="home" class="nav-item-icon"></i>
+          <span class="nav-item-label">Dashboard</span>
+        </a>
+        <div class="nav-group">
+          <button class="nav-item active" onclick="toggleSubmenu(this)">
+            <i data-lucide="users" class="nav-item-icon"></i>
+            <span class="nav-item-label">Users</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu show">
+            <a href="employees.html" class="nav-submenu-item">Employees</a>
+            <a href="family-accounts.html" class="nav-submenu-item active">Family Accounts</a>
+            <a href="invitations.html" class="nav-submenu-item">Invitations</a>
+          </div>
+        </div>
+        <a href="../departments.html" class="nav-item">
+          <i data-lucide="building-2" class="nav-item-icon"></i>
+          <span class="nav-item-label">Departments</span>
+        </a>
+        <a href="../Company Special Offers/offers.html" class="nav-item">
+          <i data-lucide="tag" class="nav-item-icon"></i>
+          <span class="nav-item-label">Company Offers</span>
+        </a>
+        <a href="../settings.html" class="nav-item">
+          <i data-lucide="settings" class="nav-item-icon"></i>
+          <span class="nav-item-label">Settings</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <header class="header">
+        <div class="header-user">
+          <img src="https://companieslogo.com/img/orig/2222.SR-99009d53.png?t=1720244490" alt="Saudi Aramco" class="header-company-logo">
+          <div class="header-user-info">
+            <p class="header-user-greeting">Good evening, Mohammed Ahmed</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <a href="../notifications.html" class="header-icon-btn">
+            <i data-lucide="bell" style="width: 20px; height: 20px;"></i>
+            <span class="notification-badge">2</span>
+          </a>
+          <a href="../profile.html" class="header-avatar">
+            <div class="avatar-circle">
+              <i data-lucide="user" style="width: 16px; height: 16px;"></i>
+            </div>
+          </a>
+        </div>
+      </header>
+
+      <div class="page-container">
+        <nav class="breadcrumb">
+          <a href="../homepage.html" class="breadcrumb-item">Dashboard</a>
+          <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+          <a href="family-accounts.html" class="breadcrumb-item">Family Accounts</a>
+          <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+          <span class="breadcrumb-item active">Sara Hassan</span>
+        </nav>
+
+        <div class="detail-header">
+          <div class="detail-header-left">
+            <div class="detail-avatar">
+              <i data-lucide="user" style="width: 40px; height: 40px;"></i>
+            </div>
+            <div class="detail-info">
+              <h1>Sara Hassan</h1>
+              <p class="detail-subtitle">s***@email.com • FAM-001</p>
+              <div class="detail-badges">
+                <span class="detail-badge active">Active</span>
+                <span class="detail-badge relation">Spouse</span>
+              </div>
+            </div>
+          </div>
+          <div class="detail-actions">
+            <button class="btn-danger" onclick="removeMember()">
+              <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i>
+              Remove Member
+            </button>
+          </div>
+        </div>
+
+        <div class="linked-employee-card">
+          <div class="linked-avatar">
+            <i data-lucide="user" style="width: 24px; height: 24px;"></i>
+          </div>
+          <div class="linked-info">
+            <div class="linked-label">Linked to Employee</div>
+            <div class="linked-name">Ahmed Hassan (EMP-001)</div>
+          </div>
+          <a href="employee-details.html" class="btn-secondary">View Employee</a>
+        </div>
+
+        <div class="card">
+          <div class="info-grid">
+            <div class="info-section">
+              <h3 class="info-section-title">
+                <i data-lucide="user" style="width: 18px; height: 18px;"></i>
+                Personal Information
+              </h3>
+              <div class="info-item">
+                <span class="info-label">Full Name</span>
+                <span class="info-value">Sara Hassan</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Email</span>
+                <span class="info-value">s***@email.com</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Phone</span>
+                <span class="info-value">+966 ** *** 6543</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Join Date</span>
+                <span class="info-value">March 15, 2023</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Status</span>
+                <span class="info-value" style="color: var(--color-green-600);">Active</span>
+              </div>
+            </div>
+            <div class="info-section">
+              <h3 class="info-section-title">
+                <i data-lucide="heart" style="width: 18px; height: 18px;"></i>
+                Relationship Details
+              </h3>
+              <div class="info-item">
+                <span class="info-label">Relationship</span>
+                <span class="info-value">Spouse</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Linked Employee</span>
+                <span class="info-value">Ahmed Hassan</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Parent Account Status</span>
+                <span class="info-value" style="color: var(--color-green-600);">Active</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Invitation Date</span>
+                <span class="info-value">March 10, 2023</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="delete-modal-overlay" id="deleteModalOverlay">
+    <div class="delete-modal">
+      <div class="delete-modal-header">
+        <h3>Remove Family Member</h3>
+        <button class="delete-modal-close" onclick="closeDeleteModal()">
+          <i data-lucide="x" style="width: 18px; height: 18px;"></i>
+        </button>
+      </div>
+      <div class="delete-modal-body">
+        <div class="delete-modal-icon">
+          <i data-lucide="alert-triangle" style="width: 24px; height: 24px; color: #dc2626;"></i>
+        </div>
+        <p class="modal-msg">Are you sure you want to remove this family member?</p>
+        <p class="modal-sub"><strong>Sara Hassan</strong> will be permanently removed. This action cannot be undone.</p>
+      </div>
+      <div class="delete-modal-footer">
+        <button class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+        <button class="btn-confirm-delete" onclick="confirmRemoveMember()">
+          <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+          Remove Member
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    function toggleSubmenu(button) {
+      const submenu = button.nextElementSibling;
+      const chevron = button.querySelector('.nav-item-chevron');
+      if (submenu && submenu.classList.contains('nav-submenu')) {
+        submenu.classList.toggle('show');
+        chevron?.classList.toggle('open');
+      }
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.querySelector('.sidebar');
+      sidebar.classList.toggle('collapsed');
+      localStorage.setItem('sidebar-collapsed', sidebar.classList.contains('collapsed'));
+    }
+
+    // Restore sidebar state
+    if (localStorage.getItem('sidebar-collapsed') === 'true') {
+      document.querySelector('.sidebar').classList.add('collapsed');
+    }
+
+    function removeMember() {
+      document.getElementById('deleteModalOverlay').classList.add('open');
+      lucide.createIcons();
+    }
+
+    function closeDeleteModal() {
+      document.getElementById('deleteModalOverlay').classList.remove('open');
+    }
+
+    function confirmRemoveMember() {
+      closeDeleteModal();
+      alert('Family member has been removed successfully.');
+      window.location.href = 'family-accounts.html';
+    }
+
+    document.getElementById('deleteModalOverlay').addEventListener('click', function(e) {
+      if (e.target === this) closeDeleteModal();
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeDeleteModal();
+    });
+  </script>
+</body>
+</html>
+

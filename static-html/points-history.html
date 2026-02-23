@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>(function(){if(localStorage.getItem("walaplus-theme")==="aramco"){document.documentElement.classList.add("aramco-theme");}})();</script>
+  <title>WalaPlus - Points History</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .history-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 1024px) {
+      .history-stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .history-stats { grid-template-columns: 1fr; }
+    }
+    .history-stat-card {
+      background: var(--color-base-white);
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-xl);
+      padding: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .history-stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .history-stat-icon i {
+      width: 24px;
+      height: 24px;
+    }
+    .history-stat-icon.green { background: var(--color-green-100); color: var(--color-green-600); }
+    .history-stat-icon.red { background: var(--color-danger-100); color: var(--color-danger-600); }
+    .history-stat-icon.blue { background: var(--color-primary-100); color: var(--color-primary-600); }
+    .history-stat-icon.purple { background: #EDE9FE; color: #7C3AED; }
+    .history-stat-info { flex: 1; }
+    .history-stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--color-text-primary);
+    }
+    .history-stat-label {
+      font-size: 0.8125rem;
+      color: var(--color-neutral-500);
+    }
+    .filter-section {
+      background: var(--color-base-white);
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-xl);
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .filter-row {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+    }
+    .filter-group.flex-1 { flex: 1; min-width: 200px; }
+    .filter-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--color-neutral-500);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .date-range-inputs {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .date-range-inputs span {
+      color: var(--color-neutral-400);
+      font-size: 0.875rem;
+    }
+    .operation-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.375rem 0.75rem;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    .operation-badge i {
+      width: 14px;
+      height: 14px;
+    }
+    .operation-badge.add { background: var(--color-green-100); color: var(--color-green-700); }
+    .operation-badge.deduct { background: var(--color-danger-100); color: var(--color-danger-700); }
+    .operation-badge.reward { background: var(--color-primary-100); color: var(--color-primary-700); }
+    .operation-badge.charge { background: #CCFBF1; color: #0F766E; }
+    .operation-badge.transfer { background: #EDE9FE; color: #7C3AED; }
+    .granter-cell {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .granter-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--color-primary-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      color: var(--color-primary-600);
+      font-size: 0.8125rem;
+    }
+    .granter-info { display: flex; flex-direction: column; }
+    .granter-name {
+      font-weight: 500;
+      color: var(--color-text-primary);
+      font-size: 0.875rem;
+    }
+    .granter-role {
+      font-size: 0.75rem;
+      color: var(--color-neutral-500);
+    }
+    .reason-cell {
+      max-width: 250px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .employees-count {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-weight: 600;
+      color: var(--color-text-primary);
+    }
+    .employees-count i {
+      width: 16px;
+      height: 16px;
+      color: var(--color-neutral-400);
+    }
+    .points-value {
+      font-weight: 600;
+    }
+    .points-value.positive { color: var(--color-green-600); }
+    .points-value.negative { color: var(--color-danger-600); }
+    .attachment-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.5rem;
+      background: var(--color-neutral-100);
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 0.75rem;
+      color: var(--color-neutral-600);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .attachment-btn:hover {
+      background: var(--color-neutral-200);
+      color: var(--color-primary-600);
+    }
+    .attachment-btn i {
+      width: 14px;
+      height: 14px;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.625rem;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    .status-badge.completed { background: var(--color-green-100); color: var(--color-green-700); }
+    .status-badge.pending { background: var(--color-warning-100); color: var(--color-warning-700); }
+    .status-badge.failed { background: var(--color-danger-100); color: var(--color-danger-700); }
+    .action-buttons {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .quick-stats {
+      display: flex;
+      gap: 2rem;
+      padding: 1rem 1.5rem;
+      background: var(--color-neutral-50);
+      border-bottom: 1px solid var(--color-neutral-200);
+    }
+    .quick-stat {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .quick-stat-label {
+      font-size: 0.8125rem;
+      color: var(--color-neutral-500);
+    }
+    .quick-stat-value {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--color-text-primary);
+    }
+    .quick-stat-value.green { color: var(--color-green-600); }
+    .quick-stat-value.red { color: var(--color-danger-600); }
+    .expandable-row {
+      cursor: pointer;
+    }
+    .expandable-row:hover {
+      background: var(--color-neutral-50);
+    }
+    .expanded-details {
+      display: none;
+      background: var(--color-neutral-50);
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--color-neutral-200);
+    }
+    .expanded-details.show {
+      display: block;
+    }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+    }
+    @media (max-width: 900px) {
+      .detail-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .detail-item-label {
+      font-size: 0.75rem;
+      color: var(--color-neutral-500);
+      margin-bottom: 0.25rem;
+    }
+    .detail-item-value {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-text-primary);
+    }
+    .recipients-preview {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--color-neutral-300);
+    }
+    .recipient-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.375rem 0.75rem;
+      background: var(--color-base-white);
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+    }
+    .recipient-chip-avatar {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--color-primary-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.625rem;
+      font-weight: 600;
+      color: var(--color-primary-600);
+    }
+    .more-recipients {
+      color: var(--color-primary-600);
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="homepage.html"><img src="https://cdn.prod.website-files.com/66316e2cfd2846d153e9c240/66586522e35f85e6bb5dbd8d_logow12.png" alt="WalaPlus" class="sidebar-logo"></a>
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+          <i data-lucide="chevron-left" style="width: 20px; height: 20px;"></i>
+        </button>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="homepage.html" class="nav-item"><i data-lucide="home" class="nav-item-icon"></i><span class="nav-item-label">Dashboard</span></a>
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)"><i data-lucide="users" class="nav-item-icon"></i><span class="nav-item-label">Users</span><i data-lucide="chevron-down" class="nav-item-chevron"></i></button>
+          <div class="nav-submenu">
+            <a href="users/employees.html" class="nav-submenu-item">Employees</a>
+            <a href="users/family-accounts.html" class="nav-submenu-item">Family Accounts</a>
+            <a href="users/invitations.html" class="nav-submenu-item">Invitations</a>
+          </div>
+        </div>
+        <a href="departments.html" class="nav-item"><i data-lucide="building-2" class="nav-item-icon"></i><span class="nav-item-label">Departments</span></a>
+        <a href="Company Special Offers/offers.html" class="nav-item"><i data-lucide="tag" class="nav-item-icon"></i><span class="nav-item-label">Company Offers</span></a>
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)"><i data-lucide="coins" class="nav-item-icon"></i><span class="nav-item-label">Points & Rewards</span><i data-lucide="chevron-down" class="nav-item-chevron open"></i></button>
+          <div class="nav-submenu show">
+            <a href="grant-points.html" class="nav-submenu-item">Grant Points</a>
+            <a href="charge-points.html" class="nav-submenu-item">Charge Points</a>
+            <a href="wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="rewards.html" class="nav-submenu-item">Rewards Catalog</a>
+            <a href="reward-requests.html" class="nav-submenu-item">Reward Requests</a>
+            <a href="points-history.html" class="nav-submenu-item active"><span class="nav-submenu-dot"></span>Points History</a>
+          </div>
+        </div>
+        <a href="reports.html" class="nav-item"><i data-lucide="bar-chart-3" class="nav-item-icon"></i><span class="nav-item-label">Reports</span></a>
+        <a href="api-integration.html" class="nav-item"><i data-lucide="plug" class="nav-item-icon"></i><span class="nav-item-label">API Integration</span></a>
+        <a href="billing.html" class="nav-item"><i data-lucide="credit-card" class="nav-item-icon"></i><span class="nav-item-label">Subscription</span></a>
+        <a href="settings.html" class="nav-item"><i data-lucide="settings" class="nav-item-icon"></i><span class="nav-item-label">Settings</span></a>
+      </nav>
+    </aside>
+
+    <div class="main-content">
+      <header class="header">
+        <div class="header-user">
+          <img src="https://companieslogo.com/img/orig/2222.SR-99009d53.png?t=1720244490" alt="Saudi Aramco" class="header-company-logo">
+          <p class="header-user-greeting">Good evening, Mohammed Ahmed</p>
+        </div>
+        <div class="header-actions">
+          <a href="notifications.html" class="header-icon-btn"><i data-lucide="bell" style="width: 20px; height: 20px;"></i><span class="notification-badge">2</span></a>
+          <a href="profile.html" class="header-avatar"><div class="avatar-circle"><i data-lucide="user" style="width: 16px; height: 16px;"></i></div></a>
+        </div>
+      </header>
+
+      <div class="page-container">
+        <div class="breadcrumbs">
+          <a href="homepage.html" class="breadcrumb-item">Dashboard</a>
+          <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+          <a href="#" class="breadcrumb-item">Points & Rewards</a>
+          <i data-lucide="chevron-right" class="breadcrumb-separator"></i>
+          <span class="breadcrumb-item current">Points History</span>
+        </div>
+
+        <div class="page-header">
+          <div class="page-header-content">
+            <h1 class="page-title">Points Operations History</h1>
+            <p class="page-subtitle">Track all points operations including grants, deductions, and rewards</p>
+          </div>
+          <div class="page-header-actions">
+            <button class="btn-secondary" onclick="exportHistory()">
+              <i data-lucide="download" style="width: 18px; height: 18px;"></i>
+              Export
+            </button>
+            <a href="grant-points.html" class="btn-primary">
+              <i data-lucide="send" style="width: 18px; height: 18px;"></i>
+              Grant Points
+            </a>
+          </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="history-stats">
+          <div class="history-stat-card">
+            <div class="history-stat-icon green">
+              <i data-lucide="trending-up"></i>
+            </div>
+            <div class="history-stat-info">
+              <div class="history-stat-value">125,000</div>
+              <div class="history-stat-label">Points Granted (This Month)</div>
+            </div>
+          </div>
+          <div class="history-stat-card">
+            <div class="history-stat-icon red">
+              <i data-lucide="trending-down"></i>
+            </div>
+            <div class="history-stat-info">
+              <div class="history-stat-value">15,500</div>
+              <div class="history-stat-label">Points Deducted (This Month)</div>
+            </div>
+          </div>
+          <div class="history-stat-card">
+            <div class="history-stat-icon blue">
+              <i data-lucide="gift"></i>
+            </div>
+            <div class="history-stat-info">
+              <div class="history-stat-value">45,000</div>
+              <div class="history-stat-label">Rewards Sent (This Month)</div>
+            </div>
+          </div>
+          <div class="history-stat-card">
+            <div class="history-stat-icon purple">
+              <i data-lucide="activity"></i>
+            </div>
+            <div class="history-stat-info">
+              <div class="history-stat-value">342</div>
+              <div class="history-stat-label">Total Operations (This Month)</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="filter-section">
+          <div class="filter-row">
+            <div class="filter-group flex-1">
+              <label class="filter-label">Search</label>
+              <div class="search-input-wrapper">
+                <i data-lucide="search" class="search-icon"></i>
+                <input type="text" class="search-input" placeholder="Search by granter, reason, or ID...">
+              </div>
+            </div>
+            <div class="filter-group">
+              <label class="filter-label">Operation Type</label>
+              <select class="form-select" style="min-width: 150px;">
+                <option value="">All Types</option>
+                <option value="add">Add Points</option>
+                <option value="deduct">Deduct Points</option>
+                <option value="reward">New Reward</option>
+                <option value="charge">Charge Balance</option>
+                <option value="transfer">Transfer</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label class="filter-label">Status</label>
+              <select class="form-select" style="min-width: 130px;">
+                <option value="">All Status</option>
+                <option value="completed">Completed</option>
+                <option value="pending">Pending</option>
+                <option value="failed">Failed</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label class="filter-label">Date Range</label>
+              <div class="date-range-inputs">
+                <input type="date" class="form-input" style="width: 140px;">
+                <span>to</span>
+                <input type="date" class="form-input" style="width: 140px;">
+              </div>
+            </div>
+            <button class="btn-secondary">
+              <i data-lucide="filter" style="width: 16px; height: 16px;"></i>
+              Apply Filters
+            </button>
+          </div>
+        </div>
+
+        <!-- Operations Table -->
+        <div class="card">
+          <div class="quick-stats">
+            <div class="quick-stat">
+              <span class="quick-stat-label">Total Points:</span>
+              <span class="quick-stat-value green">+109,500</span>
+            </div>
+            <div class="quick-stat">
+              <span class="quick-stat-label">Operations:</span>
+              <span class="quick-stat-value">342</span>
+            </div>
+            <div class="quick-stat">
+              <span class="quick-stat-label">Employees Affected:</span>
+              <span class="quick-stat-value">185</span>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Points Granter</th>
+                  <th>Reason</th>
+                  <th>Operation Type</th>
+                  <th>Employees</th>
+                  <th>Total Points</th>
+                  <th>Status</th>
+                  <th>Attachments</th>
+                  <th>Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="expandable-row" onclick="toggleRowDetails(this)">
+                  <td>
+                    <div class="granter-cell">
+                      <div class="granter-avatar">MA</div>
+                      <div class="granter-info">
+                        <span class="granter-name">Mohammed Ahmed</span>
+                        <span class="granter-role">HR Manager</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="reason-cell" title="Quarterly performance bonus for Q4 2025">Quarterly performance bonus for Q4 2025</td>
+                  <td><span class="operation-badge add"><i data-lucide="plus-circle"></i> Add Points</span></td>
+                  <td><span class="employees-count"><i data-lucide="users"></i> 45</span></td>
+                  <td><span class="points-value positive">+22,500</span></td>
+                  <td><span class="status-badge completed"><i data-lucide="check-circle" style="width: 12px; height: 12px;"></i> Completed</span></td>
+                  <td><button class="attachment-btn"><i data-lucide="paperclip"></i> 2 files</button></td>
+                  <td>Jan 21, 2026</td>
+                  <td>
+                    <div class="action-buttons">
+                      <button class="btn-icon" title="View Details"><i data-lucide="eye" style="width: 16px; height: 16px;"></i></button>
+                      <button class="btn-icon" title="Download"><i data-lucide="download" style="width: 16px; height: 16px;"></i></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="expanded-details" id="details-1">
+                  <td colspan="9">
+                    <div class="detail-grid">
+                      <div>
+                        <div class="detail-item-label">Operation ID</div>
+                        <div class="detail-item-value">OP-2026-00342</div>
+                      </div>
+                      <div>
+                        <div class="detail-item-label">Points per Employee</div>
+                        <div class="detail-item-value">500 pts</div>
+                      </div>
+                      <div>
+                        <div class="detail-item-label">Department</div>
+                        <div class="detail-item-value">All Departments</div>
+                      </div>
+                      <div>
+                        <div class="detail-item-label">Created At</div>
+                        <div class="detail-item-value">Jan 21, 2026, 10:30 AM</div>
+                      </div>
+                    </div>
+                    <div class="recipients-preview">
+                      <span style="font-size: 0.75rem; color: var(--color-neutral-500); margin-right: 0.5rem;">Recipients:</span>
+                      <div class="recipient-chip"><span class="recipient-chip-avatar">AK</span> Ahmed Khaled</div>
+                      <div class="recipient-chip"><span class="recipient-chip-avatar">SA</span> Sara Ahmed</div>
+                      <div class="recipient-chip"><span class="recipient-chip-avatar">MN</span> Mohammed Nasser</div>
+                      <span class="recipient-chip more-recipients">+42 more</span>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="expandable-row" onclick="toggleRowDetails(this)">
+                  <td>
+                    <div class="granter-cell">
+                      <div class="granter-avatar">SA</div>
+                      <div class="granter-info">
+                        <span class="granter-name">Sara Al-Rashid</span>
+                        <span class="granter-role">Department Head</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="reason-cell" title="New baby gift - Employee ID: EMP-0123">New baby gift - Employee ID: EMP-0123</td>
+                  <td><span class="operation-badge reward"><i data-lucide="gift"></i> New Reward</span></td>
+                  <td><span class="employees-count"><i data-lucide="user"></i> 1</span></td>
+                  <td><span class="points-value positive">+300</span></td>
+                  <td><span class="status-badge completed"><i data-lucide="check-circle" style="width: 12px; height: 12px;"></i> Completed</span></td>
+                  <td><span style="color: var(--color-neutral-400); font-size: 0.8125rem;">None</span></td>
+                  <td>Jan 20, 2026</td>
+                  <td>
+                    <div class="action-buttons">
+                      <button class="btn-icon" title="View Details"><i data-lucide="eye" style="width: 16px; height: 16px;"></i></button>
+                      <button class="btn-icon" title="Download"><i data-lucide="download" style="width: 16px; height: 16px;"></i></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="expandable-row" onclick="toggleRowDetails(this)">
+                  <td>
+                    <div class="granter-cell">
+                      <div class="granter-avatar">KM</div>
+                      <div class="granter-info">
+                        <span class="granter-name">Khaled Mohammed</span>
+                        <span class="granter-role">Admin</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="reason-cell" title="Deduction due to policy violation">Deduction due to policy violation</td>
+                  <td><span class="operation-badge deduct"><i data-lucide="minus-circle"></i> Deduct Points</span></td>
+                  <td><span class="employees-count"><i data-lucide="user"></i> 1</span></td>
+                  <td><span class="points-value negative">-500</span></td>
+                  <td><span class="status-badge completed"><i data-lucide="check-circle" style="width: 12px; height: 12px;"></i> Completed</span></td>
+                  <td><button class="attachment-btn"><i data-lucide="paperclip"></i> 1 file</button></td>
+                  <td>Jan 19, 2026</td>
+                  <td>
+                    <div class="action-buttons">
+                      <button class="btn-icon" title="View Details"><i data-lucide="eye" style="width: 16px; height: 16px;"></i></button>
+                      <button class="btn-icon" title="Download"><i data-lucide="download" style="width: 16px; height: 16px;"></i></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="expandable-row" onclick="toggleRowDetails(this)">
+                  <td>
+                    <div class="granter-cell">
+                      <div class="granter-avatar">SY</div>
+                      <div class="granter-info">
+                        <span class="granter-name">System</span>
+                        <span class="granter-role">Automated</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="reason-cell" title="Monthly balance charge via bank transfer">Monthly balance charge via bank transfer</td>
+                  <td><span class="operation-badge charge"><i data-lucide="wallet"></i> Charge Balance</span></td>
+                  <td><span class="employees-count"><i data-lucide="building-2"></i> Company</span></td>
+                  <td><span class="points-value positive">+50,000</span></td>
+                  <td><span class="status-badge pending"><i data-lucide="clock" style="width: 12px; height: 12px;"></i> Pending</span></td>
+                  <td><button class="attachment-btn"><i data-lucide="paperclip"></i> 1 file</button></td>
+                  <td>Jan 18, 2026</td>
+                  <td>
+                    <div class="action-buttons">
+                      <button class="btn-icon" title="View Details"><i data-lucide="eye" style="width: 16px; height: 16px;"></i></button>
+                      <button class="btn-icon" title="Download"><i data-lucide="download" style="width: 16px; height: 16px;"></i></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="expandable-row" onclick="toggleRowDetails(this)">
+                  <td>
+                    <div class="granter-cell">
+                      <div class="granter-avatar">NA</div>
+                      <div class="granter-info">
+                        <span class="granter-name">Nora Al-Ahmed</span>
+                        <span class="granter-role">HR Manager</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="reason-cell" title="Birthday rewards - January birthdays">Birthday rewards - January birthdays</td>
+                  <td><span class="operation-badge reward"><i data-lucide="gift"></i> New Reward</span></td>
+                  <td><span class="employees-count"><i data-lucide="users"></i> 12</span></td>
+                  <td><span class="points-value positive">+1,200</span></td>
+                  <td><span class="status-badge completed"><i data-lucide="check-circle" style="width: 12px; height: 12px;"></i> Completed</span></td>
+                  <td><span style="color: var(--color-neutral-400); font-size: 0.8125rem;">None</span></td>
+                  <td>Jan 15, 2026</td>
+                  <td>
+                    <div class="action-buttons">
+                      <button class="btn-icon" title="View Details"><i data-lucide="eye" style="width: 16px; height: 16px;"></i></button>
+                      <button class="btn-icon" title="Download"><i data-lucide="download" style="width: 16px; height: 16px;"></i></button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="expandable-row" onclick="toggleRowDetails(this)">
+                  <td>
+                    <div class="granter-cell">
+                      <div class="granter-avatar">MA</div>
+                      <div class="granter-info">
+                        <span class="granter-name">Mohammed Ahmed</span>
+                        <span class="granter-role">HR Manager</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="reason-cell" title="Department IT - Project completion bonus">Department IT - Project completion bonus</td>
+                  <td><span class="operation-badge add"><i data-lucide="plus-circle"></i> Add Points</span></td>
+                  <td><span class="employees-count"><i data-lucide="users"></i> 8</span></td>
+                  <td><span class="points-value positive">+4,000</span></td>
+                  <td><span class="status-badge completed"><i data-lucide="check-circle" style="width: 12px; height: 12px;"></i> Completed</span></td>
+                  <td><span style="color: var(--color-neutral-400); font-size: 0.8125rem;">None</span></td>
+                  <td>Jan 12, 2026</td>
+                  <td>
+                    <div class="action-buttons">
+                      <button class="btn-icon" title="View Details"><i data-lucide="eye" style="width: 16px; height: 16px;"></i></button>
+                      <button class="btn-icon" title="Download"><i data-lucide="download" style="width: 16px; height: 16px;"></i></button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <div class="pagination-info">Showing <strong>1-6</strong> of <strong>342</strong> operations</div>
+            <div class="pagination-controls">
+              <button class="pagination-btn" disabled><i data-lucide="chevron-left"></i></button>
+              <button class="pagination-btn active">1</button>
+              <button class="pagination-btn">2</button>
+              <button class="pagination-btn">3</button>
+              <span class="pagination-dots">...</span>
+              <button class="pagination-btn">58</button>
+              <button class="pagination-btn"><i data-lucide="chevron-right"></i></button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+    
+    function toggleSubmenu(button) {
+      const submenu = button.nextElementSibling;
+      const chevron = button.querySelector('.nav-item-chevron');
+      if (submenu && submenu.classList.contains('nav-submenu')) {
+        submenu.classList.toggle('show');
+        chevron.classList.toggle('open');
+      }
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.querySelector('.sidebar');
+      sidebar.classList.toggle('collapsed');
+      localStorage.setItem('sidebar-collapsed', sidebar.classList.contains('collapsed'));
+    }
+
+    // Restore sidebar state
+    if (localStorage.getItem('sidebar-collapsed') === 'true') {
+      document.querySelector('.sidebar').classList.add('collapsed');
+    }
+    
+    function toggleRowDetails(row) {
+      const detailsRow = row.nextElementSibling;
+      if (detailsRow && detailsRow.classList.contains('expanded-details')) {
+        detailsRow.classList.toggle('show');
+      }
+    }
+    
+    function exportHistory() {
+      alert('Exporting points history to Excel...');
+    }
+  </script>
+</body>
+</html>
+

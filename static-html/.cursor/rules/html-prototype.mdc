@@ -1,0 +1,43 @@
+---
+description: Standards for HTML prototype files used as design reference for PRDs and development
+globs: "**/*.html"
+---
+
+# HTML Prototype Standards
+
+## Purpose
+
+HTML prototype files are the **visual design source of truth** for web portals (Admin Panel and Client Portal). They are static files representing the target UI across all states.
+
+## Reading Prototypes (For PRD Generation)
+
+When analyzing HTML prototypes to extract requirements:
+
+1. **Page layout**: Identify header, sidebar, content area, and footer structure
+2. **Form fields**: Extract field names, types, labels, placeholders, and groupings
+3. **Tables**: Note column headers, data types, sortable columns, action buttons, pagination
+4. **Modals & drawers**: Identify all overlay elements, their triggers, and form content
+5. **Status indicators**: Note badges, colors, and their meanings (reference PRD-00 Section 11.2)
+6. **Navigation**: Map breadcrumbs, sidebar links, and page-to-page flows
+7. **Feature flag panels**: These represent **different UI states** (active, inactive, error, empty, loading, validation). They are NOT user-facing feature flags. Document each state in the PRD's edge cases section.
+8. **Bilingual content**: Check for Arabic + English text variants
+9. **Action buttons**: Identify all CTAs (create, edit, delete, export, bulk actions)
+10. **Stepper/wizard flows**: Note the steps, their order, and what fields appear in each
+
+## Creating or Modifying Prototypes
+
+When asked to create or update HTML prototypes:
+
+- **Match the existing design system** — inspect adjacent HTML files for colors, fonts, spacing, component patterns
+- **Include both Arabic and English text** for all labels and messages
+- **Support RTL switching** — use CSS logical properties or RTL-aware classes
+- **Include feature flag panels** for different UI states (default, empty, error, loading, success)
+- **Keep files self-contained** — use the same shared CSS/JS assets as existing prototypes
+- **Include all form states** — default, validation error, disabled, loading
+- **Include responsive considerations** — the prototype should work at desktop and tablet widths
+
+## Mapping Prototypes to PRDs
+
+Every HTML file should map to a row in the PRD's Screen/Page Inventory (Section 8).
+If you find HTML files not covered by any PRD, flag them as potential scope gaps.
+If a PRD references screens without HTML files, flag them as missing prototypes.

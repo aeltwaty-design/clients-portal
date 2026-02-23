@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Theme Loader -->
+  <script>(function(){if(localStorage.getItem("walaplus-theme")==="aramco"){document.documentElement.classList.add("aramco-theme");}})();</script>
+  <title>Settings - Bravo Plus - WalaPlus Client Portal</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Shared Styles -->
+  <link rel="stylesheet" href="../styles.css">
+  
+  <style>
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+
+    .page-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--color-neutral-900);
+    }
+
+    .page-subtitle {
+      color: var(--color-neutral-500);
+      margin-top: 0.25rem;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 1.5rem;
+    }
+
+    .settings-nav {
+      background: white;
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-lg);
+      padding: 0.5rem;
+    }
+
+    .settings-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-md);
+      color: var(--color-neutral-600);
+      text-decoration: none;
+      font-size: 0.875rem;
+      transition: all 0.2s;
+    }
+
+    .settings-nav-item:hover {
+      background-color: var(--color-neutral-50);
+      color: var(--color-neutral-900);
+    }
+
+    .settings-nav-item.active {
+      background-color: var(--color-primary-50);
+      color: var(--color-primary-600);
+    }
+
+    .settings-content {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .settings-card {
+      background: white;
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+    }
+
+    .settings-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--color-neutral-200);
+    }
+
+    .settings-card-title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--color-neutral-900);
+    }
+
+    .settings-card-desc {
+      font-size: 0.875rem;
+      color: var(--color-neutral-500);
+      margin-top: 0.25rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-neutral-700);
+      margin-bottom: 0.5rem;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--color-neutral-300);
+      border-radius: var(--radius-lg);
+      font-size: 0.875rem;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--color-primary-500);
+      box-shadow: 0 0 0 3px var(--color-primary-100);
+    }
+
+    .form-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      padding-right: 2.5rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+
+    .toggle-group {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--color-neutral-100);
+    }
+
+    .toggle-group:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .toggle-info {
+      flex: 1;
+    }
+
+    .toggle-label {
+      font-weight: 500;
+      color: var(--color-neutral-900);
+    }
+
+    .toggle-desc {
+      font-size: 0.875rem;
+      color: var(--color-neutral-500);
+      margin-top: 0.25rem;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 48px;
+      height: 24px;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: var(--color-neutral-300);
+      transition: 0.3s;
+      border-radius: 24px;
+    }
+
+    .toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.3s;
+      border-radius: 50%;
+    }
+
+    .toggle-switch input:checked + .toggle-slider {
+      background-color: var(--color-primary-500);
+    }
+
+    .toggle-switch input:checked + .toggle-slider:before {
+      transform: translateX(24px);
+    }
+
+    .branding-preview {
+      background: var(--color-neutral-50);
+      border: 1px solid var(--color-neutral-200);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    .branding-preview-title {
+      font-size: 0.875rem;
+      color: var(--color-neutral-500);
+      margin-bottom: 1rem;
+    }
+
+    .branding-logo-placeholder {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto;
+      border: 2px dashed var(--color-neutral-300);
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-neutral-400);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .branding-logo-placeholder:hover {
+      border-color: var(--color-primary-400);
+      color: var(--color-primary-500);
+    }
+
+    .color-picker-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .color-picker {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-neutral-300);
+      padding: 4px;
+      cursor: pointer;
+    }
+
+    .color-picker::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    .color-picker::-webkit-color-swatch {
+      border: none;
+      border-radius: 4px;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--color-neutral-200);
+    }
+
+    .danger-zone {
+      border-color: #FEE2E2;
+      background-color: #FEF2F2;
+    }
+
+    .danger-zone .settings-card-header {
+      border-bottom-color: #FECACA;
+    }
+
+    .danger-zone .settings-card-title {
+      color: #DC2626;
+    }
+
+    .danger-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 0;
+      border-bottom: 1px solid #FECACA;
+    }
+
+    .danger-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .danger-info {
+      flex: 1;
+    }
+
+    .danger-label {
+      font-weight: 500;
+      color: var(--color-neutral-900);
+    }
+
+    .danger-desc {
+      font-size: 0.875rem;
+      color: var(--color-neutral-500);
+      margin-top: 0.25rem;
+    }
+
+    .btn-danger {
+      padding: 0.5rem 1rem;
+      background-color: #DC2626;
+      color: white;
+      border: none;
+      border-radius: var(--radius-lg);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-danger:hover {
+      background-color: #B91C1C;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="../homepage.html">
+          <img src="https://cdn.prod.website-files.com/66316e2cfd2846d153e9c240/66586522e35f85e6bb5dbd8d_logow12.png" alt="WalaPlus" class="sidebar-logo">
+        </a>
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+          <i data-lucide="chevron-left" style="width: 20px; height: 20px;"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <!-- Home -->
+        <a href="../homepage.html" class="nav-item">
+          <i data-lucide="home" class="nav-item-icon"></i>
+          <span class="nav-item-label">Dashboard</span>
+        </a>
+
+        <!-- Users -->
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="users" class="nav-item-icon"></i>
+            <span class="nav-item-label">Users</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="../users/employees.html" class="nav-submenu-item">Employees</a>
+            <a href="../users/family-accounts.html" class="nav-submenu-item">Family Accounts</a>
+            <a href="../users/invitations.html" class="nav-submenu-item">Invitations</a>
+          </div>
+        </div>
+
+        <!-- Departments -->
+        <a href="../departments.html" class="nav-item">
+          <i data-lucide="building-2" class="nav-item-icon"></i>
+          <span class="nav-item-label">Departments</span>
+        </a>
+
+
+        <!-- Company Offers -->
+        <a href="../Company Special Offers/offers.html" class="nav-item">
+          <i data-lucide="tag" class="nav-item-icon"></i>
+          <span class="nav-item-label">Company Offers</span>
+        </a>
+
+        <!-- Points & Rewards -->
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="coins" class="nav-item-icon"></i>
+            <span class="nav-item-label">Points & Rewards</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="../grant-points.html" class="nav-submenu-item">Grant Points</a>
+            <a href="../charge-points.html" class="nav-submenu-item">Charge Points</a>
+            <a href="../wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="../rewards.html" class="nav-submenu-item">Rewards</a>
+            <a href="../reward-requests.html" class="nav-submenu-item">Reward Requests</a>
+            <a href="../points-history.html" class="nav-submenu-item">Points History</a>
+          </div>
+        </div>
+
+        <!-- Reports -->
+        <div class="nav-group">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="bar-chart-3" class="nav-item-icon"></i>
+            <span class="nav-item-label">Reports</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron"></i>
+          </button>
+          <div class="nav-submenu">
+            <a href="../reports.html" class="nav-submenu-item">All Reports</a>
+            <a href="../reports/users.html" class="nav-submenu-item">Users</a>
+            <a href="../reports/engagement.html" class="nav-submenu-item">Engagement</a>
+            <a href="../reports/transactions.html" class="nav-submenu-item">Transactions</a>
+            <a href="../reports/points.html" class="nav-submenu-item">Points</a>
+            <a href="../reports/departments.html" class="nav-submenu-item">Departments</a>
+            <a href="../reports/offers.html" class="nav-submenu-item">Offers</a>
+          </div>
+        </div>
+
+        <!-- API Integration -->
+        <a href="../api-integration.html" class="nav-item">
+          <i data-lucide="plug" class="nav-item-icon"></i>
+          <span class="nav-item-label">API Integration</span>
+        </a>
+
+        <!-- Bravo Plus -->
+        <div class="nav-group open">
+          <button class="nav-item" onclick="toggleSubmenu(this)">
+            <i data-lucide="gift" class="nav-item-icon"></i>
+            <span class="nav-item-label">Bravo Plus</span>
+            <span class="nav-item-badge">New</span>
+            <i data-lucide="chevron-down" class="nav-item-chevron open"></i>
+          </button>
+          <div class="nav-submenu show">
+            <a href="dashboard.html" class="nav-submenu-item">Dashboard</a>
+            <a href="send-rewards.html" class="nav-submenu-item">Send Rewards</a>
+            <a href="recipients.html" class="nav-submenu-item">Recipients</a>
+            <a href="wallet.html" class="nav-submenu-item">Wallet</a>
+            <a href="reports.html" class="nav-submenu-item">Reports</a>
+            <a href="integrations.html" class="nav-submenu-item">Integrations</a>
+            <a href="settings.html" class="nav-submenu-item active">Settings</a>
+          </div>
+        </div>
+
+        <!-- Settings -->
+        <a href="../settings.html" class="nav-item">
+          <i data-lucide="settings" class="nav-item-icon"></i>
+          <span class="nav-item-label">Settings</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Header -->
+      <header class="header">
+        <div class="header-user">
+          <img src="https://companieslogo.com/img/orig/2222.SR-99009d53.png?t=1720244490" alt="Saudi Aramco" class="header-company-logo">
+          <div class="header-user-info">
+            <p class="header-user-greeting">Good evening, Mohammed Ahmed</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button class="header-lang-btn">
+            <span>English</span>
+            <i data-lucide="chevron-down" style="width: 16px; height: 16px;"></i>
+          </button>
+
+          <a href="../settings.html" class="header-icon-btn" title="Settings">
+            <i data-lucide="settings" style="width: 20px; height: 20px;"></i>
+          </a>
+
+          <a href="../notifications.html" class="header-icon-btn">
+            <i data-lucide="bell" style="width: 20px; height: 20px;"></i>
+            <span class="notification-badge">2</span>
+          </a>
+
+          <a href="../profile.html" class="header-avatar">
+            <div class="avatar-circle">
+              <i data-lucide="user" style="width: 16px; height: 16px;"></i>
+            </div>
+          </a>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <div class="page-container">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Bravo Plus Settings</h1>
+            <p class="page-subtitle">Configure your rewards program settings</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <!-- Settings Navigation -->
+          <nav class="settings-nav">
+            <a href="#general" class="settings-nav-item active">
+              <i data-lucide="settings" style="width: 18px; height: 18px;"></i>
+              General
+            </a>
+            <a href="#notifications" class="settings-nav-item">
+              <i data-lucide="bell" style="width: 18px; height: 18px;"></i>
+              Notifications
+            </a>
+            <a href="#branding" class="settings-nav-item">
+              <i data-lucide="palette" style="width: 18px; height: 18px;"></i>
+              Branding
+            </a>
+            <a href="#rewards" class="settings-nav-item">
+              <i data-lucide="gift" style="width: 18px; height: 18px;"></i>
+              Rewards
+            </a>
+            <a href="#security" class="settings-nav-item">
+              <i data-lucide="shield" style="width: 18px; height: 18px;"></i>
+              Security
+            </a>
+          </nav>
+
+          <!-- Settings Content -->
+          <div class="settings-content">
+            <!-- General Settings -->
+            <div class="settings-card" id="general">
+              <div class="settings-card-header">
+                <div>
+                  <h3 class="settings-card-title">General Settings</h3>
+                  <p class="settings-card-desc">Basic configuration for your rewards program</p>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Company Name</label>
+                  <input type="text" class="form-input" value="Saudi Aramco">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Default Currency</label>
+                  <select class="form-input form-select">
+                    <option value="SAR" selected>SAR - Saudi Riyal</option>
+                    <option value="USD">USD - US Dollar</option>
+                    <option value="EUR">EUR - Euro</option>
+                    <option value="AED">AED - UAE Dirham</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Timezone</label>
+                  <select class="form-input form-select">
+                    <option value="Asia/Riyadh" selected>Arabia Standard Time (GMT+3)</option>
+                    <option value="Asia/Dubai">Gulf Standard Time (GMT+4)</option>
+                    <option value="UTC">UTC</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Default Language</label>
+                  <select class="form-input form-select">
+                    <option value="en" selected>English</option>
+                    <option value="ar">Arabic</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Notification Settings -->
+            <div class="settings-card" id="notifications">
+              <div class="settings-card-header">
+                <div>
+                  <h3 class="settings-card-title">Notification Settings</h3>
+                  <p class="settings-card-desc">Configure how and when you receive notifications</p>
+                </div>
+              </div>
+              <div class="toggle-group">
+                <div class="toggle-info">
+                  <div class="toggle-label">Email Notifications</div>
+                  <div class="toggle-desc">Receive email alerts for rewards activity</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="toggle-group">
+                <div class="toggle-info">
+                  <div class="toggle-label">Low Balance Alerts</div>
+                  <div class="toggle-desc">Get notified when wallet balance is low</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="toggle-group">
+                <div class="toggle-info">
+                  <div class="toggle-label">Redemption Notifications</div>
+                  <div class="toggle-desc">Notify when recipients redeem rewards</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="toggle-group">
+                <div class="toggle-info">
+                  <div class="toggle-label">Weekly Summary</div>
+                  <div class="toggle-desc">Receive a weekly digest of rewards activity</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox">
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Branding Settings -->
+            <div class="settings-card" id="branding">
+              <div class="settings-card-header">
+                <div>
+                  <h3 class="settings-card-title">Branding</h3>
+                  <p class="settings-card-desc">Customize the look and feel of your rewards</p>
+                </div>
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 200px; gap: 1.5rem;">
+                <div>
+                  <div class="form-group">
+                    <label class="form-label">Company Logo</label>
+                    <input type="file" class="form-input" accept="image/*">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Primary Color</label>
+                    <div class="color-picker-group">
+                      <input type="color" class="color-picker" value="#6366F1">
+                      <input type="text" class="form-input" value="#6366F1" style="flex: 1;">
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Sender Name</label>
+                    <input type="text" class="form-input" value="Saudi Aramco Rewards">
+                  </div>
+                </div>
+                <div class="branding-preview">
+                  <div class="branding-preview-title">Logo Preview</div>
+                  <div class="branding-logo-placeholder">
+                    <i data-lucide="image" style="width: 32px; height: 32px;"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Rewards Settings -->
+            <div class="settings-card" id="rewards">
+              <div class="settings-card-header">
+                <div>
+                  <h3 class="settings-card-title">Rewards Settings</h3>
+                  <p class="settings-card-desc">Configure default reward parameters</p>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Default Reward Expiry (days)</label>
+                  <input type="number" class="form-input" value="30">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Minimum Reward Amount (SAR)</label>
+                  <input type="number" class="form-input" value="50">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Maximum Reward Amount (SAR)</label>
+                  <input type="number" class="form-input" value="5000">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Default Reward Type</label>
+                  <select class="form-input form-select">
+                    <option value="link" selected>Link Rewards</option>
+                    <option value="code">Code Rewards</option>
+                  </select>
+                </div>
+              </div>
+              <div class="toggle-group">
+                <div class="toggle-info">
+                  <div class="toggle-label">Require Approval</div>
+                  <div class="toggle-desc">Require admin approval for rewards above threshold</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox">
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Danger Zone -->
+            <div class="settings-card danger-zone">
+              <div class="settings-card-header">
+                <div>
+                  <h3 class="settings-card-title">Danger Zone</h3>
+                  <p class="settings-card-desc">Irreversible and destructive actions</p>
+                </div>
+              </div>
+              <div class="danger-item">
+                <div class="danger-info">
+                  <div class="danger-label">Export All Data</div>
+                  <div class="danger-desc">Download all your rewards data as a CSV file</div>
+                </div>
+                <button class="btn-secondary" style="padding: 0.5rem 1rem;">Export Data</button>
+              </div>
+              <div class="danger-item">
+                <div class="danger-info">
+                  <div class="danger-label">Reset Settings</div>
+                  <div class="danger-desc">Reset all settings to their default values</div>
+                </div>
+                <button class="btn-danger">Reset</button>
+              </div>
+            </div>
+
+            <!-- Save Actions -->
+            <div class="form-actions">
+              <button class="btn-secondary" onclick="window.location.href='dashboard.html'">Cancel</button>
+              <button class="btn-primary" onclick="saveSettings()">Save Changes</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Initialize Lucide Icons -->
+  <script>
+    lucide.createIcons();
+
+    function toggleSubmenu(button) {
+      const submenu = button.nextElementSibling;
+      const chevron = button.querySelector('.nav-item-chevron');
+      
+      if (submenu && submenu.classList.contains('nav-submenu')) {
+        submenu.classList.toggle('show');
+        chevron.classList.toggle('open');
+      }
+    }
+    function toggleSidebar() {
+      const sidebar = document.querySelector('.sidebar');
+      sidebar.classList.toggle('collapsed');
+      localStorage.setItem('sidebar-collapsed', sidebar.classList.contains('collapsed'));
+    }
+
+    // Restore sidebar state
+    if (localStorage.getItem('sidebar-collapsed') === 'true') {
+      document.querySelector('.sidebar').classList.add('collapsed');
+    }
+    
+    function saveSettings() {
+      alert('Success!\n\nYour settings have been saved successfully.');
+    }
+  </script>
+</body>
+</html>

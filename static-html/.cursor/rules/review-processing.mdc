@@ -1,0 +1,78 @@
+---
+description: Workflow for processing team review comments and applying changes to PRDs and HTML prototypes
+globs: docs/**/*.md
+---
+
+# Review Comment Processing
+
+Use this workflow when you receive review feedback from any team (QC, security, data, or technical).
+
+## Step 1: Read and Categorize
+
+Read the review comments file and classify each comment:
+
+| Category | Meaning | Action |
+|----------|---------|--------|
+| **PRD Change** | Requires updating the PRD document | Edit PRD sections |
+| **Design Change** | Requires updating HTML prototype files | Edit HTML files |
+| **Both** | Affects both PRD and HTML | Edit both |
+| **Clarification** | Reviewer misunderstood — needs a response, not a change | Draft response explaining the existing decision |
+| **Deferred** | Valid concern but out of scope for this iteration | Add to PRD's Out of Scope section with justification |
+| **Duplicate** | Already addressed elsewhere in the PRD | Reference the existing section |
+
+## Step 2: Impact Analysis
+
+For each accepted comment, identify:
+- Which **PRD sections** are affected (by section number)
+- Which **HTML files** need changes (by file path)
+- Whether the change **cascades** to other PRDs (e.g., changing a business rule in PRD-02 that contradicts PRD-00)
+- Whether the change **affects existing user stories** (if stories have already been generated)
+- Any comments that **contradict each other** (flag for resolution)
+
+## Step 3: Present Change Plan (Before Making Changes)
+
+Present a summary table and wait for approval:
+
+```markdown
+## Proposed Changes
+
+| # | Comment | Category | Affected Files | Cascade Impact |
+|---|---------|----------|---------------|----------------|
+| 1 | {summary} | PRD Change | PRD-02 §4, §6 | None |
+| 2 | {summary} | Both | PRD-02 §10, company-details.html | Updates Story-2 AC |
+| 3 | {summary} | Clarification | — | — |
+| 4 | {summary} | Deferred | PRD-02 §2 (Out of Scope) | None |
+
+### Items Needing Discussion
+- Comment #X contradicts Comment #Y — which takes priority?
+- Comment #Z would require changing PRD-00 — confirm this is intended?
+```
+
+## Step 4: Apply Changes
+
+After approval:
+
+1. **Update PRD sections** as specified in the plan
+2. **Update HTML prototypes** if design changes are needed
+3. **Update Revision History** in the PRD — add a new row at the TOP with:
+   - Incremented version number
+   - Today's date
+   - Summary of what changed (reference comment numbers)
+4. **Update user stories** if they've already been generated and are affected
+5. **Draft responses** for Clarification items (explain existing decisions)
+6. **Add deferred items** to the PRD's Out of Scope section
+
+## Step 5: Post-Change Consistency Check
+
+After applying all changes, verify:
+- [ ] Updated PRD still follows the template structure
+- [ ] No new contradictions with PRD-00 or other PRDs
+- [ ] All cross-references are still valid
+- [ ] Error messages still have both EN + AR translations
+- [ ] Any cascading changes to other documents were applied
+- [ ] Revision History is updated with the correct version
+
+## Review Comments Format
+
+When teams need a structured format for giving feedback, point them to:
+`docs/templates/TEMPLATE-Review-Comments.md`
